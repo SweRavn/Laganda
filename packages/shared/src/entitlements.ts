@@ -66,10 +66,6 @@ export function withRequirements(
  */
 export const OPT_IN_FEATURES: readonly EntitlementFeature[] = ["public_pages"];
 
-/** The environment variable that turns a feature off for the whole installation. */
-export const featureFlagName = (feature: EntitlementFeature): string =>
-  `FEATURE_${feature.toUpperCase()}`;
-
 /**
  * Defaults with billing off: features on unless their FEATURE_* flag says
  * false; limits unlimited (null).

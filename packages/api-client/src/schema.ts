@@ -18451,6 +18451,46 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/ops/features": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Which of the installation's functions are on, and what decides it
+     * @description Requires permission `ops.features.manage` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["OpsFeatures_list"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/ops/features/{feature}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Turn a function on or off, or let `.env` decide; nothing is deleted
+     * @description Requires permission `ops.features.manage` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    put: operations["OpsFeatures_set"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/ops/forum": {
     parameters: {
       query?: never;
@@ -36003,6 +36043,7 @@ export interface components {
           | "ops.hosting.manage"
           | "ops.costs.manage"
           | "ops.storage.manage"
+          | "ops.features.manage"
           | "group.cash_desk.manage"
           | "group.cash_desk.read"
           | "club.cash_desks.read"
@@ -38478,6 +38519,27 @@ export interface components {
         sizeBytes: number;
       }[];
     };
+    OpsFeatureList: {
+      items: components["schemas"]["OpsFeature"][];
+    };
+    OpsFeature: {
+      /** @example forum */
+      feature: string;
+      on: boolean;
+      /** @enum {string} */
+      choice: "env" | "on" | "off";
+      env: boolean;
+      missing: string[];
+      /** Format: date-time */
+      changedAt: string | null;
+      changedBy: string | null;
+    };
+    SetOpsFeature: {
+      /** @enum {string} */
+      choice: "env" | "on" | "off";
+      /** @default false */
+      confirmed: boolean;
+    };
     OpsForum: {
       /** Format: uuid */
       id: string;
@@ -38700,7 +38762,14 @@ export interface components {
       /** Format: date-time */
       since: string;
       capabilities: (
-        "support" | "clubs" | "billing" | "messages" | "maintenance" | "operators" | "forum"
+        | "support"
+        | "clubs"
+        | "billing"
+        | "messages"
+        | "maintenance"
+        | "operators"
+        | "forum"
+        | "features"
       )[];
     };
     AppointOperator: {
@@ -38713,13 +38782,27 @@ export interface components {
        */
       agreementSignedOn: string | null;
       capabilities: (
-        "support" | "clubs" | "billing" | "messages" | "maintenance" | "operators" | "forum"
+        | "support"
+        | "clubs"
+        | "billing"
+        | "messages"
+        | "maintenance"
+        | "operators"
+        | "forum"
+        | "features"
       )[];
       reason: string;
     };
     SetOperatorCapabilities: {
       capabilities: (
-        "support" | "clubs" | "billing" | "messages" | "maintenance" | "operators" | "forum"
+        | "support"
+        | "clubs"
+        | "billing"
+        | "messages"
+        | "maintenance"
+        | "operators"
+        | "forum"
+        | "features"
       )[];
       reason: string;
     };
@@ -38728,7 +38811,14 @@ export interface components {
     };
     OpsOverview: {
       capabilities: (
-        "support" | "clubs" | "billing" | "messages" | "maintenance" | "operators" | "forum"
+        | "support"
+        | "clubs"
+        | "billing"
+        | "messages"
+        | "maintenance"
+        | "operators"
+        | "forum"
+        | "features"
       )[];
       billingEnabled: boolean;
       forumEnabled?: boolean;
@@ -127936,6 +128026,168 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["OpsDatabaseReport"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  OpsFeatures_list: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OpsFeatureList"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  OpsFeatures_set: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        feature:
+          | "chat"
+          | "calendar_feeds"
+          | "streaming"
+          | "documents"
+          | "finance"
+          | "sponsors"
+          | "accounting"
+          | "payments"
+          | "member_fees"
+          | "automations"
+          | "public_pages"
+          | "facility_booking"
+          | "film"
+          | "my_training"
+          | "training_friends"
+          | "development_plans"
+          | "forum";
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SetOpsFeature"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OpsFeatureList"];
         };
       };
       /** @description Invalid request */

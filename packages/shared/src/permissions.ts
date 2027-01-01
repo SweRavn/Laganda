@@ -249,6 +249,8 @@ export const PERMISSIONS = [
   "ops.costs.manage",
   // How much pictures and films may take on the server (P3.38).
   "ops.storage.manage",
+  // The installation's functions, on or off (P3.46).
+  "ops.features.manage",
   // Team cash desks (P3.8): keeping a group's desk (team managers) and
   // reading it (head coaches); every desk of the club (treasurer manages;
   // chair, vice chair and auditors read); the families' summary of a desk

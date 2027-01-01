@@ -668,6 +668,7 @@ export const FUNCTIONS = {
   opsCosts: { href: "/ops/costs", operator: true },
   opsStorage: { href: "/ops/storage", operator: true },
   opsStatistics: { href: "/ops/statistics", operator: true },
+  opsFeatures: { href: "/ops/features", operator: true },
   opsPlugins: { href: "/ops/plugins", operator: true },
   opsApplets: { href: "/ops/applet-reviews", operator: true },
   opsSharedContent: { href: "/ops/shared-content-reports", operator: true },

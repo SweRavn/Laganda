@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import type { InstallationFeatures } from "@laganda/server-kit/features";
 import { Module } from "@nestjs/common";
 
-import { API_CONFIG, type ApiConfig } from "../../config.ts";
 import { FIELD_ENCRYPTION, type FieldEncryption } from "../../platform/crypto/field-encryption.ts";
 import { DATABASE, type OptionalDatabase, requireDatabase } from "../../platform/infra/database.ts";
+import { FEATURES } from "../../platform/infra/features.ts";
 import { AuthorizationModule } from "../authorization/index.ts";
 import { BadgesModule, BadgesService } from "../badges/index.ts";
 import { ChatModule, ChatService, SafeguardingService } from "../chat/index.ts";
@@ -80,7 +81,7 @@ import { TeamDevelopmentPlansController } from "./team-development-plans.control
         MembershipsService,
         RepertoireService,
         BadgesService,
-        API_CONFIG,
+        FEATURES,
       ],
       useFactory: (
         db: OptionalDatabase,
@@ -93,7 +94,7 @@ import { TeamDevelopmentPlansController } from "./team-development-plans.control
         memberships: MembershipsService,
         repertoire: RepertoireService,
         badges: BadgesService,
-        config: ApiConfig,
+        features: InstallationFeatures,
       ) =>
         new DevelopmentPlansService(requireDatabase(db), {
           encryption,
@@ -105,7 +106,7 @@ import { TeamDevelopmentPlansController } from "./team-development-plans.control
           memberships,
           repertoire,
           badges,
-          switchedOn: config.FEATURE_DEVELOPMENT_PLANS,
+          switchedOn: () => features.isOn("development_plans"),
         }),
     },
   ],

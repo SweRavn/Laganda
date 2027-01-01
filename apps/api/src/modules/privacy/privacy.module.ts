@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import type { InstallationFeatures } from "@laganda/server-kit/features";
 import { Global, Module } from "@nestjs/common";
 
 import { API_CONFIG, type ApiConfig } from "../../config.ts";
 import { FIELD_ENCRYPTION, type FieldEncryption } from "../../platform/crypto/field-encryption.ts";
 import { PENDING_DELETION } from "../../platform/domain/pending-deletion.ts";
 import { DATABASE, type OptionalDatabase, requireDatabase } from "../../platform/infra/database.ts";
+import { FEATURES } from "../../platform/infra/features.ts";
 import { OBJECT_STORAGE, type OptionalObjectStorage } from "../../platform/infra/object-storage.ts";
 import { AuthorizationModule } from "../authorization/index.ts";
 import { ClubsModule, ClubsService } from "../clubs/index.ts";
@@ -92,13 +94,13 @@ import { PrivacyCasesService } from "./privacy-cases.service.ts";
     },
     {
       provide: PrivacyAssessmentsService,
-      inject: [DATABASE, ClubsService, API_CONFIG],
-      useFactory: (db: OptionalDatabase, clubs: ClubsService, config: ApiConfig) =>
+      inject: [DATABASE, ClubsService, FEATURES],
+      useFactory: (db: OptionalDatabase, clubs: ClubsService, features: InstallationFeatures) =>
         new PrivacyAssessmentsService(requireDatabase(db), {
           clubs,
-          film: config.FEATURE_FILM,
-          training: config.FEATURE_MY_TRAINING,
-          development: config.FEATURE_DEVELOPMENT_PLANS,
+          film: () => features.isOn("film"),
+          training: () => features.isOn("my_training"),
+          development: () => features.isOn("development_plans"),
         }),
     },
     {

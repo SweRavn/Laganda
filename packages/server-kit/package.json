@@ -23,6 +23,7 @@
     "./signatures": "./src/signatures.ts",
     "./virus-scan": "./src/virus-scan.ts",
     "./safe-fetch": "./src/safe-fetch.ts",
+    "./features": "./src/features.ts",
     "./feeds": "./src/feeds.ts",
     "./calendar-reader": "./src/calendar-reader.ts",
     "./security-metrics": "./src/security-metrics.ts"

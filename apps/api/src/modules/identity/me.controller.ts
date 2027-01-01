@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import type { InstallationFeatures } from "@laganda/server-kit/features";
 import {
   type MeResponse,
   MeResponseSchema,
@@ -21,13 +22,13 @@ import {
 import { Body, Controller, Inject, Param, Req } from "@nestjs/common";
 import type { FastifyRequest } from "fastify";
 
-import { API_CONFIG, type ApiConfig } from "../../config.ts";
 import {
   PENDING_DELETION,
   type PendingDeletionLookup,
 } from "../../platform/domain/pending-deletion.ts";
 import { Endpoint } from "../../platform/http/endpoint.ts";
 import { ProblemError } from "../../platform/http/problem-error.ts";
+import { FEATURES } from "../../platform/infra/features.ts";
 import { AccountsService } from "../accounts/index.ts";
 import {
   clubPermissions,
@@ -63,7 +64,7 @@ export class MeController {
   private readonly roleNames: RoleNames;
   private readonly testServer: TestServerService;
   private readonly erasure: PendingDeletionLookup;
-  private readonly config: ApiConfig;
+  private readonly features: InstallationFeatures;
 
   constructor(
     people: PeopleService,
@@ -77,7 +78,7 @@ export class MeController {
     roleNames: RoleNames,
     testServer: TestServerService,
     @Inject(PENDING_DELETION) erasure: PendingDeletionLookup,
-    @Inject(API_CONFIG) config: ApiConfig,
+    @Inject(FEATURES) features: InstallationFeatures,
   ) {
     this.people = people;
     this.clubs = clubs;
@@ -90,7 +91,7 @@ export class MeController {
     this.roleNames = roleNames;
     this.testServer = testServer;
     this.erasure = erasure;
-    this.config = config;
+    this.features = features;
   }
 
   @Endpoint({
@@ -127,9 +128,9 @@ export class MeController {
       operator: actor.isOperator(),
       operatorCapabilities: OPERATOR_CAPABILITIES.filter((c) => actor.hasCapability(c)),
       testServer: this.testServer.mayUse(own.testServer, person.birthDate),
-      myTraining: this.config.FEATURE_MY_TRAINING,
-      trainingFriends: this.config.FEATURE_MY_TRAINING && this.config.FEATURE_TRAINING_FRIENDS,
-      developmentPlans: this.config.FEATURE_DEVELOPMENT_PLANS,
+      myTraining: this.features.isOn("my_training"),
+      trainingFriends: this.features.isOn("training_friends"),
+      developmentPlans: this.features.isOn("development_plans"),
     };
   }
 

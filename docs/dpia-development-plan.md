@@ -158,7 +158,7 @@ advised; the decision and its date.
 
 ## 12. Built (part A, the server; 2026-12-29)
 
-- Off for the whole installation (`FEATURE_DEVELOPMENT_PLANS`) until section 10 is
+- Off for the whole installation (`/ops/features`, `FEATURE_DEVELOPMENT_PLANS`) until section 10 is
   done, then for each club (which needs this assessment, or a written reason) and
   for each team.
 - **The consent text is version 1** (`consentTexts.development_plan`). The plan keeps

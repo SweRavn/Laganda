@@ -2,6 +2,7 @@
 // Entitlements are always present; the billing module (and with it the plan
 // based entitlement source and the billing routes) only with
 // BILLING_ENABLED=true (docs/hosting-and-billing.md).
+import type { InstallationFeatures } from "@laganda/server-kit/features";
 import {
   type DynamicModule,
   Global,
@@ -21,6 +22,7 @@ import {
 } from "../../platform/entitlements/entitlements.source.ts";
 import { ENTITLEMENTS_CACHE } from "../../platform/entitlements/entitlements.tokens.ts";
 import { DATABASE, type OptionalDatabase, requireDatabase } from "../../platform/infra/database.ts";
+import { FEATURES } from "../../platform/infra/features.ts";
 import { VALKEY_CLIENT, type ValkeyClient } from "../../platform/infra/valkey.ts";
 import { AuthorizationModule } from "../authorization/index.ts";
 import { BillingModule } from "../billing/index.ts";
@@ -74,22 +76,19 @@ export class EntitlementsModule {
       providers: [
         billing
           ? { provide: ENTITLEMENT_SOURCE, useExisting: PlanEntitlements }
-          : {
-              provide: ENTITLEMENT_SOURCE,
-              inject: [API_CONFIG],
-              useFactory: (c: ApiConfig) => new FlagsEntitlements(enabledFeatures(c)),
-            },
+          : { provide: ENTITLEMENT_SOURCE, useFactory: () => new FlagsEntitlements() },
         {
           provide: EntitlementsService,
-          inject: [API_CONFIG, DATABASE, ENTITLEMENT_SOURCE, ENTITLEMENTS_CACHE],
+          inject: [API_CONFIG, DATABASE, ENTITLEMENT_SOURCE, ENTITLEMENTS_CACHE, FEATURES],
           useFactory: (
             c: ApiConfig,
             db: OptionalDatabase,
             source: EntitlementSource,
             cache: EntitlementsCache<ClubEntitlements>,
+            features: InstallationFeatures,
           ) =>
             new EntitlementsService(requireDatabase(db), source, cache, {
-              enabled: enabledFeatures(c),
+              enabled: enabledFeatures((f) => features.isOn(f)),
               billingEnabled: c.BILLING_ENABLED,
             }),
         },

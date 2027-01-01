@@ -5,6 +5,7 @@
 import { tmpdir } from "node:os";
 
 import { type Database, type LedgerSettings, outbox, type OutboxHandler, sql } from "@laganda/db";
+import { isSwitchedOn, type Switch } from "@laganda/server-kit/features";
 import type { ObjectStorage } from "@laganda/server-kit/object-storage";
 import type { PaymentProvider } from "@laganda/server-kit/payments";
 import type { VirusScanner } from "@laganda/server-kit/virus-scan";
@@ -162,8 +163,8 @@ export interface TaskDependencies {
   delivery?: Omit<DeliveryDependencies, "db"> | undefined;
   /** Privacy jobs (P1.8a): the retention handle and the installation's periods. */
   privacy?: PrivacyJobOptions | undefined;
-  /** FEATURE_DEVELOPMENT_PLANS: whether anybody is told of a follow-up's day (P3.41). */
-  developmentPlans?: boolean;
+  /** Whether the function is on (asked when the job runs, ADR 0107): whether anybody is told of a follow-up's day (P3.41). */
+  developmentPlans?: Switch;
   /** Billing on (P1.13): the ledger's settings and the invoice email; without it no billing jobs. */
   billing?:
     | {
@@ -383,7 +384,9 @@ export function createTaskList(deps: TaskDependencies): TaskList {
     // Plans for one person's development (P3.41).
     "development_plans:new_leaders": newPlanLeadersTask(deps.db),
     "development_plans:clean_up": cleanUpDevelopmentPlansTask(deps.db),
-    "development_plans:followup_days": followupDaysTask(deps.db, deps.developmentPlans ?? false),
+    "development_plans:followup_days": followupDaysTask(deps.db, () =>
+      isSwitchedOn(deps.developmentPlans ?? false),
+    ),
     "announcements:due": dueAnnouncementsTask(deps.db),
     "sizes:retention": sizesRetentionTask(deps.db),
     "test_server:retention": testServerRetentionTask(deps.db),

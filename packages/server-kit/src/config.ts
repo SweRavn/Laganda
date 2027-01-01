@@ -2,8 +2,9 @@
 // Typed configuration from environment variables, validated once at startup.
 
 import {
-  ENTITLEMENT_FEATURES,
-  featureFlagName,
+  INSTALLATION_FEATURES,
+  installationFeatureVariable,
+  isEntitlementFeature,
   OPT_IN_FEATURES,
   PRODUCT_NAME,
   PRODUCT_NAME_PATTERN,
@@ -91,28 +92,23 @@ export const baseConfigShape = {
   /** Invoice emails also link to the invoice page (login required); the PDF is always attached. */
   BILLING_INVOICE_EMAIL_LINK: envBoolean(false),
   /**
-   * FEATURE_<KEY>=false turns a feature off for the whole installation
-   * (entitlements); those in OPT_IN_FEATURES are off unless set to true.
+   * Where each of the installation's functions starts (P3.46, ADR 0107): the
+   * operators' console decides once somebody has chosen there. Asked for
+   * through InstallationFeatures (./features.ts), never read from here (lint).
+   * On unless false, but for those of OPT_IN_FEATURES and those outside the
+   * clubs' plans: film (P4.1), a person's own training and friends in it
+   * (P3.25), development plans (P3.41) and the forum (P3.42) wait for whoever
+   * runs the installation to have done what their impact assessments say.
    */
   ...(Object.fromEntries(
-    ENTITLEMENT_FEATURES.map((feature) => [
-      featureFlagName(feature),
-      envBoolean(!OPT_IN_FEATURES.includes(feature)),
+    INSTALLATION_FEATURES.map((feature) => [
+      installationFeatureVariable(feature),
+      envBoolean(isEntitlementFeature(feature) && !OPT_IN_FEATURES.includes(feature)),
     ]),
   ) as Record<
-    `FEATURE_${Uppercase<(typeof ENTITLEMENT_FEATURES)[number]>}`,
+    `FEATURE_${Uppercase<(typeof INSTALLATION_FEATURES)[number]>}`,
     ReturnType<typeof envBoolean>
   >),
-  /**
-   * Film for the team's own learning (P4.1, ADR 0090): off for the whole
-   * service until whoever runs it has done section 9 of docs/dpia-video.md.
-   */
-  FEATURE_FILM: envBoolean(false),
-  /**
-   * Plans for one person's development (P3.41), until its DPIA's section 10 is
-   * done. The worker reads it too: off, nobody is told of a day for a follow-up.
-   */
-  FEATURE_DEVELOPMENT_PLANS: envBoolean(false),
   USER_SIGNUP: z.enum(["open", "invite_only"]).default("open"),
   CLUB_CREATION: z.enum(["open", "approval", "operators_only"]).optional(),
   /** Derives the tokens of email invitations (api and worker; at least 32 characters, ADR 0032). */

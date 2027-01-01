@@ -17,6 +17,8 @@ export const OPERATOR_CAPABILITIES = [
   "maintenance",
   "operators",
   "forum",
+  /** The installation's functions, on or off (P3.46, ADR 0107). */
+  "features",
 ] as const;
 export type OperatorCapability = (typeof OPERATOR_CAPABILITIES)[number];
 
@@ -67,6 +69,7 @@ export const OPERATOR_PERMISSIONS = {
   "ops.suspensions.confirm": "clubs",
   "ops.forum.read": "forum",
   "ops.forum.manage": "forum",
+  "ops.features.manage": "features",
 } as const satisfies Partial<Record<Permission, OperatorCapability>>;
 export type OperatorPermission = keyof typeof OPERATOR_PERMISSIONS;
 

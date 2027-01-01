@@ -1677,6 +1677,8 @@
     "training_media_not_sent": "The file did not arrive. Try again.",
     "training_media_unavailable": "Pictures and films cannot be saved right now.",
     "training_storage_full": "There is no room for more pictures and films on the server right now. Nothing is deleted. The people who run the server have been told.",
+    "feature_missing": "The function cannot be turned on yet. The page says what is missing.",
+    "feature_unconfirmed": "Read what has to be done first, and confirm that you have read it.",
     "training_sharing_off": "Workouts cannot be shared with the group. The club has not turned it on.",
     "training_share_text": "The text about sharing has changed. Read it again and answer anew.",
     "training_share_health": "Pulse and how it felt say something about health. Confirm that you want to share it.",
@@ -3622,6 +3624,12 @@
           "body": "{storageFull, select, true {Nobody can add more until there is room. Nothing is deleted.} other {When it is full, nobody can add more.}} Open the page to see the limits."
         }
       },
+      "feature": {
+        "changed": {
+          "title": "{feature}: now {featureOn, select, true {on} other {off}}",
+          "body": "An operator has changed what the server has. Open the page to see who and when."
+        }
+      },
       "forum": {
         "waiting": {
           "title": "Something is waiting in the forum",
@@ -5336,6 +5344,7 @@
       "open_costs_entry_removed": "{actor} removed a cost of running the service or money paid in",
       "open_costs_settings_changed": "{actor} changed the warnings about the running costs",
       "storage_settings_changed": "{actor} changed how much room the training programmes' files may take",
+      "platform_feature_changed": "{actor} turned a function on the server on or off",
       "privacy_case_asked": "A question about personal data came in",
       "privacy_case_asked_again": "Whoever asked about personal data wrote again",
       "privacy_case_opened": "{actor} opened a question about personal data",
@@ -10418,6 +10427,121 @@
       "tableWeeks": "Show the average per day, week by week"
     }
   },
+  "opsFeatures": {
+    "title": "Functions",
+    "intro": "Turn what this server has on and off. A change counts in every club within a minute, without a restart.",
+    "rules": {
+      "env": "Without a choice here, the file .env on the server decides.",
+      "nothing": "If you turn something off it disappears for everybody, but nothing is deleted. All of it is there when you turn it on again.",
+      "clubs": "The clubs still decide for themselves what they use of what is on."
+    },
+    "saved": "The change is saved. It counts everywhere within a minute.",
+    "groups": {
+      "clubs": "For the clubs",
+      "training": "Training and film",
+      "between": "Between clubs",
+      "money": "Money"
+    },
+    "state": {
+      "on": "On",
+      "off": "Off"
+    },
+    "decides": {
+      "env": "As in .env",
+      "choice": "Chosen by {name} on {date}",
+      "unnamed": "Chosen by an operator on {date}"
+    },
+    "missing": {
+      "title": "Cannot be turned on yet.",
+      "feature": "Turn on {feature} first.",
+      "film_storage": "The server has no place for films. It is set up in .env (S3).",
+      "calendar_key": "The key CALENDAR_TOKEN_KEY is missing in .env."
+    },
+    "waiting": "The choice is saved, and counts once what is missing is there.",
+    "turn": {
+      "on": "Turn on",
+      "off": "Turn off",
+      "env": "{state, select, on {As in .env (on)} other {As in .env (off)}}",
+      "group": "{feature}: on or off"
+    },
+    "alsoOff": "Turning this off also turns off {features}.",
+    "alsoOn": "Turning this on also brings back {features}.",
+    "conditions": {
+      "title": "Before you turn on {feature}",
+      "intro": "This has to be done first. The system cannot check it.",
+      "confirm": "I have read this, and it is done.",
+      "record": "Your name and the time are kept in the log.",
+      "my_training": {
+        "notice": "The terms and the privacy notice say that whoever runs the server is responsible for the data.",
+        "lawyer": "A lawyer has read the impact assessment, the consent text and the privacy notice, and has said whether you need a data protection officer."
+      },
+      "training_friends": {
+        "notice": "The privacy notice tells about friends in My training.",
+        "lawyer": "A lawyer has read the consent text and the privacy notice.",
+        "reports": "Somebody with the Forum capability handles reports between adults."
+      },
+      "film": {
+        "federations": "The sports federations have been asked.",
+        "lawyer": "A lawyer has read the impact assessment and the consent texts in Swedish and Norwegian.",
+        "young": "Young people have been asked, one team of each age.",
+        "notice": "The privacy notice, the clubs' template and the help pages are up to date."
+      },
+      "development_plans": {
+        "lawyer": "A lawyer has answered about the legal basis, ages, health data and Norway.",
+        "notice": "The consent text, the privacy notice and the children's help page have been reviewed.",
+        "asked": "A few young people, parents and coaches have looked at it."
+      },
+      "forum": {
+        "lawyer": "A lawyer has read the impact assessment, the rules and what the law requires of a forum.",
+        "notice": "The privacy notice and the terms tell about the forum.",
+        "moderators": "At least two people moderate, and know what to do if a child is in danger.",
+        "trial": "A few clubs have tried it for a month."
+      },
+      "public_pages": {
+        "lawyer": "A lawyer has read the consent texts in Swedish and Norwegian.",
+        "norway": "The ages for consent have been checked for Norway.",
+        "notice": "The privacy notice tells about the clubs' pages."
+      }
+    },
+    "names": {
+      "chat": "Chat",
+      "documents": "Documents",
+      "calendar_feeds": "Calendar subscriptions",
+      "public_pages": "The clubs' own web pages",
+      "sponsors": "Sponsors",
+      "facility_booking": "Booking of facilities",
+      "automations": "Automations",
+      "finance": "Budget and expenses",
+      "accounting": "Accounting",
+      "payments": "Payments",
+      "member_fees": "Member fees",
+      "my_training": "My training",
+      "training_friends": "Friends in My training",
+      "development_plans": "Development plans",
+      "streaming": "Film and live video",
+      "film": "Film for the team's own learning",
+      "forum": "Forum between clubs"
+    },
+    "about": {
+      "chat": "Chats in groups and between members.",
+      "documents": "The club's files, notes and minutes.",
+      "calendar_feeds": "Adding one's schedule to the phone's own calendar.",
+      "public_pages": "A page on the web for every club that wants one.",
+      "sponsors": "Sponsors, agreements and reminders.",
+      "facility_booking": "Booking halls, pitches and rooms.",
+      "automations": "Messages and reminders that are sent by themselves.",
+      "finance": "Budget, expenses and team cash desks.",
+      "accounting": "Accounting and the annual accounts.",
+      "payments": "Paying and being paid in the system.",
+      "member_fees": "Invoices for member fees and training fees.",
+      "my_training": "One's own workouts and training programmes. They are the person's, not the club's.",
+      "training_friends": "Sharing workouts and programmes with a friend.",
+      "development_plans": "Goals and talks for one person in a team.",
+      "streaming": "Everything with film. Without it there is no film at all.",
+      "film": "The team's films from training and matches, for the team only.",
+      "forum": "News, questions and answers between adults in different clubs."
+    }
+  },
   "openCosts": {
     "title": "What running it costs",
     "intro": "Enter what running the service costs and what has been paid in, and you see how long the money lasts. Only operators with billing see this page.",
@@ -12705,6 +12829,7 @@
     },
     "ops": {
       "storage": "How much room pictures and films in training programmes take on the server, and how much they may take.",
+      "features": "Turn on only what is ready to be used. Turning something off deletes nothing.",
       "overview": "What waits for a decision or has gone wrong, and the way to where it is put right.",
       "clubs": "The clubs by name and access. You see nothing about their members.",
       "club": "Here you help a club that is stuck. Everything you do shows in the club’s own log.",
@@ -14075,6 +14200,10 @@
         "title": "Statistics: load, memory, disk, clubs and people",
         "words": "operator operations statistics load processor cpu memory disk traffic data web iphone android logins active"
       },
+      "opsFeatures": {
+        "title": "Turn functions on the server on and off",
+        "words": "operator functions features turn on off enable disable forum film my training env settings"
+      },
       "opsPlugins": {
         "title": "Installed add-ons",
         "words": "operator plugin"
@@ -14491,6 +14620,7 @@
         "automations": "Automations and sources",
         "content": "Shared content",
         "operators": "Operators",
+        "features": "Functions",
         "messages": "Messages",
         "support": "Support",
         "forum": "Forum"
@@ -14515,6 +14645,7 @@
         "sources": "Watched sources",
         "sharedContent": "Reported content",
         "operators": "Who may do what",
+        "features": "Functions",
         "testUsers": "Testers in the app",
         "log": "What has been done",
         "overview": "Right now",
@@ -14832,7 +14963,8 @@
       "messages": "Announcements",
       "maintenance": "Maintenance",
       "operators": "Operators",
-      "forum": "Forum"
+      "forum": "Forum",
+      "features": "Functions"
     },
     "capabilityHelp": {
       "support": "Help a club that has given access itself.",
@@ -14841,7 +14973,8 @@
       "messages": "Write to the clubs. You see how many have read it, never who.",
       "maintenance": "Jobs, backups, the database, automations and add-ons.",
       "operators": "Appoint other operators and see what everyone has done.",
-      "forum": "Moderate the forum: hide posts, stop somebody from writing, answer objections and write news."
+      "forum": "Moderate the forum: hide posts, stop somebody from writing, answer objections and write news.",
+      "features": "Turn functions on and off for the whole server, such as the forum or film."
     },
     "log": {
       "title": "What operators have done",

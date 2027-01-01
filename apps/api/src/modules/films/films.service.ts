@@ -13,6 +13,7 @@ import { createHash, randomBytes } from "node:crypto";
 
 import { getCountryPack, isSupportedCountry } from "@laganda/country-packs";
 import { audit, type Database, outbox, type TenantContext, type Tx } from "@laganda/db";
+import { isSwitchedOn, type Switch } from "@laganda/server-kit/features";
 import type { ObjectStorage } from "@laganda/server-kit/object-storage";
 import {
   type AnswerPublicFilmAgreementInput,
@@ -128,7 +129,7 @@ export interface FilmListView {
 
 export interface FilmsDeps {
   /** FEATURE_FILM, and a storage to keep films in. */
-  enabled: boolean;
+  enabled: Switch;
   /** The films' own bucket. */
   storage: ObjectStorage | null;
   entitlements: {
@@ -178,7 +179,7 @@ export class FilmsService {
 
   /** Off for the whole service: nothing about film exists. */
   requireService(): void {
-    if (!this.deps.enabled || !this.deps.storage) throw new DomainError("not_found");
+    if (!isSwitchedOn(this.deps.enabled) || !this.deps.storage) throw new DomainError("not_found");
   }
   private get storage(): ObjectStorage {
     this.requireService();

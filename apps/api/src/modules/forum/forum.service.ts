@@ -12,6 +12,7 @@
 // Moderating is in forum-moderation.service.ts.
 
 import { type ActorContext, audit, type Database, outbox, type Tx } from "@laganda/db";
+import { isSwitchedOn, type Switch } from "@laganda/server-kit/features";
 import type { ObjectStorage } from "@laganda/server-kit/object-storage";
 import {
   type CreateForumPostInput,
@@ -65,7 +66,7 @@ export const FORUM_POST = "forum_post";
 export interface ForumDependencies {
   storage: ObjectStorage | null;
   /** FEATURE_FORUM: off until section 9 of docs/dpia-forum.md is done. */
-  switchedOn: boolean;
+  switchedOn: Switch;
   /** To those who have a forum's chat open (part C2). */
   publisher?: RealtimePublisher | undefined;
 }
@@ -107,7 +108,7 @@ export class ForumService {
 
   /** The addresses under /me have no resource to be refused: without a forum they are not there. */
   private assertOn(): void {
-    if (!this.deps.switchedOn) throw new DomainError("not_found");
+    if (!isSwitchedOn(this.deps.switchedOn)) throw new DomainError("not_found");
   }
 
   // --- Reading ------------------------------------------------------------------------------

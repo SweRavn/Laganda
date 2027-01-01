@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import type { InstallationFeatures } from "@laganda/server-kit/features";
 import { Module } from "@nestjs/common";
 
-import { API_CONFIG, type ApiConfig } from "../../config.ts";
 import { DATABASE, type OptionalDatabase, requireDatabase } from "../../platform/infra/database.ts";
+import { FEATURES } from "../../platform/infra/features.ts";
 import { OBJECT_STORAGE, type OptionalObjectStorage } from "../../platform/infra/object-storage.ts";
 import { AuthorizationModule } from "../authorization/index.ts";
 import { PeopleModule } from "../people/index.ts";
@@ -29,48 +30,48 @@ import { SubjectForumsController } from "./subject-forums.controller.ts";
   providers: [
     {
       provide: ForumService,
-      inject: [DATABASE, OBJECT_STORAGE, API_CONFIG, RealtimePublisher],
+      inject: [DATABASE, OBJECT_STORAGE, FEATURES, RealtimePublisher],
       useFactory: (
         db: OptionalDatabase,
         storage: OptionalObjectStorage,
-        config: ApiConfig,
+        features: InstallationFeatures,
         publisher: RealtimePublisher,
       ) =>
         new ForumService(requireDatabase(db), {
           storage,
           publisher,
-          switchedOn: config.FEATURE_FORUM,
+          switchedOn: () => features.isOn("forum"),
         }),
     },
     {
       provide: ForumChatService,
-      inject: [DATABASE, ForumService, API_CONFIG, RealtimePublisher],
+      inject: [DATABASE, ForumService, FEATURES, RealtimePublisher],
       useFactory: (
         db: OptionalDatabase,
         forum: ForumService,
-        config: ApiConfig,
+        features: InstallationFeatures,
         publisher: RealtimePublisher,
       ) =>
         new ForumChatService(requireDatabase(db), {
           forum,
           publisher,
-          switchedOn: config.FEATURE_FORUM,
+          switchedOn: () => features.isOn("forum"),
         }),
     },
     {
       provide: ForumModerationService,
-      inject: [DATABASE, ForumService, API_CONFIG],
-      useFactory: (db: OptionalDatabase, forum: ForumService, config: ApiConfig) =>
+      inject: [DATABASE, ForumService, FEATURES],
+      useFactory: (db: OptionalDatabase, forum: ForumService, features: InstallationFeatures) =>
         new ForumModerationService(requireDatabase(db), {
           forum,
-          switchedOn: config.FEATURE_FORUM,
+          switchedOn: () => features.isOn("forum"),
         }),
     },
     {
       provide: SubjectForumService,
-      inject: [DATABASE, API_CONFIG],
-      useFactory: (db: OptionalDatabase, config: ApiConfig) =>
-        new SubjectForumService(requireDatabase(db), { switchedOn: config.FEATURE_FORUM }),
+      inject: [DATABASE, FEATURES],
+      useFactory: (db: OptionalDatabase, features: InstallationFeatures) =>
+        new SubjectForumService(requireDatabase(db), { switchedOn: () => features.isOn("forum") }),
     },
   ],
   exports: [ForumService, ForumChatService, ForumModerationService, SubjectForumService],

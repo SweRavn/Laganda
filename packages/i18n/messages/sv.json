@@ -1677,6 +1677,8 @@
     "training_media_not_sent": "Filen kom inte fram. Försök igen.",
     "training_media_unavailable": "Bilder och filmer går inte att spara just nu.",
     "training_storage_full": "Det finns inte plats för fler bilder och filmer på servern just nu. Inget raderas. De som sköter servern har fått veta det.",
+    "feature_missing": "Funktionen kan inte slås på än. Se på sidan vad som saknas.",
+    "feature_unconfirmed": "Läs vad som ska vara gjort först, och bekräfta att du har läst det.",
     "training_sharing_off": "Det går inte att dela träning med gruppen. Föreningen har inte slagit på det.",
     "training_share_text": "Texten om att dela har ändrats. Läs den igen och svara på nytt.",
     "training_share_health": "Puls och hur det kändes säger något om hälsan. Bekräfta att du vill dela det.",
@@ -3622,6 +3624,12 @@
           "body": "{storageFull, select, true {Ingen kan lägga till fler förrän det finns plats. Inget tas bort.} other {När det är fullt kan ingen lägga till fler.}} Öppna sidan för att se gränserna."
         }
       },
+      "feature": {
+        "changed": {
+          "title": "{feature} är {featureOn, select, true {på} other {av}}",
+          "body": "En operatör har ändrat vad som finns på servern. Öppna sidan för att se vem och när."
+        }
+      },
       "forum": {
         "waiting": {
           "title": "Något väntar i forumet",
@@ -5336,6 +5344,7 @@
       "open_costs_entry_removed": "{actor} tog bort en kostnad eller insättning för driften",
       "open_costs_settings_changed": "{actor} ändrade varningarna om driftens kostnader",
       "storage_settings_changed": "{actor} ändrade hur mycket plats träningsprogrammens filer får ta",
+      "platform_feature_changed": "{actor} slog på eller av en funktion på servern",
       "privacy_case_asked": "En fråga om personuppgifter kom in",
       "privacy_case_asked_again": "Den som frågade om personuppgifter skrev igen",
       "privacy_case_opened": "{actor} öppnade en fråga om personuppgifter",
@@ -10418,6 +10427,121 @@
       "tableWeeks": "Visa snitt per dag, vecka för vecka"
     }
   },
+  "opsFeatures": {
+    "title": "Funktioner",
+    "intro": "Slå på och av det som finns på den här servern. Ändringen gäller i alla föreningar inom en minut, utan omstart.",
+    "rules": {
+      "env": "Utan ett val här gäller filen .env på servern.",
+      "nothing": "Slår du av något försvinner det för alla, men inget raderas. Allt finns kvar när du slår på det igen.",
+      "clubs": "Föreningarna bestämmer fortfarande själva vad de använder av det som är på."
+    },
+    "saved": "Ändringen är sparad. Den gäller överallt inom en minut.",
+    "groups": {
+      "clubs": "För föreningarna",
+      "training": "Träning och film",
+      "between": "Mellan föreningar",
+      "money": "Pengar"
+    },
+    "state": {
+      "on": "På",
+      "off": "Av"
+    },
+    "decides": {
+      "env": "Som i .env",
+      "choice": "Valt av {name} {date}",
+      "unnamed": "Valt av en operatör {date}"
+    },
+    "missing": {
+      "title": "Kan inte slås på än.",
+      "feature": "Slå först på {feature}.",
+      "film_storage": "Servern har ingen plats för filmer. Den ställs in i .env (S3).",
+      "calendar_key": "Nyckeln CALENDAR_TOKEN_KEY saknas i .env."
+    },
+    "waiting": "Valet är sparat och börjar gälla när det som saknas finns.",
+    "turn": {
+      "on": "Slå på",
+      "off": "Slå av",
+      "env": "{state, select, on {Som i .env (på)} other {Som i .env (av)}}",
+      "group": "{feature}: på eller av"
+    },
+    "alsoOff": "Om du slår av stängs också {features} av.",
+    "alsoOn": "Om du slår på kommer också {features} tillbaka.",
+    "conditions": {
+      "title": "Innan du slår på {feature}",
+      "intro": "Det här ska vara gjort först. Systemet kan inte kontrollera det.",
+      "confirm": "Jag har läst det här, och det är gjort.",
+      "record": "Ditt namn och tiden sparas i loggen.",
+      "my_training": {
+        "notice": "Villkoren och integritetstexten säger att den som driver servern ansvarar för uppgifterna.",
+        "lawyer": "En jurist har läst konsekvensbedömningen, samtyckestexten och integritetstexten, och sagt om ni behöver ett dataskyddsombud."
+      },
+      "training_friends": {
+        "notice": "Integritetstexten berättar om vänner i Min träning.",
+        "lawyer": "En jurist har läst samtyckestexten och integritetstexten.",
+        "reports": "Någon med behörigheten Forum tar hand om anmälningar mellan vuxna."
+      },
+      "film": {
+        "federations": "Idrottsförbunden är tillfrågade.",
+        "lawyer": "En jurist har läst konsekvensbedömningen och samtyckestexterna på svenska och norska.",
+        "young": "Ungdomar är tillfrågade, ett lag i varje ålder.",
+        "notice": "Integritetstexten, föreningarnas mall och hjälpsidorna är uppdaterade."
+      },
+      "development_plans": {
+        "lawyer": "En jurist har svarat om rättslig grund, åldrar, hälsouppgifter och Norge.",
+        "notice": "Samtyckestexten, integritetstexten och barnens hjälpsida är granskade.",
+        "asked": "Några ungdomar, föräldrar och tränare har tittat på det."
+      },
+      "forum": {
+        "lawyer": "En jurist har läst konsekvensbedömningen, reglerna och vad lagen kräver av ett forum.",
+        "notice": "Integritetstexten och villkoren berättar om forumet.",
+        "moderators": "Minst två personer modererar och vet vad de ska göra om ett barn är i fara.",
+        "trial": "Några föreningar har provat i en månad."
+      },
+      "public_pages": {
+        "lawyer": "En jurist har läst samtyckestexterna på svenska och norska.",
+        "norway": "Åldrarna för samtycke är kontrollerade för Norge.",
+        "notice": "Integritetstexten berättar om föreningarnas sidor."
+      }
+    },
+    "names": {
+      "chat": "Chatt",
+      "documents": "Dokument",
+      "calendar_feeds": "Kalenderprenumerationer",
+      "public_pages": "Föreningarnas egna webbsidor",
+      "sponsors": "Sponsorer",
+      "facility_booking": "Bokning av lokaler",
+      "automations": "Automatiseringar",
+      "finance": "Budget och utlägg",
+      "accounting": "Bokföring",
+      "payments": "Betalningar",
+      "member_fees": "Medlemsavgifter",
+      "my_training": "Min träning",
+      "training_friends": "Vänner i Min träning",
+      "development_plans": "Utvecklingsplaner",
+      "streaming": "Film och livesändning",
+      "film": "Film för lagets eget lärande",
+      "forum": "Forum mellan föreningar"
+    },
+    "about": {
+      "chat": "Chattar i grupper och mellan medlemmar.",
+      "documents": "Föreningens filer, anteckningar och protokoll.",
+      "calendar_feeds": "Lägga in sitt schema i telefonens egen kalender.",
+      "public_pages": "En sida på webben för varje förening som vill ha en.",
+      "sponsors": "Sponsorer, avtal och påminnelser.",
+      "facility_booking": "Boka hallar, planer och rum.",
+      "automations": "Meddelanden och påminnelser som skickas av sig själva.",
+      "finance": "Budget, utlägg och lagkassor.",
+      "accounting": "Bokföring och årsbokslut.",
+      "payments": "Betala och ta betalt i systemet.",
+      "member_fees": "Fakturor för medlemsavgifter och träningsavgifter.",
+      "my_training": "Egna träningspass och träningsprogram. De är personens, inte föreningens.",
+      "training_friends": "Dela pass och program med en vän.",
+      "development_plans": "Mål och samtal för en person i ett lag.",
+      "streaming": "Allt med film. Utan det finns ingen film alls.",
+      "film": "Lagets filmer från träning och match, bara för laget.",
+      "forum": "Nyheter, frågor och svar mellan vuxna i olika föreningar."
+    }
+  },
   "openCosts": {
     "title": "Kostnader för driften",
     "intro": "Skriv in vad driften kostar och vad som har satts in. Då ser du hur länge pengarna räcker. Bara operatörer med fakturering ser sidan.",
@@ -12705,6 +12829,7 @@
     },
     "ops": {
       "storage": "Hur mycket plats bilder och filmer i träningsprogram tar på servern, och hur mycket de får ta.",
+      "features": "Slå på bara det som är klart att använda. Slår du av något raderas ingenting.",
       "overview": "Det som väntar på beslut eller har gått fel, och vägen dit där det ordnas.",
       "clubs": "Föreningarna med namn och åtkomst. Du ser ingenting om medlemmarna.",
       "club": "Här hjälper du en förening som har kört fast. Allt du gör syns i föreningens egen logg.",
@@ -14075,6 +14200,10 @@
         "title": "Statistik: belastning, minne, disk, föreningar och personer",
         "words": "operatör drift statistik belastning processor minne disk trafik data webb iphone android inloggningar aktiva"
       },
+      "opsFeatures": {
+        "title": "Slå på och av funktioner på servern",
+        "words": "operatör funktioner slå på av aktivera stänga forum film min träning env inställningar"
+      },
       "opsPlugins": {
         "title": "Installerade tillägg",
         "words": "operatör drift plugin"
@@ -14491,6 +14620,7 @@
         "automations": "Automatiseringar och källor",
         "content": "Delat innehåll",
         "operators": "Operatörer",
+        "features": "Funktioner",
         "messages": "Utskick",
         "support": "Support",
         "forum": "Forum"
@@ -14515,6 +14645,7 @@
         "sources": "Bevakade källor",
         "sharedContent": "Rapporterat innehåll",
         "operators": "Vem får göra vad",
+        "features": "Funktioner",
         "testUsers": "Testare i appen",
         "log": "Det här har gjorts",
         "overview": "Läget nu",
@@ -14832,7 +14963,8 @@
       "messages": "Utskick",
       "maintenance": "Drift",
       "operators": "Operatörer",
-      "forum": "Forum"
+      "forum": "Forum",
+      "features": "Funktioner"
     },
     "capabilityHelp": {
       "support": "Hjälpa en förening som själv har gett tillgång.",
@@ -14841,7 +14973,8 @@
       "messages": "Skriva till föreningarna. Du ser hur många som har läst, aldrig vilka.",
       "maintenance": "Jobb, säkerhetskopior, databasen, automatiseringar och tillägg.",
       "operators": "Utse andra operatörer och se vad alla har gjort.",
-      "forum": "Moderera forumet: dölja inlägg, stänga av någon från att skriva, svara den som säger emot och skriva nyheter."
+      "forum": "Moderera forumet: dölja inlägg, stänga av någon från att skriva, svara den som säger emot och skriva nyheter.",
+      "features": "Slå på och av funktioner på hela servern, till exempel forumet eller film."
     },
     "log": {
       "title": "Det här har operatörer gjort",

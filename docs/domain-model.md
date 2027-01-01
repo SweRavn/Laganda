@@ -1788,6 +1788,12 @@ login, active people, logins; three years) and `ops.statistics_requests` (per
 day and platform: web, ios, android, other; 24 months). The host writes through
 `ops.host_figures(jsonb)`. A number under five leaves the API as `"few"`.
 
+Which of the installation's functions are on (P3.46, ADR 0107; capability
+`features`): `ops.installation_features`, a row per function that somebody has
+chosen something for (`env`, `on` or `off`), by which operator and when, with
+history. No row is as `env`: `FEATURE_*` decides. Every process has the choices in
+memory (`InstallationFeatures`, `packages/server-kit/src/features.ts`).
+
 Messages from the operators to the clubs (P3.26 part C): `platform_messages`
 (`kind` `security`/`operations`/`news`, `audience` `managers`/`members`,
 `all_clubs`, `texts` per language, `status` `draft`/`awaiting_approval`/`sending`/
@@ -2533,6 +2539,7 @@ each role the permissions listed here.
 | `ops.anti_abuse.manage` | platform | platform operators, with MFA: the address ranges whose sign-up and joining requests always meet a challenge (S.1, ADR 0018) |
 | `ops.costs.manage` | platform | capability `billing`, with MFA: what running the installation costs, how long the money lasts and when to warn (D.1); also with billing off |
 | `ops.storage.manage` | platform | capability `maintenance`, with MFA: how much training programmes' pictures and films may take, and how much they take together (P3.38) |
+| `ops.features.manage` | platform | capability `features`, with MFA (a change: a recent login): the installation's functions, on, off or as in `.env` (P3.46, ADR 0107) |
 | `ops.hosting.manage` | platform | platform operators, with MFA: the hosting organisation's name, link, texts and logo |
 | `ops.sources.manage` | platform | platform operators, with MFA: the watch sources' health and following counts, adding catalogue feeds, disabling a source (P3.19, ADR 0067) |
 | `club.watches.read` | club | the board roles and communications: the club's watch inbox, marking items read (P3.19) |
@@ -2757,7 +2764,7 @@ nothing is shown and nothing is deleted.
 ### Film for the team's own learning (P4.1 part A, ADR 0090)
 
 Migration 0191, module `films`. Tenant RLS and history on every table; all of
-it is off without `FEATURE_FILM`, the club's switch and the group's.
+it is off where the installation has film off, the club's switch and the group's.
 
 - `video_settings`: a row without a group is the club's (the switch, how far
   its groups may go, how long films are kept at most); a group's own is null

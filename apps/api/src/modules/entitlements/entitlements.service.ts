@@ -5,11 +5,12 @@
 // refuse changes, suspended clubs everything but exports (ADR 0013).
 
 import { type Database, sql } from "@laganda/db";
-import type {
-  ClubAccessState,
-  EntitlementFeature,
-  EntitlementLimit,
-  EntitlementsResponse,
+import {
+  type ClubAccessState,
+  type EntitlementFeature,
+  type EntitlementLimit,
+  type EntitlementsResponse,
+  withRequirements,
 } from "@laganda/shared";
 
 import type { EntitlementsCache } from "../../platform/entitlements/entitlements.cache.ts";
@@ -34,14 +35,14 @@ export class EntitlementsService {
   private readonly db: Database;
   private readonly source: EntitlementSource;
   private readonly cache: EntitlementsCache<ClubEntitlements>;
-  private readonly enabled: Record<EntitlementFeature, boolean>;
+  private readonly enabled: (feature: EntitlementFeature) => boolean;
   readonly billingEnabled: boolean;
 
   constructor(
     db: Database,
     source: EntitlementSource,
     cache: EntitlementsCache<ClubEntitlements>,
-    options: { enabled: Record<EntitlementFeature, boolean>; billingEnabled: boolean },
+    options: { enabled: (feature: EntitlementFeature) => boolean; billingEnabled: boolean },
   ) {
     this.db = db;
     this.source = source;
@@ -50,27 +51,40 @@ export class EntitlementsService {
     this.billingEnabled = options.billingEnabled;
   }
 
-  /** Whether the feature is switched on for the whole installation (FEATURE_*). */
+  /** Whether the feature is on for the whole installation now (`.env` and the console, ADR 0107). */
   isEnabled(feature: EntitlementFeature): boolean {
-    return this.enabled[feature];
+    return this.enabled(feature);
   }
 
-  snapshot(clubId: string): Promise<ClubEntitlements> {
+  async snapshot(clubId: string): Promise<ClubEntitlements> {
+    const club = await this.plan(clubId);
+    return { ...club, features: this.withInstallation(club.features) };
+  }
+
+  /** The club's own, of what the installation has on at this moment: that is never cached. */
+  private withInstallation(
+    own: Record<EntitlementFeature, boolean>,
+  ): Record<EntitlementFeature, boolean> {
+    const features = { ...own };
+    for (const feature of Object.keys(features) as EntitlementFeature[]) {
+      features[feature] &&= this.enabled(feature);
+    }
+    return withRequirements(features);
+  }
+
+  /** What the club has if the installation has everything on: kept for a minute. */
+  private plan(clubId: string): Promise<ClubEntitlements> {
     return this.cache.get(clubId, async () => {
       const [base, { accessState, accessStateSource }] = await Promise.all([
         this.source.load(clubId),
         this.loadAccessState(clubId),
       ]);
-      const features = { ...base.features };
-      for (const feature of Object.keys(features) as EntitlementFeature[]) {
-        features[feature] = features[feature] && this.enabled[feature];
-      }
-      return { ...base, features, accessState, accessStateSource };
+      return { ...base, accessState, accessStateSource };
     });
   }
 
   async has(clubId: string, feature: EntitlementFeature): Promise<boolean> {
-    return this.enabled[feature] && (await this.snapshot(clubId)).features[feature];
+    return this.enabled(feature) && (await this.snapshot(clubId)).features[feature];
   }
 
   /**
@@ -79,7 +93,9 @@ export class EntitlementsService {
    * is known (a job asks `has` before its transaction).
    */
   known(clubId: string, feature: EntitlementFeature): boolean {
-    return this.enabled[feature] && (this.cache.peek(clubId)?.features[feature] ?? true);
+    if (!this.enabled(feature)) return false;
+    const own = this.cache.peek(clubId)?.features;
+    return own ? this.withInstallation(own)[feature] : true;
   }
 
   /** The limit's value, null for unlimited. */
@@ -102,7 +118,7 @@ export class EntitlementsService {
     clubAccess: ClubAccessRule;
   }): Promise<void> {
     const { clubId, feature } = request;
-    if (feature && !this.enabled[feature]) throw new ProblemError("not-found");
+    if (feature && !this.enabled(feature)) throw new ProblemError("not-found");
     if (!clubId) {
       // A programming error: @RequiresEntitlement needs a club, group or person resource.
       if (feature) throw new Error("@RequiresEntitlement needs an endpoint resource in a club");

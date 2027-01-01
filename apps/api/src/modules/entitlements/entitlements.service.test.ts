@@ -23,12 +23,12 @@ function fakeDb(accessState = "active") {
   return { db, queries: () => queries };
 }
 
-function service(options: { flags?: Record<string, unknown>; accessState?: string } = {}) {
-  const enabled = enabledFeatures(options.flags ?? {});
+function service(options: { off?: Set<string>; accessState?: string } = {}) {
+  const enabled = enabledFeatures((feature) => !options.off?.has(feature));
   const { db, queries } = fakeDb(options.accessState);
   const entitlements = new EntitlementsService(
     db,
-    new FlagsEntitlements(enabled),
+    new FlagsEntitlements(),
     new EntitlementsCache<ClubEntitlements>(undefined),
     { enabled, billingEnabled: false },
   );
@@ -37,10 +37,26 @@ function service(options: { flags?: Record<string, unknown>; accessState?: strin
 
 describe("EntitlementsService", () => {
   it("grants every feature with billing off, except those switched off", async () => {
-    const { entitlements } = service({ flags: { FEATURE_STREAMING: false } });
+    const { entitlements } = service({ off: new Set(["streaming"]) });
     expect(await entitlements.has(CLUB, "chat")).toBe(true);
     expect(await entitlements.has(CLUB, "streaming")).toBe(false);
     expect(await entitlements.limit(CLUB, "members_max")).toBeNull();
+  });
+
+  it("asks what the installation has on each time, whatever is cached of the club", async () => {
+    const off = new Set<string>();
+    const { entitlements, queries } = service({ off });
+    expect(await entitlements.has(CLUB, "member_fees")).toBe(true);
+    off.add("payments").add("film");
+    expect(await entitlements.has(CLUB, "payments")).toBe(false);
+    // Without payments no member fees, and film is all there is of streaming.
+    expect(await entitlements.has(CLUB, "member_fees")).toBe(false);
+    expect(entitlements.known(CLUB, "member_fees")).toBe(false);
+    expect((await entitlements.snapshot(CLUB)).features.streaming).toBe(false);
+    off.clear();
+    expect(await entitlements.has(CLUB, "member_fees")).toBe(true);
+    expect(entitlements.known(CLUB, "member_fees")).toBe(true);
+    expect(queries()).toBe(1);
   });
 
   it("answers from the cache without database queries, in well under 0.1 ms", async () => {

@@ -9,6 +9,7 @@
 // turns it on. What is on is read from the club itself, never kept here.
 
 import { audit, type Database, outbox, type TenantContext, type Tx } from "@laganda/db";
+import { isSwitchedOn, type Switch } from "@laganda/server-kit/features";
 import {
   type AdviseAssessmentInput,
   AdviseAssessmentSchema,
@@ -62,23 +63,24 @@ export class PrivacyAssessmentsService {
   private readonly clubs: ClubsService;
 
   /** Functions that this installation does not have: nothing about them is asked of a club. */
-  private readonly missing: ReadonlySet<AssessedFunction>;
+  private readonly missing: () => ReadonlySet<AssessedFunction>;
 
-  /**
-   * `film`: FEATURE_FILM; `training`: FEATURE_MY_TRAINING; `development`:
-   * FEATURE_DEVELOPMENT_PLANS.
-   */
+  /** `film`, `training`, `development`: the installation's film, my_training and development_plans. */
   constructor(
     db: Database,
-    deps: { clubs: ClubsService; film?: boolean; training?: boolean; development?: boolean },
+    deps: { clubs: ClubsService; film?: Switch; training?: Switch; development?: Switch },
   ) {
     this.db = db;
     this.clubs = deps.clubs;
-    const missing: AssessedFunction[] = [];
-    if (!deps.film) missing.push("film_learning");
-    if (!deps.training) missing.push("workout_sharing", "person_programmes");
-    if (!deps.development) missing.push("development_plans");
-    this.missing = new Set(missing);
+    this.missing = () => {
+      const missing = new Set<AssessedFunction>();
+      if (!isSwitchedOn(deps.film ?? false)) missing.add("film_learning");
+      if (!isSwitchedOn(deps.training ?? false)) {
+        missing.add("workout_sharing").add("person_programmes");
+      }
+      if (!isSwitchedOn(deps.development ?? false)) missing.add("development_plans");
+      return missing;
+    };
   }
 
   private async statusInTx(tx: Tx, clubId: string): Promise<AssessmentStatus[]> {
@@ -86,7 +88,8 @@ export class PrivacyAssessmentsService {
     const pageOn = await isPublic(tx, club.slug);
     const switches = await repo.functionsOn(tx, clubId);
     const states = await repo.states(tx, clubId);
-    return ASSESSED_FUNCTION_KEYS.filter((fn) => !this.missing.has(fn)).map((fn) => {
+    const missing = this.missing();
+    return ASSESSED_FUNCTION_KEYS.filter((fn) => !missing.has(fn)).map((fn) => {
       const on = ASSESSED_FUNCTION_STATE[fn](club, { pageOn, ...switches });
       const cleared = isCleared(states, fn);
       const waiting = states.get(fn)?.waiting ?? false;

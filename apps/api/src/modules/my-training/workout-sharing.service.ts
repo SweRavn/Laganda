@@ -19,6 +19,7 @@ import {
   type TenantContext,
   type Tx,
 } from "@laganda/db";
+import { isSwitchedOn, type Switch } from "@laganda/server-kit/features";
 import {
   type AuditAction,
   type CloseWorkoutCommentReportInput,
@@ -112,7 +113,7 @@ export class WorkoutSharingService {
   private readonly chat: ChatService;
   private readonly assessments: PrivacyAssessmentsService;
   /** FEATURE_MY_TRAINING. */
-  readonly switchedOn: boolean;
+  private readonly switch: Switch;
   private readonly now: () => Date;
 
   constructor(
@@ -121,7 +122,7 @@ export class WorkoutSharingService {
       encryption: FieldEncryption;
       chat: ChatService;
       assessments: PrivacyAssessmentsService;
-      switchedOn: boolean;
+      switchedOn: Switch;
     },
     now?: () => Date,
   ) {
@@ -129,8 +130,13 @@ export class WorkoutSharingService {
     this.encryption = deps.encryption;
     this.chat = deps.chat;
     this.assessments = deps.assessments;
-    this.switchedOn = deps.switchedOn;
+    this.switch = deps.switchedOn;
     this.now = now ?? (() => new Date());
+  }
+
+  /** Asked each time: the operators turn it on and off (ADR 0107). */
+  get switchedOn(): boolean {
+    return isSwitchedOn(this.switch);
   }
 
   // --- The club's switch -------------------------------------------------------------------

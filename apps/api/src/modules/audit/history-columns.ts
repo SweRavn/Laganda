@@ -1018,6 +1018,8 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
   "public.suspicious_networks": "the operators' address ranges (S.1); never shown to clubs",
   "ops.cost_entries": "what running the installation costs (operators, D.1); no club is in it",
   "ops.cost_settings": "the operators' warnings for the installation's money (D.1)",
+  "ops.installation_features":
+    "which of the installation's functions the operators have on (P3.46); changes are in the audit log (platform.feature.changed)",
   "ops.storage_settings":
     "the operators' limits for training programmes' files (P3.38); changes are in the audit log (storage.settings.changed)",
   "public.hosting_organizations":

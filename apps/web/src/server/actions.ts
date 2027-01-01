@@ -85,6 +85,7 @@ import { MATCH_MOVE_ACTIONS } from "./match-move-actions.ts";
 import { OCCASION_ACTIONS } from "./occasion-actions.ts";
 import { OPEN_COSTS_ACTIONS } from "./open-costs-actions.ts";
 import { clubNote, OPS_ACTIONS } from "./ops-actions.ts";
+import { OPS_FEATURES_ACTIONS } from "./ops-features-actions.ts";
 import { OPS_STORAGE_ACTIONS } from "./ops-storage-actions.ts";
 import { PAYMENT_ACTIONS } from "./payment-actions.ts";
 import { PAYOUT_ACTIONS } from "./payout-actions.ts";
@@ -4691,6 +4692,7 @@ export const FORM_ACTIONS: Record<string, FormAction> = {
   ...HOSTING_ACTIONS,
   ...OPEN_COSTS_ACTIONS,
   ...OPS_STORAGE_ACTIONS,
+  ...OPS_FEATURES_ACTIONS,
   ...OPS_ACTIONS,
   ...SUPPORT_ACTIONS,
   ...FORUM_ACTIONS,

@@ -19,6 +19,7 @@ import {
   type TenantContext,
   type Tx,
 } from "@laganda/db";
+import { isSwitchedOn, type Switch } from "@laganda/server-kit/features";
 import {
   type AuditAction,
   type CloseFriendCommentReportInput,
@@ -70,18 +71,23 @@ export class TrainingFriendsService {
   private readonly db: Database;
   private readonly encryption: FieldEncryption;
   /** FEATURE_TRAINING_FRIENDS, which needs FEATURE_MY_TRAINING. */
-  readonly switchedOn: boolean;
+  private readonly switch: Switch;
   private readonly now: () => Date;
 
   constructor(
     db: Database,
-    deps: { encryption: FieldEncryption; switchedOn: boolean },
+    deps: { encryption: FieldEncryption; switchedOn: Switch },
     now?: () => Date,
   ) {
     this.db = db;
     this.encryption = deps.encryption;
-    this.switchedOn = deps.switchedOn;
+    this.switch = deps.switchedOn;
     this.now = now ?? (() => new Date());
+  }
+
+  /** Asked each time: the operators turn it on and off (ADR 0107). */
+  get switchedOn(): boolean {
+    return isSwitchedOn(this.switch);
   }
 
   // --- The friends, and what one shares with them ----------------------------------------------

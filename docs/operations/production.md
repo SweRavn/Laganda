@@ -200,8 +200,20 @@ invitation still exists, and can be revoked and made again. A person who makes
 an invitation is told on the page when the installation does not send to the
 address at all (a test server, or no `SMTP_URL`), and gets the link to pass on.
 
-**Film for the teams' own learning** (P4.1, ADR 0090) is off. Before
-`FEATURE_FILM=true`: section 9 of [the DPIA](../dpia-video.md) is done, the
+**Functions on and off** (P3.46, [ADR 0107](../adr/0107-functions-in-the-operators-console.md)):
+an operator with the capability `features` turns the installation's functions on
+and off on `/ops/features`. It counts within a minute, without a restart, and
+nothing is deleted. `FEATURE_*` in `.env` is where each function starts and what
+counts where nobody has chosen; "As in .env" on the page gives a function back to
+the file. After an update nothing is different until somebody chooses. The
+capability goes to those who held every capability at the update; others get it
+on `/ops/operators`. When the database cannot be read at start, `.env` counts and
+functions with conditions stay off until it can. The log line "functions turned on
+or off" says when a process has got a change. The functions below say what has to
+be done before they are turned on, wherever that is done.
+
+**Film for the teams' own learning** (P4.1, ADR 0090) is off. Before it is
+turned on (`/ops/features`, or `FEATURE_FILM=true`): section 9 of [the DPIA](../dpia-video.md) is done, the
 bucket `S3_BUCKET_FILMS` exists (`scripts/install.sh` makes it: run it once more on an older installation; private and with
 the rules that delete what is too old), and the worker's volume `film-work` has
 room for 2 GB. ffmpeg is in the worker's image. The films are not in the
@@ -210,8 +222,8 @@ with 200 to 400 MB for ten minutes of film, 4 to 8 GB for a team that keeps 20.
 The clubs then find the switch under Administration; each does its assessment
 first.
 
-**The forum** (P3.42 part B, ADR 0104) is off. Before `FEATURE_FORUM=true`:
-section 9 of [the DPIA](../dpia-forum.md) is done. A lawyer has read the
+**The forum** (P3.42 part B, ADR 0104) is off. Before it is turned on
+(`/ops/features`, or `FEATURE_FORUM=true`): section 9 of [the DPIA](../dpia-forum.md) is done. A lawyer has read the
 assessment, the rules and the duties of a hosting service; the privacy notice and
 the terms have their additions; and at least two operators have the capability
 "Forum" (`/ops/operators`) and know what to do about a child at risk. Then
@@ -229,7 +241,7 @@ be sure that somebody looks every day before you turn it on. Turned off, nobody
 reads them and nothing is deleted before its time.
 
 **Pictures and films in training programmes** (P3.38, ADR 0100; with
-`FEATURE_MY_TRAINING`) are in the files bucket and therefore in the backups.
+"Min träning" on) are in the files bucket and therefore in the backups.
 The operators set how much they may take on the console's page about storage:
 a film of two minutes (25 MB from the start; a shorter one gets its share), a
 person's pictures and films together (250 MB) and everybody's (50 GB). When
@@ -1113,6 +1125,7 @@ service"). It also works without billing, then without those pages.
 | `messages` | messages to the clubs |
 | `maintenance` | jobs, updates of the server, backups, the database, statistics, plugins, automations, watched sources, suspicious networks |
 | `operators` | who may do what, and what operators have done |
+| `features` | the installation's functions, on and off |
 
 `scripts/install.sh` makes the first operator, with every capability. The
 others are appointed in the console. A volunteer first signs the
@@ -1345,7 +1358,7 @@ the console is back: nothing is lost.
   missing. Nothing else is needed: the next run, within ten minutes, goes on.
 - **Email**: `LagandaMailFailing`: see "Email" above, and run
   `scripts/test-mail.sh`.
-- **Films** (with `FEATURE_FILM` or `FEATURE_MY_TRAINING`): `LagandaFilmsNotDeleted` means that a film
+- **Films** (with film or "Min träning" on): `LagandaFilmsNotDeleted` means that a film
   somebody has taken down, or that is too old, is still in the storage: look at
   the worker's job `films:daily` in the console the same day, since a promise is
   being broken. `LagandaFilmsWaiting`: films nobody can see yet after two hours;

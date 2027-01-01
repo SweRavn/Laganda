@@ -22,6 +22,7 @@ import {
   type TenantContext,
   type Tx,
 } from "@laganda/db";
+import { isSwitchedOn, type Switch } from "@laganda/server-kit/features";
 import {
   type AnswerForumObjectionInput,
   type AuditAction,
@@ -57,12 +58,17 @@ const queueOf = (context: ForumContext): repo.Queue => context.subjectForumId ??
 export class ForumModerationService {
   private readonly db: Database;
   private readonly forum: ForumService;
-  private readonly switchedOn: boolean;
+  private readonly switch: Switch;
 
-  constructor(db: Database, deps: { forum: ForumService; switchedOn: boolean }) {
+  constructor(db: Database, deps: { forum: ForumService; switchedOn: Switch }) {
     this.db = db;
     this.forum = deps.forum;
-    this.switchedOn = deps.switchedOn;
+    this.switch = deps.switchedOn;
+  }
+
+  /** Asked each time: the operators turn it on and off (ADR 0107). */
+  private get switchedOn(): boolean {
+    return isSwitchedOn(this.switch);
   }
 
   private run<T>(context: ForumContext, act: (tx: Tx, me: string) => Promise<T>): Promise<T> {

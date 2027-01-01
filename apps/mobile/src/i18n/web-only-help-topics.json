@@ -78,6 +78,7 @@
   "ops.costs",
   "ops.storage",
   "ops.statistics",
+  "ops.features",
   "ops.database",
   "ops.friend-comments",
   "ops.friend-programmes",

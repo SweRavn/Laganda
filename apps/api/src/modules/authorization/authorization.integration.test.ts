@@ -1688,6 +1688,13 @@ describe("permission matrix", () => {
     // Statistics (operators with `maintenance`, P3.48); the capability is in
     // statistics.integration.test.ts.
     "GET /api/v1/ops/statistics": { url: () => "/api/v1/ops/statistics", expected: ALL_FORBIDDEN },
+    // The installation's functions, on or off (operators with `features`, P3.46).
+    "GET /api/v1/ops/features": { url: () => "/api/v1/ops/features", expected: ALL_FORBIDDEN },
+    "PUT /api/v1/ops/features/:feature": {
+      url: () => "/api/v1/ops/features/chat",
+      expected: ALL_FORBIDDEN,
+      body: { choice: "off" },
+    },
     // The operator console (P3.26): a second factor is missing here; which
     // capability opens what is in ops-console.integration.test.ts.
     "GET /api/v1/ops/overview": {

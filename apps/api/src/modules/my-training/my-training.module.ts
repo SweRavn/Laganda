@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import type { InstallationFeatures } from "@laganda/server-kit/features";
 import { Module } from "@nestjs/common";
 
-import { API_CONFIG, type ApiConfig } from "../../config.ts";
 import { FIELD_ENCRYPTION, type FieldEncryption } from "../../platform/crypto/field-encryption.ts";
 import { DATABASE, type OptionalDatabase, requireDatabase } from "../../platform/infra/database.ts";
+import { FEATURES } from "../../platform/infra/features.ts";
 import { OBJECT_STORAGE, type OptionalObjectStorage } from "../../platform/infra/object-storage.ts";
 import { ActivitiesModule, ActivitiesService } from "../activities/index.ts";
 import { AuthorizationModule } from "../authorization/index.ts";
@@ -56,91 +57,95 @@ import { WorkoutSharingService } from "./workout-sharing.service.ts";
   providers: [
     {
       provide: MyTrainingService,
-      inject: [DATABASE, FIELD_ENCRYPTION, ActivitiesService, API_CONFIG],
+      inject: [DATABASE, FIELD_ENCRYPTION, ActivitiesService, FEATURES],
       useFactory: (
         db: OptionalDatabase,
         encryption: FieldEncryption,
         activities: ActivitiesService,
-        config: ApiConfig,
+        features: InstallationFeatures,
       ) =>
         new MyTrainingService(requireDatabase(db), {
           encryption,
           activities,
-          switchedOn: config.FEATURE_MY_TRAINING,
+          switchedOn: () => features.isOn("my_training"),
         }),
     },
     {
       provide: TrainingProgrammesService,
-      inject: [DATABASE, FIELD_ENCRYPTION, OBJECT_STORAGE, API_CONFIG],
+      inject: [DATABASE, FIELD_ENCRYPTION, OBJECT_STORAGE, FEATURES],
       useFactory: (
         db: OptionalDatabase,
         encryption: FieldEncryption,
         storage: OptionalObjectStorage,
-        config: ApiConfig,
+        features: InstallationFeatures,
       ) =>
         new TrainingProgrammesService(requireDatabase(db), {
           encryption,
           storage,
-          switchedOn: config.FEATURE_MY_TRAINING,
-          friendsOn: config.FEATURE_TRAINING_FRIENDS,
+          switchedOn: () => features.isOn("my_training"),
+          friendsOn: () => features.isOn("training_friends"),
         }),
     },
     {
       provide: WorkoutSharingService,
-      inject: [DATABASE, FIELD_ENCRYPTION, ChatService, PrivacyAssessmentsService, API_CONFIG],
+      inject: [DATABASE, FIELD_ENCRYPTION, ChatService, PrivacyAssessmentsService, FEATURES],
       useFactory: (
         db: OptionalDatabase,
         encryption: FieldEncryption,
         chat: ChatService,
         assessments: PrivacyAssessmentsService,
-        config: ApiConfig,
+        features: InstallationFeatures,
       ) =>
         new WorkoutSharingService(requireDatabase(db), {
           encryption,
           chat,
           assessments,
-          switchedOn: config.FEATURE_MY_TRAINING,
+          switchedOn: () => features.isOn("my_training"),
         }),
     },
     {
       provide: TrainingFriendsService,
-      inject: [DATABASE, FIELD_ENCRYPTION, API_CONFIG],
-      useFactory: (db: OptionalDatabase, encryption: FieldEncryption, config: ApiConfig) =>
+      inject: [DATABASE, FIELD_ENCRYPTION, FEATURES],
+      useFactory: (
+        db: OptionalDatabase,
+        encryption: FieldEncryption,
+        features: InstallationFeatures,
+      ) =>
         new TrainingFriendsService(requireDatabase(db), {
           encryption,
-          switchedOn: config.FEATURE_MY_TRAINING && config.FEATURE_TRAINING_FRIENDS,
+          switchedOn: () => features.isOn("training_friends"),
         }),
     },
     {
       provide: FriendProgrammesService,
-      inject: [DATABASE, FIELD_ENCRYPTION, OBJECT_STORAGE, API_CONFIG],
+      inject: [DATABASE, FIELD_ENCRYPTION, OBJECT_STORAGE, FEATURES],
       useFactory: (
         db: OptionalDatabase,
         encryption: FieldEncryption,
         storage: OptionalObjectStorage,
-        config: ApiConfig,
+        features: InstallationFeatures,
       ) =>
         new FriendProgrammesService(requireDatabase(db), {
           encryption,
           storage,
-          switchedOn: config.FEATURE_MY_TRAINING && config.FEATURE_TRAINING_FRIENDS,
+          switchedOn: () => features.isOn("training_friends"),
         }),
     },
     {
       provide: TrainingTipsService,
-      inject: [DATABASE, ChatService, ClubsService, TrainingLibraryService, API_CONFIG],
+      inject: [DATABASE, ChatService, ClubsService, TrainingLibraryService, FEATURES],
       useFactory: (
         db: OptionalDatabase,
         chat: ChatService,
         clubs: ClubsService,
         library: TrainingLibraryService,
-        config: ApiConfig,
+        features: InstallationFeatures,
       ) =>
         new TrainingTipsService(requireDatabase(db), {
           chat,
           clubs,
           library,
-          switchedOn: config.FEATURE_MY_TRAINING,
+          switchedOn: () => features.isOn("my_training"),
         }),
     },
     {
@@ -152,7 +157,7 @@ import { WorkoutSharingService } from "./workout-sharing.service.ts";
         ChatService,
         TrainingLibraryService,
         PrivacyAssessmentsService,
-        API_CONFIG,
+        FEATURES,
       ],
       useFactory: (
         db: OptionalDatabase,
@@ -161,7 +166,7 @@ import { WorkoutSharingService } from "./workout-sharing.service.ts";
         chat: ChatService,
         library: TrainingLibraryService,
         assessments: PrivacyAssessmentsService,
-        config: ApiConfig,
+        features: InstallationFeatures,
       ) =>
         new GivenProgrammesService(requireDatabase(db), {
           encryption,
@@ -169,7 +174,7 @@ import { WorkoutSharingService } from "./workout-sharing.service.ts";
           chat,
           library,
           assessments,
-          switchedOn: config.FEATURE_MY_TRAINING,
+          switchedOn: () => features.isOn("my_training"),
         }),
     },
     {

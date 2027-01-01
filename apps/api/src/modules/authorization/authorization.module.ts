@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import type { InstallationFeatures } from "@laganda/server-kit/features";
 import { Module } from "@nestjs/common";
 
 import { API_CONFIG, type ApiConfig, clubCreationMode } from "../../config.ts";
 import { DATABASE, type OptionalDatabase, requireDatabase } from "../../platform/infra/database.ts";
+import { FEATURES } from "../../platform/infra/features.ts";
 import { OBJECT_STORAGE, type OptionalObjectStorage } from "../../platform/infra/object-storage.ts";
 import { VALKEY_CLIENT, type ValkeyClient } from "../../platform/infra/valkey.ts";
 import { AuthorizationService } from "./authorization.service.ts";
@@ -25,12 +27,17 @@ import { RoleNames } from "./role-names.service.ts";
     },
     {
       provide: AuthorizationService,
-      inject: [DATABASE, AuthorizationCache, API_CONFIG],
-      useFactory: (db: OptionalDatabase, cache: AuthorizationCache, config: ApiConfig) =>
+      inject: [DATABASE, AuthorizationCache, API_CONFIG, FEATURES],
+      useFactory: (
+        db: OptionalDatabase,
+        cache: AuthorizationCache,
+        config: ApiConfig,
+        features: InstallationFeatures,
+      ) =>
         new AuthorizationService(requireDatabase(db), cache, {
           clubCreation: clubCreationMode(config),
-          films: config.FEATURE_FILM,
-          forum: config.FEATURE_FORUM,
+          films: () => features.isOn("film"),
+          forum: () => features.isOn("forum"),
         }),
     },
     {
