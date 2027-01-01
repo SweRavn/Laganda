@@ -129,7 +129,7 @@ built since is under "Status"):
 | P3.23 | Activity profiles: sport, music, scouting | Built | – |
 | P3.24 | Volleyball at every level, rule cards | Built | – |
 | P3.25 | My training | Parts A (workouts by hand, the clubs' sessions), C (the gym) and D (sharing with a team's leaders, comments, tips) built, switched off | The DPIA is approved (2026-12-28; its section 11, part C, 2026-12-29); terms and privacy notice in a new version and a lawyer's reading before it is turned on (`dpia-my-training.md`, 10); parts B, E and F |
-| P3.26 | Operator console and the care of the database | Parts A–D and the server's updates of E built, and of E2 (the rest of the server from the web) the host's part and the API ([ADR 0084](adr/0084-operator-console.md)) | E2's pages and its trial on the test server; the app's updates of E; part F |
+| P3.26 | Operator console and the care of the database | Parts A–D and the server's updates of E built, and E2 (the rest of the server from the web: the host's part, the API, the page and the app's view) ([ADR 0084](adr/0084-operator-console.md)) | E2's trial on the test server; the app's updates of E; part F |
 | P3.27 | Service providers | Designed ([ADR 0085](adr/0085-service-providers.md)) | All of it, after the first clubs have run for some months; the size of the fee and who sends the invoices are open until part C |
 | P3.28 | A text editor for all formatted texts | Part A built ([ADR 0088](adr/0088-text-editor.md)) | Parts B–D: announcements and posts; documents, minutes, public page and letters; writing in the app |
 | P3.29 | A group's files, and its blog | Built, parts A–D | The club's own posts are written on the web only |

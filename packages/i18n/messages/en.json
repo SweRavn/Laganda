@@ -13940,7 +13940,7 @@
       },
       "opsUpdates": {
         "title": "The server’s version and updates",
-        "words": "operator maintenance update release test server"
+        "words": "operator maintenance update release test server services security updates restart the server pause updates machine packages"
       },
       "opsJobs": {
         "title": "Jobs that have failed",
@@ -15045,6 +15045,191 @@
       "not_tested": "It has not run for a week on the test server.",
       "on_hold": "Updates are paused.",
       "too_many": "There have already been three attempts in the last 24 hours."
+    }
+  },
+  "serverMaintenance": {
+    "summary": {
+      "label": "How it is",
+      "fine": "The server is up to date. You do not need to do anything.",
+      "versionOnly": "The version of {product} is the newest. Whether the services and the machine are up to date cannot be seen from here.",
+      "todo": "The server is not fully up to date. This is what there is to do:",
+      "working": "The server is working right now. Wait until it is done.",
+      "unknown": "It is not possible to say whether the server is up to date, because it has not been heard from for a while. Check on the server that the service for updates is running.",
+      "held": "Updates are paused. Nothing is updated until the pause is ended.",
+      "todos": {
+        "version": "Update {product} to {version}.",
+        "packages": "Install the machine's updates. {count, plural, one {# package is waiting} other {# packages are waiting}}, {security, plural, =0 {none of them for security} other {# of them for security}}.",
+        "restartNeeded": "Restart the server. That is needed for what has been installed to take effect.",
+        "restartAdvised": "Restart the server when it suits. Packages have been installed since it started.",
+        "weekly": "Turn on the weekly security updates of the services.",
+        "docker": "Install Docker's updates by hand on the server. {count, plural, one {# package is waiting} other {# packages are waiting}}.",
+        "unknownPackages": "Check on the server why the machine's updates cannot be counted."
+      }
+    },
+    "off": {
+      "title": "This is not turned on on the server",
+      "text": "The services' security updates, the machine's updates and the restart can be handled from here only when somebody with root on the server has turned it on. Run this on the server, in the folder where {product} is installed:",
+      "after": "The buttons then appear here within a few minutes."
+    },
+    "outdated": "The server's part of this is older than the version of {product}. It works, but run the command again on the server when it suits:",
+    "version": {
+      "title": "The version of {product}"
+    },
+    "services": {
+      "title": "The services",
+      "intro": "The database, the web server and the other services that {product} runs with get security updates once a week.",
+      "weekly": {
+        "on": "The weekly security updates are on.",
+        "off": "The weekly security updates are off. The services are not updated by themselves.",
+        "not_installed": "The weekly security updates are not on the server yet."
+      },
+      "next": "Next time: {when}."
+    },
+    "machine": {
+      "title": "The machine",
+      "name": "The system is {name}.",
+      "none": "The machine's updates cannot be seen from here.",
+      "waiting": "{count, plural, =0 {No packages are waiting for an update.} one {# package is waiting for an update, {security, plural, =0 {not for security} other {for security}}.} other {# packages are waiting for an update, {security, plural, =0 {none of them for security} other {# of them for security}}.}}",
+      "unknownPackages": "The packages that are waiting could not be counted.",
+      "listsAt": "The machine last asked for updates {when}.",
+      "docker": "{count, plural, one {# package from Docker is waiting too.} other {# packages from Docker are waiting too.}} They are not installed from here, because that restarts every service. Do it by hand on the server when you can watch:",
+      "keptBack": "{count, plural, one {# package is kept back by the system and is not installed from here.} other {# packages are kept back by the system and are not installed from here.}}",
+      "lastInstalled": "Packages were last installed {when}.",
+      "neverInstalled": "There is no record of when packages were last installed.",
+      "booted": "The server last started {when}.",
+      "restart": {
+        "needed": "The server needs a restart for what has been installed to take effect.",
+        "advised": "Packages have been installed since the server started. A restart is advised, so that everything uses the new ones.",
+        "no": "No restart is needed."
+      },
+      "installsItself": "The machine installs security updates by itself every night.",
+      "restartsItself": "It also restarts itself when that is needed.",
+      "restartsItselfAt": "It also restarts itself when that is needed, at {at} in the server's time."
+    },
+    "hold": {
+      "title": "The pause",
+      "off": "Updates are not paused.",
+      "console": "Updates are paused from here. Nothing is updated or restarted until the pause is ended.",
+      "host": "Updates are paused on the server itself. Nothing is updated or restarted. The pause can only be ended there, with this command:"
+    },
+    "actions": {
+      "refresh": "Get security updates now",
+      "weekly_on": "Turn on the weekly security updates",
+      "weekly_off": "Turn off the weekly security updates",
+      "hold": "Pause updates",
+      "release": "End the pause",
+      "os_install": "Install the machine's updates",
+      "restart": "Restart the server"
+    },
+    "means": {
+      "refresh": "Each service that has a security update is fetched and restarted, one at a time. It is away for a few seconds. Once in a while everybody has to log in to the web again afterwards.",
+      "weekly_on": "The services get their security updates by themselves every week.",
+      "weekly_off": "The services get no security updates by themselves until somebody turns this on again.",
+      "hold": "Nothing is updated or restarted, neither from here nor by itself, until somebody ends the pause. That goes for new versions of {product} too.",
+      "release": "Updates can be made as usual again.",
+      "os_install": "The packages that are waiting are fetched and installed. The services may be slow for a while as it goes on. Nothing is removed, and Docker is not updated. A restart is advised afterwards.",
+      "restart": "The whole server is restarted. {product} cannot be reached for some minutes, by anybody."
+    },
+    "restartNow": {
+      "needed": "The server needs a restart.",
+      "advised": "A restart is advised.",
+      "no": "A restart is not needed right now. You can restart anyway."
+    },
+    "send": {
+      "refresh": "Get them now",
+      "weekly_on": "Turn on",
+      "weekly_off": "Turn off",
+      "hold": "Pause",
+      "release": "End the pause",
+      "os_install": "Install now",
+      "restart": "Restart now"
+    },
+    "blocked": {
+      "under_way": "Wait until what is under way is done.",
+      "host_silent": "The server has not been heard from for a while, so it cannot be done from here right now.",
+      "turned_off": "Not turned on on the server. The top of the page says how to turn it on.",
+      "on_hold": "Updates are paused. End the pause first.",
+      "held_on_server": "The pause was set on the server itself and can only be ended there.",
+      "already": "It is so already.",
+      "weekly_not_installed": "The weekly security updates are turned on on the server itself the first time. The operations handbook says how.",
+      "system_not_supported": "The machine's updates and the restart cannot be handled from here on this system. Do it on the server.",
+      "system_part_off": "This is turned on for the services only. The machine's updates and the restart are handled on the server, until somebody with root turns on the whole part there:",
+      "too_soon": "The server started less than half an hour ago. Wait a little before it is restarted again.",
+      "docker_not_enabled": "Docker does not start by itself with the machine, so {product} would not come back after a restart. Put that right on the server first.",
+      "service_not_enabled": "The service for updates does not start with the machine, so nobody would be told how the restart went. Put that right on the server first.",
+      "containers_not_restarting": "One of the services does not start by itself after a restart. Put that right on the server first.",
+      "packages_unfinished": "A package is half installed. Install the machine's updates first, which mends it."
+    },
+    "request": {
+      "asked": "Asked for {when}.",
+      "waiting": "Waiting for the server to fetch it. That usually takes a minute or so.",
+      "busy": {
+        "backup": "A backup is running on the server. This waits until it is done.",
+        "update": "Another update is running on the server. This waits until it is done."
+      },
+      "ok": "{action, select, refresh {Done. The services have their security updates.} os_install {Done. The packages are installed and everything answers.} restart {Done. The server has been restarted and everything answers.} weekly_on {Done. The weekly security updates are on.} weekly_off {Done. The weekly security updates are off.} hold {Done. Updates are paused.} release {Done. The pause is ended.} other {Done.}}",
+      "rolled_back": "It did not work. A service did not work with its update and runs as before. The line under “Details” at the bottom says which.",
+      "failed": "{action, select, os_install {It did not go as it should. Try installing again: what was left halfway is mended first. If that does not help, somebody needs to have a look at the server.} restart {The restart did not go as it should. Have a look at the server.} other {It did not work. Have a look at the server.}}",
+      "refused": "The server said no.",
+      "expired": "The server did not fetch it within an hour. Try again.",
+      "steps": {
+        "checking": "Checking",
+        "images": "Fetching the services' updates",
+        "services": "Restarting the services, one at a time",
+        "downloading": "Fetching the packages",
+        "installing": "Installing",
+        "restarting": "Restarting the server",
+        "health": "Checking that everything answers"
+      },
+      "stepNow": "under way now",
+      "stepDone": "done",
+      "away": {
+        "restart": "The server is restarting. The page comes back by itself when the server answers again.",
+        "other": "The server is not answering right now. The page comes back by itself when it answers again."
+      },
+      "reload": "The page loads itself again every three seconds. Does it not?",
+      "reloadLink": "Load the page again"
+    },
+    "refusals": {
+      "on_hold": "Updates are paused.",
+      "too_many": "Three of these have already been made in the last 24 hours.",
+      "turned_off": "It is not turned on on the server.",
+      "held_on_server": "The pause was set on the server itself and is ended there.",
+      "weekly_not_installed": "The weekly security updates are not on the server yet.",
+      "system_part_off": "The machine's updates and the restart are not handled from here.",
+      "too_soon": "The server started less than half an hour ago.",
+      "unhealthy": "Not everything answered as it should already before. Have a look at the server first.",
+      "docker_not_enabled": "Docker does not start by itself with the machine.",
+      "service_not_enabled": "The service for updates does not start with the machine.",
+      "containers_not_restarting": "One of the services does not start by itself after a restart.",
+      "packages_unfinished": "A package is half installed. Install the machine's updates first."
+    },
+    "runs": {
+      "title": "The latest runs",
+      "none": "Nothing has run yet.",
+      "kinds": {
+        "deploy": "New version: {version}",
+        "refresh": "The services' security updates",
+        "os_install": "The machine's updates",
+        "restart": "Restart of the server",
+        "weekly_on": "The weekly security updates were turned on",
+        "weekly_off": "The weekly security updates were turned off",
+        "hold": "Updates were paused",
+        "release": "The pause was ended"
+      },
+      "results": {
+        "ok": "Went well",
+        "rolled_back": "Did not work, the previous is back",
+        "failed": "Did not work"
+      },
+      "details": "Details",
+      "detailHelp": "The line comes from the server's log and is in English."
+    },
+    "app": {
+      "title": "The services and the machine",
+      "weeklyOff": "The weekly security updates of the services are off.",
+      "web": "Security updates, restart and pause are handled on the web.",
+      "openWeb": "Open on the web"
     }
   },
   "platformMessage": {

@@ -13940,7 +13940,7 @@
       },
       "opsUpdates": {
         "title": "Serverns version och uppdateringar",
-        "words": "operatör drift uppdatera release testserver"
+        "words": "operatör drift uppdatera release testserver tjänsterna säkerhetsuppdateringar starta om servern pausa uppdateringarna maskinen paket"
       },
       "opsJobs": {
         "title": "Jobb som har misslyckats",
@@ -15045,6 +15045,191 @@
       "not_tested": "Den har inte körts en vecka på testservern.",
       "on_hold": "Uppdateringarna är pausade.",
       "too_many": "Det har redan gjorts tre försök det senaste dygnet."
+    }
+  },
+  "serverMaintenance": {
+    "summary": {
+      "label": "Läget",
+      "fine": "Servern är uppdaterad. Du behöver inte göra något.",
+      "versionOnly": "Versionen av {product} är den nyaste. Om tjänsterna och maskinen är uppdaterade går inte att se härifrån.",
+      "todo": "Servern är inte helt uppdaterad. Det här finns att göra:",
+      "working": "Servern arbetar just nu. Vänta tills det är klart.",
+      "unknown": "Det går inte att säga om servern är uppdaterad, eftersom den inte har hört av sig på ett tag. Se efter på servern att tjänsten för uppdateringar är igång.",
+      "held": "Uppdateringarna är pausade. Ingenting uppdateras förrän pausen avslutas.",
+      "todos": {
+        "version": "Uppdatera {product} till {version}.",
+        "packages": "Installera maskinens uppdateringar. {count, plural, one {# paket väntar} other {# paket väntar}}, {security, plural, =0 {inget av dem för säkerhet} other {# av dem för säkerhet}}.",
+        "restartNeeded": "Starta om servern. Det behövs för att det som har installerats ska börja gälla.",
+        "restartAdvised": "Starta gärna om servern. Paket har installerats sedan den startade.",
+        "weekly": "Slå på de veckovisa säkerhetsuppdateringarna av tjänsterna.",
+        "docker": "Installera Dockers uppdateringar för hand på servern. {count, plural, one {# paket väntar} other {# paket väntar}}.",
+        "unknownPackages": "Se efter på servern varför maskinens uppdateringar inte går att räkna."
+      }
+    },
+    "off": {
+      "title": "Det här är inte påslaget på servern",
+      "text": "Tjänsternas säkerhetsuppdateringar, maskinens uppdateringar och omstarten kan skötas härifrån först när någon med root på servern har slagit på det. Kör det här på servern, i mappen där {product} är installerat:",
+      "after": "Sedan visas knapparna här inom några minuter."
+    },
+    "outdated": "Serverns del av det här är äldre än versionen av {product}. Den fungerar, men kör kommandot igen på servern när det passar:",
+    "version": {
+      "title": "Versionen av {product}"
+    },
+    "services": {
+      "title": "Tjänsterna",
+      "intro": "Databasen, webbservern och de andra tjänsterna som {product} körs med får säkerhetsuppdateringar en gång i veckan.",
+      "weekly": {
+        "on": "De veckovisa säkerhetsuppdateringarna är på.",
+        "off": "De veckovisa säkerhetsuppdateringarna är avstängda. Tjänsterna uppdateras inte av sig själva.",
+        "not_installed": "De veckovisa säkerhetsuppdateringarna finns inte på servern än."
+      },
+      "next": "Nästa gång: {when}."
+    },
+    "machine": {
+      "title": "Maskinen",
+      "name": "Systemet är {name}.",
+      "none": "Maskinens uppdateringar går inte att se härifrån.",
+      "waiting": "{count, plural, =0 {Inga paket väntar på uppdatering.} one {# paket väntar på uppdatering, {security, plural, =0 {inte för säkerhet} other {för säkerhet}}.} other {# paket väntar på uppdatering, {security, plural, =0 {inget av dem för säkerhet} other {# av dem för säkerhet}}.}}",
+      "unknownPackages": "Det gick inte att räkna paketen som väntar.",
+      "listsAt": "Maskinen frågade efter uppdateringar senast {when}.",
+      "docker": "{count, plural, one {# paket från Docker väntar också.} other {# paket från Docker väntar också.}} De installeras inte härifrån, eftersom det startar om alla tjänster. Gör det för hand på servern när du kan titta på:",
+      "keptBack": "{count, plural, one {# paket hålls tillbaka av systemet och installeras inte härifrån.} other {# paket hålls tillbaka av systemet och installeras inte härifrån.}}",
+      "lastInstalled": "Paket installerades senast {when}.",
+      "neverInstalled": "Det finns ingen uppgift om när paket installerades senast.",
+      "booted": "Servern startade senast {when}.",
+      "restart": {
+        "needed": "Servern behöver startas om, för att det som har installerats ska börja gälla.",
+        "advised": "Paket har installerats sedan servern startade. En omstart rekommenderas, så att allt använder det nya.",
+        "no": "Ingen omstart behövs."
+      },
+      "installsItself": "Maskinen installerar säkerhetsuppdateringar av sig själv varje natt.",
+      "restartsItself": "Den startar också om sig själv när det behövs.",
+      "restartsItselfAt": "Den startar också om sig själv när det behövs, klockan {at} i serverns tid."
+    },
+    "hold": {
+      "title": "Pausen",
+      "off": "Uppdateringarna är inte pausade.",
+      "console": "Uppdateringarna är pausade härifrån. Ingenting uppdateras eller startas om förrän pausen avslutas.",
+      "host": "Uppdateringarna är pausade på själva servern. Ingenting uppdateras eller startas om. Pausen kan bara avslutas där, med det här kommandot:"
+    },
+    "actions": {
+      "refresh": "Hämta säkerhetsuppdateringar nu",
+      "weekly_on": "Slå på de veckovisa säkerhetsuppdateringarna",
+      "weekly_off": "Stäng av de veckovisa säkerhetsuppdateringarna",
+      "hold": "Pausa uppdateringarna",
+      "release": "Avsluta pausen",
+      "os_install": "Installera maskinens uppdateringar",
+      "restart": "Starta om servern"
+    },
+    "means": {
+      "refresh": "Varje tjänst som har en säkerhetsuppdatering hämtas och startas om, en i taget. Den är borta några sekunder. Någon gång måste alla logga in på webben igen efteråt.",
+      "weekly_on": "Tjänsterna får sina säkerhetsuppdateringar av sig själva varje vecka.",
+      "weekly_off": "Tjänsterna får inga säkerhetsuppdateringar av sig själva förrän någon slår på det igen.",
+      "hold": "Ingenting uppdateras eller startas om, varken härifrån eller av sig självt, förrän någon avslutar pausen. Det gäller också nya versioner av {product}.",
+      "release": "Uppdateringarna kan göras som vanligt igen.",
+      "os_install": "Paketen som väntar hämtas och installeras. Tjänsterna kan gå långsamt en stund medan det pågår. Inget tas bort, och Docker uppdateras inte. Efteråt rekommenderas en omstart.",
+      "restart": "Hela servern startas om. {product} går inte att nå på några minuter, för alla."
+    },
+    "restartNow": {
+      "needed": "Servern behöver startas om.",
+      "advised": "En omstart rekommenderas.",
+      "no": "En omstart behövs inte just nu. Du kan starta om ändå."
+    },
+    "send": {
+      "refresh": "Hämta nu",
+      "weekly_on": "Slå på",
+      "weekly_off": "Stäng av",
+      "hold": "Pausa",
+      "release": "Avsluta pausen",
+      "os_install": "Installera nu",
+      "restart": "Starta om nu"
+    },
+    "blocked": {
+      "under_way": "Vänta tills det som pågår är klart.",
+      "host_silent": "Servern har inte hört av sig på ett tag, så det går inte härifrån just nu.",
+      "turned_off": "Inte påslaget på servern. Högst upp på sidan står hur det slås på.",
+      "on_hold": "Uppdateringarna är pausade. Avsluta pausen först.",
+      "held_on_server": "Pausen är satt på själva servern och kan bara avslutas där.",
+      "already": "Det är redan så.",
+      "weekly_not_installed": "De veckovisa säkerhetsuppdateringarna slås på på själva servern första gången. Drifthandboken säger hur.",
+      "system_not_supported": "Maskinens uppdateringar och omstarten kan inte skötas härifrån på det här systemet. Gör det på servern.",
+      "system_part_off": "Det här är påslaget bara för tjänsterna. Maskinens uppdateringar och omstarten sköts på servern, tills någon med root slår på hela delen där:",
+      "too_soon": "Servern startade för mindre än en halvtimme sedan. Vänta lite innan den startas om igen.",
+      "docker_not_enabled": "Docker startar inte av sig självt med maskinen, så {product} skulle inte komma igång efter en omstart. Rätta det på servern först.",
+      "service_not_enabled": "Tjänsten för uppdateringar startar inte med maskinen, så ingen skulle få veta hur omstarten gick. Rätta det på servern först.",
+      "containers_not_restarting": "Någon av tjänsterna startar inte av sig själv efter en omstart. Rätta det på servern först.",
+      "packages_unfinished": "Ett paket är halvvägs installerat. Installera maskinens uppdateringar först, så lagas det."
+    },
+    "request": {
+      "asked": "Begärd {when}.",
+      "waiting": "Väntar på att servern ska hämta det. Det tar oftast någon minut.",
+      "busy": {
+        "backup": "En säkerhetskopiering pågår på servern. Det här väntar tills den är klar.",
+        "update": "En annan uppdatering pågår på servern. Det här väntar tills den är klar."
+      },
+      "ok": "{action, select, refresh {Klart. Tjänsterna har sina säkerhetsuppdateringar.} os_install {Klart. Paketen är installerade och allt svarar.} restart {Klart. Servern har startats om och allt svarar.} weekly_on {Klart. De veckovisa säkerhetsuppdateringarna är på.} weekly_off {Klart. De veckovisa säkerhetsuppdateringarna är avstängda.} hold {Klart. Uppdateringarna är pausade.} release {Klart. Pausen är avslutad.} other {Klart.}}",
+      "rolled_back": "Det gick inte. En tjänst fungerade inte med sin uppdatering och kör som förut. Raden under ”Detaljer” längst ner säger vilken.",
+      "failed": "{action, select, os_install {Det gick inte som det skulle. Försök installera igen: det som blev halvfärdigt lagas först. Hjälper inte det behöver någon titta till servern.} restart {Omstarten gick inte som den skulle. Titta till servern.} other {Det gick inte. Titta till servern.}}",
+      "refused": "Servern sa nej.",
+      "expired": "Servern hämtade det inte inom en timme. Försök igen.",
+      "steps": {
+        "checking": "Kontrollerar",
+        "images": "Hämtar tjänsternas uppdateringar",
+        "services": "Startar om tjänsterna, en i taget",
+        "downloading": "Hämtar paketen",
+        "installing": "Installerar",
+        "restarting": "Startar om servern",
+        "health": "Kontrollerar att allt svarar"
+      },
+      "stepNow": "pågår nu",
+      "stepDone": "klart",
+      "away": {
+        "restart": "Servern startar om. Sidan kommer tillbaka av sig själv när servern svarar igen.",
+        "other": "Servern svarar inte just nu. Sidan kommer tillbaka av sig själv när den svarar igen."
+      },
+      "reload": "Sidan läser in sig själv var tredje sekund. Gör den inte det?",
+      "reloadLink": "Läs in sidan igen"
+    },
+    "refusals": {
+      "on_hold": "Uppdateringarna är pausade.",
+      "too_many": "Det har redan gjorts tre sådana det senaste dygnet.",
+      "turned_off": "Det är inte påslaget på servern.",
+      "held_on_server": "Pausen är satt på själva servern och avslutas där.",
+      "weekly_not_installed": "De veckovisa säkerhetsuppdateringarna finns inte på servern än.",
+      "system_part_off": "Maskinens uppdateringar och omstarten sköts inte härifrån.",
+      "too_soon": "Servern startade för mindre än en halvtimme sedan.",
+      "unhealthy": "Allt svarade inte som det skulle redan innan. Titta till servern först.",
+      "docker_not_enabled": "Docker startar inte av sig självt med maskinen.",
+      "service_not_enabled": "Tjänsten för uppdateringar startar inte med maskinen.",
+      "containers_not_restarting": "Någon av tjänsterna startar inte av sig själv efter en omstart.",
+      "packages_unfinished": "Ett paket är halvvägs installerat. Installera maskinens uppdateringar först."
+    },
+    "runs": {
+      "title": "De senaste körningarna",
+      "none": "Ingenting har körts än.",
+      "kinds": {
+        "deploy": "Ny version: {version}",
+        "refresh": "Tjänsternas säkerhetsuppdateringar",
+        "os_install": "Maskinens uppdateringar",
+        "restart": "Omstart av servern",
+        "weekly_on": "De veckovisa säkerhetsuppdateringarna slogs på",
+        "weekly_off": "De veckovisa säkerhetsuppdateringarna stängdes av",
+        "hold": "Uppdateringarna pausades",
+        "release": "Pausen avslutades"
+      },
+      "results": {
+        "ok": "Gick bra",
+        "rolled_back": "Gick inte, det förra är tillbaka",
+        "failed": "Gick inte"
+      },
+      "details": "Detaljer",
+      "detailHelp": "Raden kommer från serverns logg och är på engelska."
+    },
+    "app": {
+      "title": "Tjänsterna och maskinen",
+      "weeklyOff": "De veckovisa säkerhetsuppdateringarna av tjänsterna är avstängda.",
+      "web": "Säkerhetsuppdateringar, omstart och paus sköts på webben.",
+      "openWeb": "Öppna på webben"
     }
   },
   "platformMessage": {

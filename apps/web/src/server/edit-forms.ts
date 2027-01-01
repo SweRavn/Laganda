@@ -155,6 +155,7 @@ export const NOT_EDITS: Readonly<Record<string, string>> = {
   "update-club-match-settings": "a switch, saved with one tap",
   "update-club-picture-settings": "a switch, saved with one tap",
   "ops-update-server": "asks for a new version, changes nothing that is shown",
+  "ops-server-maintenance": "asks the server to do something, changes nothing that is shown",
   "ops-set-trial": "the operators set a new end, also the one shown",
   "payout-account-save": "a new account number replaces the old, which is never shown",
   "training-plan-save": "the plan's buttons add, move and remove as well",

@@ -128,6 +128,17 @@ describe("operator forms", () => {
     }
   });
 
+  it("asks the server for one thing by its name, and for nothing beside it", () => {
+    expect(
+      call("ops-server-maintenance", { work: "restart", version: "v9", urgent: "yes" }),
+    ).toEqual({
+      path: "/api/v1/ops/server-maintenance",
+      method: "POST",
+      body: { action: "restart", reason: REASON },
+    });
+    expect(done("ops-server-maintenance", { work: "restart" })).toBe("/ops/updates");
+  });
+
   it("gives a volunteer support only, whatever is ticked", () => {
     const values = { email: "a@example.org", label: "Support 2", capabilities: ["clubs", "x"] };
     expect(call("ops-operator-appoint", values)).toMatchObject({

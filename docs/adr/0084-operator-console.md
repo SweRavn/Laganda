@@ -3,8 +3,8 @@
 **Status:** Accepted (the maintainer's decisions of 2026-12-25). Parts A–D
 of P3.26 (the database, point 9; the console's ground, points 1–4 and 8;
 messages to the clubs, point 7; support, point 3) and the server's updates of
-part E (point 5) are built, and the rest of the server's (part E2) but for its
-pages; the rest is not. Builds on ADR 0025
+part E (point 5) are built, and the rest of the server's (part E2); the rest
+is not. Builds on ADR 0025
 (authorization), 0045 (billing), 0070 (deployment), 0074 (vault) and the
 [manifesto](../../MANIFESTO.md).
 
@@ -280,8 +280,8 @@ attacker can find: one login that reaches everything.
 - **One at a time:** the lock is the one that `deploy.sh`, `refresh.sh` and
   `install.sh` share, and `hold` stops the weekly updates too.
 
-**Built in part E2, and decided there.** The rest of the server: the host's part
-and the API. Commands and what to do when it fails:
+**Built in part E2, and decided there.** The rest of the server: the host's part,
+the API, the page and the app's view. Commands and what to do when it fails:
 `docs/operations/production.md`, "The rest of the server from the web".
 
 - **Seven names, and nothing beside them:** `refresh`, `weekly_on`, `weekly_off`,
@@ -327,6 +327,28 @@ and the API. Commands and what to do when it fails:
 - **The weekly run is turned off with a file, not the timer:** a timer needs root.
 - **Limits:** three of each a day; no restart within half an hour of the last,
   which root's script holds too; a request that waits for an hour is over.
+- **One page, `/ops/updates`.** It begins with one sentence: whether the server
+  is up to date, and the list of what there is to do. Then the version (part E),
+  the services, the machine, the pause and the last twenty runs. It never calls
+  a server up to date that says nothing about its services and its machine.
+- **Every button says what it means before it is pressed**, asks why, and needs
+  the second factor and a recent login, as a new version does. A restart may be
+  asked for also when none is needed, and the form says that. A button that
+  cannot be used is replaced by the reason and what to do instead, one text for
+  each value of `blockedBy`; the commands that somebody with root runs are shown
+  as they are typed, and are not translated.
+- **The page follows the work by asking whether the server answers, and only
+  then for itself.** During a restart the web is away too, and a page that
+  cannot be fetched would be replaced by the browser's error. While nothing
+  answers the page says so and keeps what it showed. Without JavaScript a link
+  reads the page again. An outcome stays at the top for a day; after that the
+  list of runs has it.
+- **The app shows, and the web does.** The app's screen says what waits on the
+  machine, whether a restart is needed, a pause, and work that is under way,
+  and opens the page. The seven actions each need their explanation and their
+  reasons for a no; said in the app's small view they would be said worse. Since
+  nothing is done from there, what the app remembers can never be acted on. A
+  version is still updated from the app.
 
 **Consequences.** More surface to protect: the `ops.*` permissions get a
 matrix test of their own, per capability. The host's service is new code with
