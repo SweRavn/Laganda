@@ -68712,6 +68712,9 @@
           "forumEnabled": {
             "type": "boolean"
           },
+          "vulnerabilityWatch": {
+            "type": "boolean"
+          },
           "issues": {
             "type": "array",
             "items": {
@@ -72404,6 +72407,203 @@
           "createdAt",
           "closedAt",
           "author"
+        ]
+      },
+      "OpsVulnerabilities": {
+        "type": "object",
+        "properties": {
+          "hasList": {
+            "type": "boolean"
+          },
+          "look": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "lookedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "succeededAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "failure": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "fetch",
+                  "timeout",
+                  "too_large",
+                  "cut_off",
+                  "format",
+                  null
+                ]
+              },
+              "advisories": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "libraries": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "lookedAt",
+              "succeededAt",
+              "failure",
+              "advisories",
+              "libraries"
+            ]
+          },
+          "found": {
+            "type": "integer"
+          },
+          "matter": {
+            "type": "integer"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OpsVulnerability"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "hasList",
+          "look",
+          "found",
+          "matter",
+          "items",
+          "nextCursor"
+        ]
+      },
+      "OpsVulnerability": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "advisory": {
+            "type": "string",
+            "example": "GHSA-xxxx-xxxx-xxxx"
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "library": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "critical",
+              "high",
+              "unknown",
+              "moderate",
+              "low"
+            ]
+          },
+          "places": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "server",
+                "app",
+                "tools"
+              ]
+            }
+          },
+          "summary": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fixedIn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "link": {
+            "type": "string",
+            "format": "uri"
+          },
+          "judgement": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "reason": {
+                "type": "string"
+              },
+              "until": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date"
+              },
+              "lapsed": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "reason",
+              "until",
+              "lapsed"
+            ]
+          },
+          "mayMatter": {
+            "type": "boolean"
+          },
+          "firstSeenAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "advisory",
+          "aliases",
+          "library",
+          "version",
+          "severity",
+          "places",
+          "summary",
+          "fixedIn",
+          "link",
+          "judgement",
+          "mayMatter",
+          "firstSeenAt"
         ]
       },
       "OpsWatchSourcePage": {
@@ -199172,7 +199372,8 @@
                 "training_friends",
                 "development_plans",
                 "forum",
-                "use_statistics"
+                "use_statistics",
+                "vulnerability_watch"
               ]
             },
             "required": true,
@@ -208151,6 +208352,116 @@
         "responses": {
           "204": {
             "description": "Done"
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ops/vulnerabilities": {
+      "get": {
+        "operationId": "Vulnerabilities_read",
+        "summary": "Known vulnerabilities in the libraries this server runs, those that may matter first; when the server last looked, and whether that look got through",
+        "x-second-factor": true,
+        "tags": [
+          "ops"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `ops.maintenance.read` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpsVulnerabilities"
+                }
+              }
+            }
           },
           "400": {
             "description": "Invalid request",

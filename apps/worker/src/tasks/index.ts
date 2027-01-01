@@ -139,6 +139,7 @@ import {
   deleteTrainingPictureObjectsTask,
   processTrainingPictureTask,
 } from "./training-pictures.ts";
+import { vulnerabilitiesTask, type VulnerabilityWatchOptions } from "./vulnerabilities.ts";
 import { waitlistOffersTask } from "./waitlists.ts";
 import { watchesRetentionTask } from "./watches.ts";
 import { cleanUpWorkoutSharingTask, newWorkoutLeadersTask } from "./workout-sharing.ts";
@@ -167,6 +168,8 @@ export interface TaskDependencies {
   mailServer?: MailServerOptions | undefined;
   /** Privacy jobs (P1.8a): the retention handle and the installation's periods. */
   privacy?: PrivacyJobOptions | undefined;
+  /** Known vulnerabilities in what the server runs (S.8); without it the job does nothing. */
+  vulnerabilities?: VulnerabilityWatchOptions | undefined;
   /** Whether the function is on (asked when the job runs, ADR 0107): whether anybody is told of a follow-up's day (P3.41). */
   developmentPlans?: Switch;
   /** Billing on (P1.13): the ledger's settings and the invoice email; without it no billing jobs. */
@@ -249,6 +252,11 @@ export function createTaskList(deps: TaskDependencies): TaskList {
     "ops:statistics": statisticsTask(deps.db),
     "ops:statistics_daily": statisticsDailyTask(deps.db, deps.valkey),
     "ops:database_statistics": databaseStatisticsTask(deps.db, deps.privacy?.retentionDb ?? null),
+    // Known vulnerabilities in this version's libraries (S.8, ADR 0111).
+    "ops:vulnerabilities": vulnerabilitiesTask(
+      deps.db,
+      deps.vulnerabilities ?? { on: false, libraries: () => null },
+    ),
     "audit:stream": auditStreamTask(deps.db, deps.auditStreamStorage ?? null),
     "joining:retention": joiningRetentionTask(deps.db),
     "bookings:retention": bookingRetentionTask(deps.db),
@@ -530,7 +538,9 @@ function notificationTasks(deps: TaskDependencies): TaskList {
  * for the statistics (P3.48) every five minutes, and the day's numbers of
  * clubs and people with the deletion at 00:13 UTC; the 72 hours of
  * personal data breaches, and assessments (P3.31), hourly at :43; the
- * follow-ups of today in the development plans (P3.41) daily at 06:21 UTC.
+ * follow-ups of today in the development plans (P3.41) daily at 06:21 UTC;
+ * the look for known vulnerabilities in what the server runs (S.8) daily at
+ * 01:43 UTC, once more the same day if the worker was off then.
  */
 export const crontab = [
   "* * * * * heartbeat ?max=1",
@@ -542,6 +552,7 @@ export const crontab = [
   "37 0 * * * ops:console_numbers ?fill=2d",
   "*/5 * * * * ops:statistics ?max=1",
   "13 0 * * * ops:statistics_daily ?fill=2d",
+  "43 1 * * * ops:vulnerabilities ?fill=1d&max=1",
   "27 * * * * ops:secrets_retention ?max=1",
   "*/2 * * * * audit:stream ?max=1",
   "53 4 * * * joining:retention ?fill=2d",

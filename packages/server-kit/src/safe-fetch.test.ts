@@ -19,6 +19,7 @@ import {
   SafeFetchError,
   type SafeFetchErrorCode,
   type SafeFetchResponse,
+  safeFetchStream,
 } from "./safe-fetch.ts";
 
 describe("isPublicAddress", () => {
@@ -239,6 +240,11 @@ beforeAll(async () => {
         case "/gzip-bomb":
           res.writeHead(200, { "content-encoding": "gzip" });
           res.end(gzipSync(ZEROS));
+          return;
+        case "/short":
+          // Says more than it sends, and hangs up.
+          res.writeHead(200, { "content-length": "100000" });
+          res.write(Buffer.alloc(20_000, 67), () => req.socket.destroy());
           return;
         case "/slow":
           slowSockets.add(req.socket);
@@ -532,5 +538,119 @@ describe("safeFetch", () => {
   it("refuses privateHosts when NODE_ENV=production", async () => {
     vi.stubEnv("NODE_ENV", "production");
     expect(await codeOf(safeFetch(at("feeds.test", "/feed"), opts()))).toBe("private_address");
+  });
+});
+
+describe("safeFetchStream (a body too large to hold)", () => {
+  const read = async (body: AsyncIterable<Buffer>) => {
+    let size = 0;
+    for await (const chunk of body) size += chunk.length;
+    return size;
+  };
+
+  it("gives the body as it arrives, with the status and the headers", async () => {
+    const result = await safeFetchStream(
+      at("feeds.test", "/large-chunked"),
+      { ...opts(), maxBytes: 4 * 1024 * 1024 },
+      async (response, body) => ({ status: response.status, size: await read(body) }),
+    );
+    expect(result).toEqual({ status: 200, size: 32 * 64 * 1024 });
+    const feed = await safeFetchStream(at("feeds.test", "/feed"), opts(), (response) =>
+      Promise.resolve(response.headers.etag),
+    );
+    expect(feed).toBe('"v1"');
+  });
+
+  // What whoever answers can see: four headers, the same from every installation.
+  it("sends nothing but what it is given: no packing asked for, the given user agent", async () => {
+    const headers = await safeFetchStream(
+      at("feeds.test", "/echo"),
+      { ...opts(), userAgent: "list-reader" },
+      async (_, body) => {
+        const chunks: Buffer[] = [];
+        for await (const chunk of body) chunks.push(chunk);
+        return (JSON.parse(Buffer.concat(chunks).toString()) as { headers: object }).headers;
+      },
+    );
+    expect(headers).toEqual({
+      host: `feeds.test:${port}`,
+      "user-agent": "list-reader",
+      "accept-encoding": "identity",
+      connection: "close",
+    });
+  });
+
+  it("stops at maxBytes while it reads, declared or not", async () => {
+    let seen = 0;
+    const counting = async (_: unknown, body: AsyncIterable<Buffer>) => {
+      for await (const chunk of body) seen += chunk.length;
+    };
+    expect(
+      await codeOf(
+        safeFetchStream(
+          at("feeds.test", "/large-chunked"),
+          { ...opts(), maxBytes: 300_000 },
+          counting,
+        ),
+      ),
+    ).toBe("too_large");
+    expect(seen).toBeLessThanOrEqual(300_000);
+    expect(await codeOf(safeFetchStream(at("feeds.test", "/large"), opts(), counting))).toBe(
+      "too_large",
+    );
+    expect(await codeOf(safeFetchStream(at("feeds.test", "/gzip-bomb"), opts(), counting))).toBe(
+      "too_large",
+    );
+  });
+
+  it("a body that ends before the server said is an error, not a short body", async () => {
+    let seen = 0;
+    expect(
+      await codeOf(
+        safeFetchStream(at("feeds.test", "/short"), opts(), async (_, body) => {
+          for await (const chunk of body) seen += chunk.length;
+          return "read";
+        }),
+      ),
+    ).toBe("network");
+    expect(seen).toBeLessThan(100_000);
+  });
+
+  it("times out while it reads", async () => {
+    const started = Date.now();
+    expect(
+      await codeOf(
+        safeFetchStream(at("feeds.test", "/slow"), { ...opts(), timeoutMs: 300 }, (_, body) =>
+          read(body),
+        ),
+      ),
+    ).toBe("timeout");
+    expect(Date.now() - started).toBeLessThan(3000);
+  });
+
+  it("what the reader throws comes out as it is", async () => {
+    class Own extends Error {}
+    await expect(
+      safeFetchStream(at("feeds.test", "/large-chunked"), opts(), async (_, body) => {
+        for await (const chunk of body) if (chunk.length > 0) throw new Own("not what I wanted");
+      }),
+    ).rejects.toBeInstanceOf(Own);
+  });
+
+  it("keeps the protections of safeFetch", async () => {
+    const never = () => Promise.resolve("read");
+    expect(await codeOf(safeFetchStream("https://internal.test/x", { lookup }, never))).toBe(
+      "private_address",
+    );
+    expect(await codeOf(safeFetchStream("http://feeds.test/x", opts(), never))).toBe("not_https");
+    expect(
+      await codeOf(
+        safeFetchStream(
+          at("feeds.test", `/redirect?to=${encodeURIComponent(at("other.test", "/feed"))}`),
+          { ...opts(), maxRedirects: 0 },
+          never,
+        ),
+      ),
+    ).toBe("too_many_redirects");
   });
 });

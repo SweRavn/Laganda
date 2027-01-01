@@ -24,7 +24,8 @@
 # would copy the packages into node_modules.
 #
 # Node's version is the one in .nvmrc (a unit test in packages/devtools
-# checks that they agree); Renovate updates the digest.
+# checks that they agree). The digest is changed by hand
+# (docs/operations/repo-settings.md, "Pinned versions").
 #
 # Behind a proxy that intercepts TLS, give the build its CA as a secret:
 #   docker build --secret id=build_ca,src=/path/to/ca.pem ...
@@ -58,6 +59,11 @@ RUN --mount=type=secret,id=build_ca \
 # --- Sources -----------------------------------------------------------------
 FROM fetch AS source
 COPY . .
+# What this version runs: every library of the lock file with where it is used,
+# and what is judged about known vulnerabilities (osv-scanner.toml). The worker
+# compares it with the open database of vulnerabilities every night (S.8,
+# ADR 0111). Every image below carries it, beside pnpm-workspace.yaml.
+RUN node packages/config/scripts/write-libraries.ts
 ENV PNPM_INSTALL="pnpm install --frozen-lockfile --offline --store-dir /pnpm/store"
 
 # --- Build: the API and the worker with SWC, the web app with Next.js --------

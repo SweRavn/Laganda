@@ -1793,6 +1793,17 @@ platform and help topic: how many times the function was opened) and
 many times it was pressed again and again without anything happening); 24
 months, whole fives in the API.
 
+Known vulnerabilities in what the server runs (S.8, ADR 0111; migration 0243;
+capability `maintenance`, permission `ops.maintenance.read`; no person, club or
+address, and no history): `ops.vulnerabilities`, a row per advisory, library
+and version that the version which runs has (how serious, where it is used:
+`server`, `app`, `tools`; the first fixed version; our judgement with its
+reason and last day; when it was first seen and when the operators were told),
+replaced by the worker at each look, and `ops.vulnerability_look` (one row:
+when it last looked, when that last worked, why not, and how much it read).
+`ops.vulnerability_matters(...)` says what may matter: serious, critical or
+unknown, on the server, and not judged harmless on a day that has not come.
+
 Which of the installation's functions are on (P3.46, ADR 0107; capability
 `features`): `ops.installation_features`, a row per function that somebody has
 chosen something for (`env`, `on` or `off`), by which operator and when, with
@@ -2545,7 +2556,7 @@ each role the permissions listed here.
 | `ops.sessions.end` | platform | capability `clubs`, with MFA and a recent login: ending a person's sessions by login address |
 | `ops.jobs.read`, `ops.jobs.manage` | platform | capability `maintenance`, with MFA: jobs by task and cause, the automations' numbers; running failed jobs and messages again, dropping jobs |
 | `ops.database.read` | platform | capability `maintenance`, with MFA: the database report |
-| `ops.maintenance.read`, `ops.maintenance.run` | platform | capability `maintenance`, with MFA (asking for an update: a recent login): what this server and the test server run, the releases that are newer, asking the host for one (P3.26 part E) |
+| `ops.maintenance.read`, `ops.maintenance.run` | platform | capability `maintenance`, with MFA (asking for an update: a recent login): what this server and the test server run, the releases that are newer, asking the host for one (P3.26 part E); reading the known vulnerabilities of what runs (S.8) |
 | `ops.messages.read`, `ops.messages.send` | platform | capability `messages`, with MFA (sending and approving: a recent login): messages to the clubs, with counts and the clubs that have not confirmed, never people (P3.26 part C) |
 | `club.support.manage` | club | whoever holds it in a club role (managers from the start): cases with the support, giving its handler access (with MFA) and taking it back (P3.26 part D) |
 | `ops.support.read`, `ops.support.manage` | platform | capability `support`, with MFA: cases and notes, never who in the club wrote; a club's four pages only with its access, for the one who handles the case (P3.26 part D) |

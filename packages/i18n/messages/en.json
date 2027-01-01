@@ -3634,6 +3634,12 @@
           "body": "{storageFull, select, true {Nobody can add more until there is room. Nothing is deleted.} other {When it is full, nobody can add more.}} Open the page to see the limits."
         }
       },
+      "vulnerability": {
+        "found": {
+          "title": "Known vulnerability in {library}",
+          "body": "{level, select, critical {It is critical} high {It is serious} other {How serious it is is not said}}, and the library runs on the server. Open the page to see whether there is a fixed version."
+        }
+      },
       "feature": {
         "changed": {
           "title": "{feature}: now {featureOn, select, true {on} other {off}}",
@@ -10474,6 +10480,53 @@
       "other": "button without a name"
     }
   },
+  "opsVulnerabilities": {
+    "title": "Known vulnerabilities",
+    "intro": "Every night the server compares the libraries it runs with the open list of known vulnerabilities. The comparison is made here on the server, and nothing about the server is sent.",
+    "look": {
+      "title": "The last check",
+      "noList": "This version has no list of its libraries, so the server has nothing to compare with. The list comes with the finished versions that a server installs, not when the code is run directly as in development.",
+      "never": "The server has not looked yet. It does tonight.",
+      "succeeded": "The server looked {when}. The list held {advisories, number} known vulnerabilities, and the server compared them with its {libraries, number} libraries.",
+      "failed": "The check {when} did not work: {failure, select, fetch {the list could not be fetched} timeout {fetching the list took too long} too_large {the list was larger than it may be} cut_off {the list ended too early} other {the list did not look as it should}}.",
+      "shownFrom": "What you see here is from {when}.",
+      "nothingKnown": "No check has got through yet, so we do not know whether there are any known vulnerabilities.",
+      "again": "The server tries again tonight.",
+      "how": "Whoever runs the server gets a notification when something here may matter. The page changes nothing on the server."
+    },
+    "matter": {
+      "title": "May matter",
+      "what": "Serious and critical vulnerabilities in libraries that run on the server and that we have not judged harmless.",
+      "none": "Nothing right now.",
+      "do": "A fix comes with a new version of {product}. Update when there is one.",
+      "updates": "See whether there is a new version"
+    },
+    "rest": {
+      "title": "The others",
+      "what": "What is less serious, is only in the app or in the tools we build with, or that we have judged harmless. The reason is written at each judgement.",
+      "show": "Show the others",
+      "more": "Show more"
+    },
+    "severity": {
+      "critical": "Critical",
+      "high": "Serious",
+      "moderate": "Moderate",
+      "low": "Low",
+      "unknown": "How serious it is is not said"
+    },
+    "places": {
+      "server": "on the server",
+      "app": "in the app",
+      "tools": "only in tools that we build and test with"
+    },
+    "fixedIn": "Fixed in version {version}.",
+    "noFix": "There is no fixed version yet.",
+    "judged": "How we have judged it",
+    "judgedBefore": "How we judged it before",
+    "judgementUntil": "The judgement holds until {date}. Then we look at it again.",
+    "judgementLapsed": "The judgement held until {date} and no longer counts. It is to be looked at again.",
+    "advisory": "Read more about {advisory}"
+  },
   "opsFeatures": {
     "title": "Functions",
     "intro": "Turn what this server has on and off. A change counts in every club within a minute, without a restart.",
@@ -10573,7 +10626,8 @@
       "streaming": "Film and live video",
       "film": "Film for the team's own learning",
       "forum": "Forum between clubs",
-      "use_statistics": "Statistics of what is used"
+      "use_statistics": "Statistics of what is used",
+      "vulnerability_watch": "Check for known vulnerabilities"
     },
     "about": {
       "chat": "Chats in groups and between members.",
@@ -10593,7 +10647,8 @@
       "streaming": "Everything with film. Without it there is no film at all.",
       "film": "The team's films from training and matches, for the team only.",
       "forum": "News, questions and answers between adults in different clubs.",
-      "use_statistics": "Counts how many times each function is opened, and where somebody presses again and again. Only sums per day, never who. Shown under Statistics."
+      "use_statistics": "Counts how many times each function is opened, and where somebody presses again and again. Only sums per day, never who. Shown under Statistics.",
+      "vulnerability_watch": "Every night the server fetches the open list of known vulnerabilities and compares it with the libraries it runs. Nothing about the server is sent. Shown under Known vulnerabilities."
     }
   },
   "opsSecrets": {
@@ -13026,6 +13081,7 @@
       "backups": "When everything was last backed up, and whether it could be restored.",
       "database": "What costs most in the database. The statements are shown without values.",
       "statistics": "How the server is doing over time, how many clubs and people there are here, whether they use the web or the app, and what they use. Sums only.",
+      "vulnerabilities": "Which known vulnerabilities the libraries that the server runs have, which of them may matter, and how we have judged the others.",
       "costs": "What running the service costs and how long the money lasts. Confirm each cost when its invoice has come.",
       "hosting": "The name, the link and the logo show at the bottom of every page. Empty fields do not show.",
       "operators": "Who runs the service and what each may do. Give nobody more than they need.",
@@ -14386,6 +14442,10 @@
         "title": "Statistics: load, memory, disk, clubs and people",
         "words": "operator operations statistics load processor cpu memory disk traffic data web iphone android logins active"
       },
+      "opsVulnerabilities": {
+        "title": "Known vulnerabilities in what the server runs",
+        "words": "operator operations security vulnerability vulnerabilities library libraries dependencies version fix cve osv"
+      },
       "opsFeatures": {
         "title": "Turn functions on the server on and off",
         "words": "operator functions features turn on off enable disable forum film my training env settings"
@@ -14825,6 +14885,7 @@
         "costs": "What running it costs",
         "jobs": "Jobs",
         "updates": "Updates",
+        "vulnerabilities": "Known vulnerabilities",
         "backups": "Backups",
         "database": "Database",
         "statistics": "Statistics",

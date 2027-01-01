@@ -668,6 +668,7 @@ export const FUNCTIONS = {
   opsCosts: { href: "/ops/costs", operator: true },
   opsStorage: { href: "/ops/storage", operator: true },
   opsStatistics: { href: "/ops/statistics", operator: true },
+  opsVulnerabilities: { href: "/ops/vulnerabilities", operator: true },
   opsFeatures: { href: "/ops/features", operator: true },
   opsSecrets: { href: "/ops/secrets", operator: true },
   opsPlugins: { href: "/ops/plugins", operator: true },

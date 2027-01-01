@@ -352,6 +352,53 @@ on the server. What an attacker reaches, by what they have taken over:
 - What the host says about the machine (its system, how many packages wait) is
   shown to `maintenance` only: it tells an attacker what is not mended.
 
+### Known vulnerabilities in what the server runs (S.8, ADR 0111)
+- **What runs is written into the images.** The build writes `libraries.json`
+  from `pnpm-lock.yaml` (`pnpm libraries:list`): every library with its
+  version and where it is used: on the server (what a production install of
+  the API, the worker, the web, the update server or the tools image has), in
+  the app, or only in the tools we build and test with. It also holds the
+  exceptions of `osv-scanner.toml` with their reasons and last days. The
+  libraries are the ones OSV-Scanner reads from the same lock file in the
+  Security workflow, so a server finds what the workflow finds.
+- **The worker looks every night** (`ops:vulnerabilities`). It fetches the
+  open database's (OSV) whole list for npm, one fixed address, and compares
+  at home, as OSV describes the comparison (listed versions and ranges;
+  withdrawn advisories do not count). **Nothing about the server is in the
+  request**: the same address and the same four headers from every
+  installation, no name or version of the product, and no question about any
+  library. A test reads the headers that are sent.
+- **The list is not trusted to be whole or small.** It goes through the safe
+  fetch (HTTPS, a public address, no redirect), at most 1 GiB and twenty
+  minutes, and is read as it arrives: never on disk and never whole in
+  memory. Each file in it may be 16 MiB, packed or unpacked, and there may be
+  two million of them. Every file's checksum is checked, and the archive's
+  end against its table of contents. Only a look that read all of it writes
+  anything. A list that is cut off, too large, too slow or wrong **changes
+  nothing that was known**: the row of the last look says that it failed and
+  why, and the page says when it last worked. Nothing known is never shown
+  as "nothing found".
+- **What is kept** (`ops.vulnerabilities`): the advisory, the library and
+  version, how serious (the advisory's own word; a report of malicious code
+  is critical; no word counts as serious), where it is used, the first fixed
+  version if there is one, and our judgement with its reason and last day.
+  No person, club or address. It is replaced at each look: what the version
+  that runs no longer has is gone. Read with `maintenance` and a second
+  factor; only the worker writes.
+- **A notice only for what may matter**: serious or critical, on the server,
+  and not judged harmless (a judgement holds until its day, as in the
+  workflow). Once for each advisory, to the operators with `maintenance`; a
+  new version of a library with the same advisory is not told of again.
+- **It informs and does not act.** No version is changed. A fix comes as a
+  new version of the product, which whoever runs the server approves
+  (ADR 0110).
+- **Off** with `FEATURE_VULNERABILITY_WATCH=false` or under `/ops/features`:
+  nothing is fetched and the page is not there. On from the start.
+- **Not covered**: the services that others build (the database, the login
+  service) and the images' own system packages, which the daily scan of the
+  images watches, and the machine's packages, which the machine updates
+  (ADR 0084, part E2).
+
 ### The app against the test server (S.4, ADR 0086)
 - **The right** (`ops.test_users.manage`) is given by login address, with a
   reason and a recent login. An address without an account, a child, an unknown
@@ -614,6 +661,10 @@ on the server. What an attacker reaches, by what they have taken over:
   redirects, not through the fetcher above; allow them in an egress
   firewall): `api.pwnedpasswords.com` (new passwords: five characters of a
   hash, `PASSWORD_BREACH_RANGE_URL`), `api.riksbank.se` (exchange rates).
+  The list of known vulnerabilities is fetched once a night through the
+  fetcher above, with its own limits, from
+  `osv-vulnerabilities.storage.googleapis.com` ("Known vulnerabilities in
+  what the server runs").
   Email, push, payments and backups go to the hosts the operator configures.
 
 ### Public club pages (P3.11, ADR 0077)
@@ -1112,14 +1163,16 @@ network. What is left: [#53](https://github.com/SweRavn/Laganda/issues/53).
 
 ### Development process
 - CI on every push: lint, typecheck, tests, licence check, dependency scanning
-  (OSV-Scanner), static analysis (CodeQL), secret scanning. The container
+  (OSV-Scanner; each server makes the same comparison for the version it
+  runs, "Known vulnerabilities in what the server runs"), static analysis
+  (CodeQL), secret scanning. The container
   images are scanned daily (`image-scan.yml`): a serious flaw with a fix in
   our own fails the run; others' are listed. `main` is not protected yet
   ([#51](https://github.com/SweRavn/Laganda/issues/51)). Vulnerabilities without a usable
   fix are listed in `osv-scanner.toml` with the reason they do not affect us
   and a review date ([#13](https://github.com/SweRavn/Laganda/issues/13)).
 - New dependency versions are installed only once they are seven days old
-  (`minimumReleaseAge` in `pnpm-workspace.yaml`, Renovate's delay): most
+  (`minimumReleaseAge` in `pnpm-workspace.yaml`): most
   malicious releases are found and pulled within days. **Exception: fixes
   for critical vulnerabilities** (an advisory rated critical, CVSS 9.0 or
   higher, affecting a package in the lockfile) are installed as soon as the
@@ -1133,6 +1186,15 @@ network. What is left: [#53](https://github.com/SweRavn/Laganda/issues/53).
   read the diff of the fix. Fixes for lower severities wait the seven days;
   meanwhile the advisory goes into `osv-scanner.toml` with an
   `ignoreUntil` just after that date.
+- Fixes for known vulnerabilities are proposed by GitHub's own Dependabot, as
+  security updates only (`.github/dependabot.yml` keeps its version updates
+  off; ADR 0111). No other program has the right to write to the repository.
+  A proposal goes through the same checks and the same seven days as any new
+  version. Everything else that is pinned (actions by commit, images by
+  digest, the other libraries) is looked through by hand every month:
+  [operations/repo-settings.md, "Pinned versions"](operations/repo-settings.md#pinned-versions).
+  Dependabot is turned on in the repository's settings
+  ([#51](https://github.com/SweRavn/Laganda/issues/51)).
 - Security-relevant PRs (auth, policies, RLS, crypto, uploads) need an extra
   reviewer and a checklist.
 - Yearly external penetration test once the hosted service has real users;

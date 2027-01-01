@@ -80,6 +80,7 @@ import { OpsConsoleService } from "./ops-console.service.ts";
           version: config.APP_VERSION,
           billingEnabled: config.BILLING_ENABLED,
           forumEnabled: () => features.isOn("forum"),
+          vulnerabilityWatch: () => features.isOn("vulnerability_watch"),
         }),
     },
   ],

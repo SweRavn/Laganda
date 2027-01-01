@@ -461,6 +461,8 @@ export type EnumNamespace =
   | "opsFeatures.conditions.development_plans"
   | "opsFeatures.conditions.forum"
   | "opsFeatures.conditions.use_statistics"
+  | "opsVulnerabilities.severity"
+  | "opsVulnerabilities.places"
   | "opsSecrets.names"
   | "opsSecrets.about"
   | "opsSecrets.failure"

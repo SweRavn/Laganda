@@ -30,6 +30,7 @@ describe("worker", () => {
       "ops:console_numbers",
       "ops:statistics",
       "ops:statistics_daily",
+      "ops:vulnerabilities",
       "ops:secrets_retention",
       "audit:stream",
       "joining:retention",

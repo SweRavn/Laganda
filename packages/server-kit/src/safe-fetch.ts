@@ -359,12 +359,13 @@ function decoderFor(encoding: string | undefined): Readable | null {
   }
 }
 
-/** Reads the body, decompressing it, and fails once either side passes maxBytes. */
-async function readBody(
+/** The body as it arrives, decompressed; refused at once when the server says it is larger than maxBytes. */
+function openBody(
   res: IncomingMessage,
   maxBytes: number,
-): Promise<{ body: Buffer; decoded: boolean }> {
-  const declared = Number(res.headers["content-length"]);
+): { source: Readable; decoder: Readable | null; decoded: boolean; declared: number | null } {
+  const length = res.headers["content-length"];
+  const declared = length === undefined ? Number.NaN : Number(length);
   if (Number.isFinite(declared) && declared > maxBytes) {
     res.destroy();
     throw new SafeFetchError("too_large", "the response is too large");
@@ -389,7 +390,20 @@ async function readBody(
     res.on("error", (error) => decoder.destroy(error));
     source = res.pipe(decoder as NodeJS.WritableStream & Readable);
   }
+  return {
+    source,
+    decoder,
+    decoded: decoder !== null,
+    declared: Number.isFinite(declared) ? declared : null,
+  };
+}
 
+/** Reads the body, decompressing it, and fails once either side passes maxBytes. */
+async function readBody(
+  res: IncomingMessage,
+  maxBytes: number,
+): Promise<{ body: Buffer; decoded: boolean }> {
+  const { source, decoder } = openBody(res, maxBytes);
   const chunks: Buffer[] = [];
   let size = 0;
   try {
@@ -418,11 +432,109 @@ function toSafeFetchError(error: unknown, signal: AbortSignal): SafeFetchError {
  * Non-2xx responses (304, 404, 410, ...) are returned, not thrown; failures
  * throw a SafeFetchError with a code.
  */
-export async function safeFetch(
-  url: string,
-  options: SafeFetchOptions = {},
-): Promise<SafeFetchResponse> {
+export function safeFetch(url: string, options: SafeFetchOptions = {}): Promise<SafeFetchResponse> {
   const maxBytes = options.maxBytes ?? SAFE_FETCH_DEFAULTS.maxBytes;
+  return followed(url, options, async (res, target) => {
+    const { body: content, decoded } = await readBody(res, maxBytes);
+    const responseHeaders = headersOf(res);
+    if (decoded) {
+      delete responseHeaders["content-encoding"];
+      delete responseHeaders["content-length"];
+    }
+    return {
+      status: res.statusCode ?? 0,
+      url: target.url.toString(),
+      headers: responseHeaders,
+      body: content,
+    };
+  });
+}
+
+export type SafeFetchStreamResponse = Omit<SafeFetchResponse, "body">;
+
+/**
+ * The same, for a body that is too large to hold (S.8: the list of known
+ * vulnerabilities): `consume` is given the body as it arrives and the request
+ * lasts until it returns. The limits are the same and count while it reads:
+ * `maxBytes` on what arrives, and on what is unpacked if the server packs it;
+ * `timeoutMs` for all of it. A body shorter than the server said is a
+ * `network` error. Whatever `consume` has done when an error is thrown is
+ * its own to undo.
+ */
+export function safeFetchStream<T>(
+  url: string,
+  options: SafeFetchOptions,
+  consume: (response: SafeFetchStreamResponse, body: AsyncIterable<Buffer>) => Promise<T>,
+): Promise<T> {
+  const maxBytes = options.maxBytes ?? SAFE_FETCH_DEFAULTS.maxBytes;
+  // What `consume` throws is its own and comes out as it is; what the connection does is ours.
+  let thrown: { error: unknown } | undefined;
+  return followed(
+    url,
+    // Nothing is gained by packing what is packed already, and the size then says how much is left.
+    { ...options, headers: { ...options.headers, "accept-encoding": "identity" } },
+    async (res, target) => {
+      const { source, decoded, declared } = openBody(res, maxBytes);
+      const responseHeaders = headersOf(res);
+      if (decoded) {
+        delete responseHeaders["content-encoding"];
+        delete responseHeaders["content-length"];
+      }
+      let failed: SafeFetchError | undefined;
+      async function* counted(): AsyncGenerator<Buffer, void, void> {
+        let size = 0;
+        const chunks = source[Symbol.asyncIterator]() as AsyncIterator<Buffer>;
+        for (;;) {
+          let next: IteratorResult<Buffer>;
+          try {
+            next = await chunks.next();
+          } catch (error) {
+            failed =
+              error instanceof SafeFetchError
+                ? error
+                : new SafeFetchError("network", "the request failed", { cause: error });
+            throw failed;
+          }
+          if (next.done) break;
+          size += next.value.length;
+          if (size > maxBytes) {
+            failed = new SafeFetchError("too_large", "the response is too large");
+            throw failed;
+          }
+          yield next.value;
+        }
+        if (!decoded && declared !== null && size !== declared) {
+          failed = new SafeFetchError("network", "the response ended early");
+          throw failed;
+        }
+      }
+      try {
+        return await consume(
+          { status: res.statusCode ?? 0, url: target.url.toString(), headers: responseHeaders },
+          counted(),
+        );
+      } catch (error) {
+        if (error !== failed) thrown = { error };
+        throw error;
+      } finally {
+        res.destroy();
+      }
+    },
+  ).catch((error: unknown) => {
+    // A time that ran out while it read is still a time that ran out.
+    if (thrown && !(error instanceof SafeFetchError && error.code === "timeout")) {
+      throw thrown.error;
+    }
+    throw error;
+  });
+}
+
+/** One request with its redirects, checked at every hop; `read` is given the answer that is not a redirect. */
+async function followed<T>(
+  url: string,
+  options: SafeFetchOptions,
+  read: (res: IncomingMessage, target: Target) => Promise<T>,
+): Promise<T> {
   const timeoutMs = options.timeoutMs ?? SAFE_FETCH_DEFAULTS.timeoutMs;
   const maxRedirects = options.maxRedirects ?? SAFE_FETCH_DEFAULTS.maxRedirects;
   const privateHosts = new Set((options.privateHosts ?? []).map(normaliseHost));
@@ -441,7 +553,7 @@ export async function safeFetch(
   }
   headers["user-agent"] =
     options.userAgent ?? `${productName()} feed fetcher (+https://github.com/SweRavn/Laganda)`;
-  headers["accept-encoding"] = "gzip, deflate, br";
+  headers["accept-encoding"] ??= "gzip, deflate, br";
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -456,7 +568,7 @@ export async function safeFetch(
   if (options.signal?.aborted) abort();
   options.signal?.addEventListener("abort", abort, { once: true });
 
-  const run = async (): Promise<SafeFetchResponse> => {
+  const run = async (): Promise<T> => {
     let current: string | URL = url;
     let previousHost: string | null = null;
     for (let hop = 0; ; hop += 1) {
@@ -496,18 +608,7 @@ export async function safeFetch(
         continue;
       }
 
-      const { body: content, decoded } = await readBody(res, maxBytes);
-      const responseHeaders = headersOf(res);
-      if (decoded) {
-        delete responseHeaders["content-encoding"];
-        delete responseHeaders["content-length"];
-      }
-      return {
-        status: res.statusCode ?? 0,
-        url: target.url.toString(),
-        headers: responseHeaders,
-        body: content,
-      };
+      return read(res, target);
     }
   };
 

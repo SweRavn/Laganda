@@ -987,6 +987,13 @@ schedule (Ola left two years ago).
   again and again. `/ops/statistics` as "Drift". "Right now" shows
   the seed's figures for a quarter of an hour, and after that the worker's own. The numbers are not the
   demo's own: the worker's nightly count writes those.
+- **Known vulnerabilities** (S.8, `apps/api/src/seed/steps/vulnerabilities.ts`):
+  five made-up ones with names that say so (`DEMO-2027-…`, `example-…`), as a
+  look five hours ago would have left them: one that may matter, one judged
+  harmless, one less serious, one only in the app, and one only in tools whose
+  judgement's day has passed. `/ops/vulnerabilities` as "Drift". Development
+  runs from the source, which has no list of its libraries, so the worker
+  leaves them alone and the page says so.
 - **Support cases** (P3.26 part D, `apps/api/src/seed/steps/support.ts`):
   Sara's open one about a leader's group, handled by Selma, who may read four
   pages of SVK for 72 hours; one of hers that was closed 30 days ago; and Kari's,

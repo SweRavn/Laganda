@@ -1,0 +1,35 @@
+# Dependabot proposes fixes for known vulnerabilities, and nothing else
+# (ADR 0111, point 6). `open-pull-requests-limit: 0` turns its version updates
+# off; security updates are not counted by that limit and still come, once
+# "Dependabot alerts" and "Dependabot security updates" are turned on in the
+# repository's settings (docs/operations/repo-settings.md).
+#
+# A proposal goes through the same checks as any change, and waits the seven
+# days that new versions wait, unless it is critical (docs/security.md,
+# "Development process"). The schedule is required by the format and starts
+# nothing while the limit is 0.
+version: 2
+updates:
+  # The libraries of the server, the web and the app: pnpm-lock.yaml.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    commit-message:
+      prefix: fix(deps)
+    labels:
+      - dependencies
+      - security
+
+  # The modules of the web server's image.
+  - package-ecosystem: gomod
+    directory: /infra/docker/caddy-image
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    commit-message:
+      prefix: fix(deps)
+    labels:
+      - dependencies
+      - security

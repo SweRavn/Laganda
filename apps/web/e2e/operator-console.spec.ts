@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The operator console (P3.26 part B, ADR 0084) on the demo data: the first
 // page, a failed job dropped with a reason, what the service costs (D.1),
-// statistics (P3.48), how much room films may take (P3.38), a function turned
+// known vulnerabilities (S.8), statistics (P3.48), how much room films may take (P3.38), a function turned
 // off and on (P3.46), a key typed in and taken back (P3.47), a club made read
 // only and opened again, and a volunteer with support only, who sees no club.
 import { expect, type Page, test } from "@playwright/test";
@@ -69,6 +69,71 @@ test("what the service costs: a buffer, a cost each month, and how long it lasts
     await expect(page.getByTestId("notice")).toHaveText("Borttaget.");
   }
   await expect(page.getByTestId("cost-line")).toHaveCount(0);
+});
+
+test("known vulnerabilities: what may matter first, the rest folded, each with its judgement", async ({
+  page,
+}) => {
+  await loginAs(page, PERSONAS.operator, { returnTo: "/ops/jobs", mfa: true });
+  await page.getByTestId("ops-nav").getByRole("link", { name: "Kända sårbarheter" }).click();
+  await expect(page).toHaveURL(/\/ops\/vulnerabilities$/);
+  const found = page.getByTestId("ops-vulnerabilities");
+  await expect(page.getByTestId("ops-nav").locator("[aria-current]")).toHaveText([
+    "Drift",
+    "Kända sårbarheter",
+  ]);
+  // When it last looked; and that development runs from the source, which has no list.
+  await expect(page.getByTestId("look-succeeded")).toContainText("235 096 kända sårbarheter");
+  await expect(page.getByTestId("look-no-list")).toBeVisible();
+  await expect(page.getByTestId("look-failed")).toHaveCount(0);
+
+  // What may matter: serious, on the server, not judged.
+  await expect(page.getByTestId("matter-count")).toHaveText("1");
+  const matters = page.getByTestId("matter-list").getByTestId("vulnerability");
+  await expect(matters).toHaveCount(1);
+  await expect(matters).toContainText("example-web-server 4.2.0");
+  await expect(matters).toContainText("Allvarlig · på servern");
+  await expect(matters).toContainText("Rättad i version 4.2.1.");
+  await expect(matters.getByRole("link", { name: "Läs mer om DEMO-2027-0001" })).toHaveAttribute(
+    "href",
+    "https://osv.dev/vulnerability/DEMO-2027-0001",
+  );
+  await expect(
+    page.getByTestId("matter").getByRole("link", { name: "Se om det finns en ny version" }),
+  ).toHaveAttribute("href", "/ops/updates");
+
+  // The rest is folded, and opens without JavaScript's help.
+  await expect(page.getByTestId("rest-count")).toHaveText("4");
+  const rest = page.getByTestId("rest-list").getByTestId("vulnerability");
+  await expect(rest.first()).toBeHidden();
+  await page.getByTestId("rest-open").click();
+  await expect(rest).toHaveCount(4);
+  // Judged harmless: never called dangerous, and the reason is there.
+  const judged = rest.filter({ hasText: "example-template" });
+  await expect(judged).toContainText("Kritisk · på servern, i appen");
+  await expect(judged.getByTestId("judgement")).toContainText("Så här har vi bedömt den");
+  await expect(judged.getByTestId("judgement")).toContainText(
+    "renders only the templates that come with the product",
+  );
+  await expect(judged.getByTestId("judgement")).toContainText("Bedömningen gäller till");
+  await expect(rest.filter({ hasText: "example-image-tool" })).toContainText(
+    "Det finns ingen rättad version än.",
+  );
+  await expect(rest.filter({ hasText: "example-app-widget" })).toContainText("Låg · i appen");
+  // A judgement whose day has passed says so.
+  const lapsed = rest.filter({ hasText: "example-test-runner" });
+  await expect(lapsed).toContainText("bara i verktyg som vi bygger och testar med");
+  await expect(lapsed.getByTestId("judgement")).toContainText("räknas inte längre");
+  expect(await found.locator("[style]").count()).toBe(0);
+  expect(await seriousOrWorse(page)).toEqual([]);
+
+  // The help is about this page.
+  await page.getByTestId("help-button").click();
+  await expect(page.getByTestId("help-text")).toContainText("vilka som kan spela roll");
+  await expect(page.getByTestId("help-more")).toHaveAttribute(
+    "href",
+    /keep-it-running#vulnerabilities$/,
+  );
 });
 
 test("statistics: the server now and over time, as pictures and as tables, without a person in them", async ({

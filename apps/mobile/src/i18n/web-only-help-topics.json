@@ -78,6 +78,7 @@
   "ops.costs",
   "ops.storage",
   "ops.statistics",
+  "ops.vulnerabilities",
   "ops.features",
   "ops.secrets",
   "ops.database",

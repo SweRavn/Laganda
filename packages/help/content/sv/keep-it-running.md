@@ -3,8 +3,8 @@ id: keep-it-running
 title: Så håller du driften igång
 summary: Misslyckade jobb, säkerhetskopior, automatiseringar som krånglar och en databas som blir långsam.
 guides: operator 30
-screens: /ops/jobs, /ops/updates, /ops/applets, /ops/backups, /ops/database, /ops/statistics, /ops/hosting
-keywords: jobb, fel, backup, databas, automatisering, långsamt, statistik, belastning, disk, minne, uppdatera, starta om
+screens: /ops/jobs, /ops/updates, /ops/vulnerabilities, /ops/applets, /ops/backups, /ops/database, /ops/statistics, /ops/hosting
+keywords: jobb, fel, backup, databas, automatisering, långsamt, statistik, belastning, disk, minne, uppdatera, starta om, sårbarhet, bibliotek
 related: operator-console
 updated: 2027-01-01
 ---
@@ -57,6 +57,23 @@ Varje knapp säger vad den innebär innan du bekräftar. Skriv varför, och ha l
 Saknas en knapp står det varför, och vad du gör i stället. Står det att det inte är påslaget på servern behöver någon med root köra kommandot som visas. En paus som är satt på själva servern avslutas bara där. Dockers paket installeras alltid för hand på servern.
 
 Längst ner står de senaste körningarna. ”Detaljer” visar en rad ur serverns logg, på engelska.
+
+## Kända sårbarheter {#vulnerabilities}
+
+Varje natt jämför servern biblioteken den kör med den öppna listan över kända sårbarheter. Ett bibliotek är färdig kod som {product} är byggt med. Jämförelsen görs på servern, och ingenting om servern skickas ut.
+
+Under ”Kända sårbarheter” ser du när servern tittade senast och vad den hittade.
+
+- Under ”Kan spela roll” står allvarliga och kritiska sårbarheter i bibliotek som körs på servern och som vi inte har bedömt som ofarliga. Om var och en av dem får du en notis, en gång.
+- Under ”Övriga” står resten: sådant som är mindre allvarligt, som bara finns i appen eller i verktygen vi bygger med, eller som vi har bedömt som ofarligt. Välj ”Visa övriga”. Vid varje bedömning står skälet, på engelska.
+
+Vid varje sårbarhet står om det finns en rättad version av biblioteket. Du gör ingenting på den här sidan. En rättning kommer med en ny version av {product}, som du installerar under ”Uppdateringar”.
+
+Gick kontrollen inte? Då står det varför, och från när det du ser kommer. Servern försöker igen nästa natt. Står det likadant flera dagar i rad når servern förmodligen inte ut på nätet.
+
+Vill du inte att servern hämtar listan? Slå av ”Kontroll av kända sårbarheter” under ”Funktioner”. Då försvinner sidan.
+
+Sidan gäller bara biblioteken i {product}. Databasen, de andra tjänsterna och maskinen får sina säkerhetsuppdateringar för sig.
 
 ## Automatiseringar som krånglar {#automations}
 

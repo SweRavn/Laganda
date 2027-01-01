@@ -3634,6 +3634,12 @@
           "body": "{storageFull, select, true {Ingen kan lägga till fler förrän det finns plats. Inget tas bort.} other {När det är fullt kan ingen lägga till fler.}} Öppna sidan för att se gränserna."
         }
       },
+      "vulnerability": {
+        "found": {
+          "title": "Känd sårbarhet i {library}",
+          "body": "{level, select, critical {Den är kritisk} high {Den är allvarlig} other {Hur allvarlig den är står inte}}, och biblioteket körs på servern. Öppna sidan för att se om det finns en rättad version."
+        }
+      },
       "feature": {
         "changed": {
           "title": "{feature} är {featureOn, select, true {på} other {av}}",
@@ -10474,6 +10480,53 @@
       "other": "knapp utan namn"
     }
   },
+  "opsVulnerabilities": {
+    "title": "Kända sårbarheter",
+    "intro": "Varje natt jämför servern biblioteken den kör med den öppna listan över kända sårbarheter. Jämförelsen görs här på servern, och ingenting om servern skickas ut.",
+    "look": {
+      "title": "Senaste kontrollen",
+      "noList": "Den här versionen har ingen lista över sina bibliotek, så servern har inget att jämföra med. Listan följer med de färdiga versionerna som en server installerar, inte när koden körs direkt som vid utveckling.",
+      "never": "Servern har inte tittat än. Det gör den i natt.",
+      "succeeded": "Servern tittade {when}. Listan hade {advisories, number} kända sårbarheter, och servern jämförde dem med sina {libraries, number} bibliotek.",
+      "failed": "Kontrollen {when} gick inte: {failure, select, fetch {listan gick inte att hämta} timeout {det tog för lång tid att hämta listan} too_large {listan var större än den får vara} cut_off {listan tog slut för tidigt} other {listan såg inte ut som den ska}}.",
+      "shownFrom": "Det du ser här är från {when}.",
+      "nothingKnown": "Ingen kontroll har gått igenom än, så vi vet inte om det finns några kända sårbarheter.",
+      "again": "Servern försöker igen i natt.",
+      "how": "Den som driver servern får en notis när något här kan spela roll. Sidan ändrar ingenting på servern."
+    },
+    "matter": {
+      "title": "Kan spela roll",
+      "what": "Allvarliga och kritiska sårbarheter i bibliotek som körs på servern och som vi inte har bedömt som ofarliga.",
+      "none": "Inget just nu.",
+      "do": "En rättning kommer med en ny version av {product}. Uppdatera när den finns.",
+      "updates": "Se om det finns en ny version"
+    },
+    "rest": {
+      "title": "Övriga",
+      "what": "Sådant som är mindre allvarligt, som bara finns i appen eller i verktygen vi bygger med, eller som vi har bedömt som ofarligt. Vid varje bedömning står skälet.",
+      "show": "Visa övriga",
+      "more": "Visa fler"
+    },
+    "severity": {
+      "critical": "Kritisk",
+      "high": "Allvarlig",
+      "moderate": "Måttlig",
+      "low": "Låg",
+      "unknown": "Hur allvarlig den är står inte"
+    },
+    "places": {
+      "server": "på servern",
+      "app": "i appen",
+      "tools": "bara i verktyg som vi bygger och testar med"
+    },
+    "fixedIn": "Rättad i version {version}.",
+    "noFix": "Det finns ingen rättad version än.",
+    "judged": "Så här har vi bedömt den",
+    "judgedBefore": "Så här bedömde vi den förut",
+    "judgementUntil": "Bedömningen gäller till {date}. Då ser vi över den.",
+    "judgementLapsed": "Bedömningen gällde till {date} och räknas inte längre. Den ska ses över.",
+    "advisory": "Läs mer om {advisory}"
+  },
   "opsFeatures": {
     "title": "Funktioner",
     "intro": "Slå på och av det som finns på den här servern. Ändringen gäller i alla föreningar inom en minut, utan omstart.",
@@ -10573,7 +10626,8 @@
       "streaming": "Film och livesändning",
       "film": "Film för lagets eget lärande",
       "forum": "Forum mellan föreningar",
-      "use_statistics": "Statistik över vad som används"
+      "use_statistics": "Statistik över vad som används",
+      "vulnerability_watch": "Kontroll av kända sårbarheter"
     },
     "about": {
       "chat": "Chattar i grupper och mellan medlemmar.",
@@ -10593,7 +10647,8 @@
       "streaming": "Allt med film. Utan det finns ingen film alls.",
       "film": "Lagets filmer från träning och match, bara för laget.",
       "forum": "Nyheter, frågor och svar mellan vuxna i olika föreningar.",
-      "use_statistics": "Räknar hur många gånger varje funktion öppnas och var någon trycker om och om igen. Bara summor per dag, aldrig vem. Syns under Statistik."
+      "use_statistics": "Räknar hur många gånger varje funktion öppnas och var någon trycker om och om igen. Bara summor per dag, aldrig vem. Syns under Statistik.",
+      "vulnerability_watch": "Varje natt hämtar servern den öppna listan över kända sårbarheter och jämför den med biblioteken den kör. Ingenting om servern skickas ut. Syns under Kända sårbarheter."
     }
   },
   "opsSecrets": {
@@ -13026,6 +13081,7 @@
       "backups": "När allt senast säkerhetskopierades, och om det har gått att återställa.",
       "database": "Vad som kostar mest i databasen. Frågorna visas utan värden.",
       "statistics": "Hur servern mår över tid, hur många föreningar och personer som finns här, om de använder webben eller appen och vad de använder. Bara summor.",
+      "vulnerabilities": "Vilka kända sårbarheter som finns i biblioteken servern kör, vilka som kan spela roll och hur vi har bedömt de andra.",
       "costs": "Vad driften kostar och hur länge pengarna räcker. Bekräfta varje kostnad när fakturan har kommit.",
       "hosting": "Namnet, länken och logotypen visas längst ner på alla sidor. Tomma fält visas inte.",
       "operators": "Vilka som sköter driften och vad var och en får göra. Ge ingen mer än hen behöver.",
@@ -14386,6 +14442,10 @@
         "title": "Statistik: belastning, minne, disk, föreningar och personer",
         "words": "operatör drift statistik belastning processor minne disk trafik data webb iphone android inloggningar aktiva"
       },
+      "opsVulnerabilities": {
+        "title": "Kända sårbarheter i det servern kör",
+        "words": "operatör drift säkerhet sårbarhet sårbarheter bibliotek beroenden version rättning cve osv"
+      },
       "opsFeatures": {
         "title": "Slå på och av funktioner på servern",
         "words": "operatör funktioner slå på av aktivera stänga forum film min träning env inställningar"
@@ -14825,6 +14885,7 @@
         "costs": "Kostnader för driften",
         "jobs": "Jobb",
         "updates": "Uppdateringar",
+        "vulnerabilities": "Kända sårbarheter",
         "backups": "Säkerhetskopior",
         "database": "Databasen",
         "statistics": "Statistik",

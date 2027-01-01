@@ -21,6 +21,7 @@ import {
   type TestDatabase,
 } from "@laganda/db/testing";
 import type { ObjectStorage } from "@laganda/server-kit/object-storage";
+import { inPieces, testAdvisory, testZip } from "@laganda/server-kit/testing/zip";
 import { type JobHelpers, parseCrontab } from "graphile-worker";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -45,6 +46,10 @@ const BUDGETS: Record<string, Partial<Budget> & { why: string }> = {
   "history:maintain_partitions": {
     pages: 400,
     why: "the catalogue, for each partitioned table (209)",
+  },
+  "ops:vulnerabilities": {
+    perClub: { statements: 0, pages: 0 },
+    why: "nothing of any club: what one version's libraries have, some tens of rows",
   },
   "ops:database_metrics": { pages: 200, why: "the statistics of every table (96)" },
   "ops:console_numbers": {
@@ -136,7 +141,24 @@ const tasksOf = () =>
       auditRetentionMonths: 24,
     },
     developmentPlans: true,
+    // The list of known vulnerabilities is read in memory; what costs here is
+    // writing what it found, some tens of rows whatever the installation holds.
+    vulnerabilities: {
+      on: true,
+      libraries: () => ({ format: 1, libraries: LIBRARIES, exceptions: [] }),
+      source: (consume) => consume(inPieces(VULNERABILITY_LIST)),
+    },
   });
+
+/** Forty libraries with a known vulnerability each, half of them on the server. */
+const LIBRARIES = Array.from({ length: 40 }, (_, i) => ({
+  name: `library-${i}`,
+  version: "1.0.0",
+  places: [i % 2 ? ("server" as const) : ("app" as const)],
+}));
+const VULNERABILITY_LIST = testZip(
+  LIBRARIES.map((l, i) => testAdvisory(`GHSA-budget-${i}`, l.name, [{ introduced: "0" }])),
+);
 
 const nothing = () => undefined;
 const helpers = {

@@ -3,8 +3,8 @@ id: keep-it-running
 title: How to keep the service running
 summary: Failed jobs, backups, automations that misbehave, and a database that gets slow.
 guides: operator 30
-screens: /ops/jobs, /ops/updates, /ops/applets, /ops/backups, /ops/database, /ops/statistics, /ops/hosting
-keywords: jobs, errors, backup, database, automation, slow, statistics, load, disk, memory, update, restart
+screens: /ops/jobs, /ops/updates, /ops/vulnerabilities, /ops/applets, /ops/backups, /ops/database, /ops/statistics, /ops/hosting
+keywords: jobs, errors, backup, database, automation, slow, statistics, load, disk, memory, update, restart, vulnerability, library
 related: operator-console
 updated: 2027-01-01
 ---
@@ -57,6 +57,23 @@ Each button says what it means before you confirm. Write why, and have logged in
 If a button is missing, the page says why, and what to do instead. If it says that this is not turned on on the server, somebody with root needs to run the command that is shown. A pause set on the server itself is only ended there. Docker's packages are always installed by hand on the server.
 
 The latest runs are at the bottom. “Details” shows a line from the server's log, in English.
+
+## Known vulnerabilities {#vulnerabilities}
+
+Every night the server compares the libraries it runs with the open list of known vulnerabilities. A library is ready-made code that {product} is built with. The comparison is made on the server, and nothing about the server is sent.
+
+Under “Known vulnerabilities” you see when the server last looked and what it found.
+
+- Under “May matter” are serious and critical vulnerabilities in libraries that run on the server and that we have not judged harmless. You get a notification about each of them, once.
+- Under “The others” is the rest: what is less serious, is only in the app or in the tools we build with, or that we have judged harmless. Choose “Show the others”. The reason is written at each judgement.
+
+At each vulnerability it says whether there is a fixed version of the library. You do nothing on this page. A fix comes with a new version of {product}, which you install under “Updates”.
+
+Did the check not work? Then it says why, and from when what you see is. The server tries again the next night. If it says the same several days in a row, the server probably cannot reach the internet.
+
+Do you not want the server to fetch the list? Turn off “Check for known vulnerabilities” under “Functions”. The page then goes away.
+
+The page is only about the libraries in {product}. The database, the other services and the machine get their security updates separately.
 
 ## Automations that misbehave {#automations}
 

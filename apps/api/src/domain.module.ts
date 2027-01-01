@@ -84,6 +84,7 @@ import { StorageLimitsModule } from "./modules/storage-limits/index.ts";
 import { SupportModule } from "./modules/support/index.ts";
 import { TestServerModule } from "./modules/test-server/index.ts";
 import { TrainingLibraryModule } from "./modules/training-library/index.ts";
+import { VulnerabilitiesModule } from "./modules/vulnerabilities/index.ts";
 import { WatchesModule } from "./modules/watches/index.ts";
 
 const MODULES = [
@@ -159,6 +160,7 @@ const MODULES = [
   HostingModule,
   OpenCostsModule,
   StatisticsModule,
+  VulnerabilitiesModule,
   StorageLimitsModule,
   OpsFeaturesModule,
   OpsSecretsModule,

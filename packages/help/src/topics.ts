@@ -179,6 +179,7 @@ export const HELP_TOPICS = {
   "ops.costs": { page: "open-costs", section: null },
   "ops.storage": { page: "room-for-films", section: null },
   "ops.statistics": { page: "keep-it-running", section: "statistics" },
+  "ops.vulnerabilities": { page: "keep-it-running", section: "vulnerabilities" },
   "ops.features": { page: "turn-functions-on", section: null },
   "ops.secrets": { page: "change-keys-and-mail-server", section: null },
   "ops.database": { page: "keep-it-running", section: "database" },

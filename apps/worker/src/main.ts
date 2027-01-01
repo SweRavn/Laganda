@@ -20,6 +20,7 @@ import {
 } from "@laganda/server-kit/object-storage";
 import { paymentProvider } from "@laganda/server-kit/payments";
 import { virusScanner } from "@laganda/server-kit/virus-scan";
+import { readLibraryList } from "@laganda/server-kit/vulnerabilities";
 import { run } from "graphile-worker";
 import { Redis } from "ioredis";
 
@@ -176,6 +177,10 @@ const runner = await run({
     auditStreamStorage: auditStreamBucket ? new ObjectStorage(auditStreamBucket) : null,
     filmStorage,
     developmentPlans: () => features.isOn("development_plans"),
+    vulnerabilities: {
+      on: () => features.isOn("vulnerability_watch"),
+      libraries: () => readLibraryList(),
+    },
     ...(config.FILM_WORK_DIR ? { filmWorkDir: config.FILM_WORK_DIR } : {}),
     scanner: virusScanner(config),
     billing: billing

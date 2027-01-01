@@ -20027,6 +20027,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/ops/vulnerabilities": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Known vulnerabilities in the libraries this server runs, those that may matter first; when the server last looked, and whether that look got through
+     * @description Requires permission `ops.maintenance.read` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Vulnerabilities_read"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/ops/watch-sources": {
     parameters: {
       query?: never;
@@ -38949,6 +38969,7 @@ export interface components {
       )[];
       billingEnabled: boolean;
       forumEnabled?: boolean;
+      vulnerabilityWatch?: boolean;
       issues: {
         /** @enum {string} */
         issue:
@@ -39852,6 +39873,49 @@ export interface components {
       /** Format: date-time */
       closedAt: string | null;
       author: components["schemas"]["TrainingFriendPerson"] & (Record<string, never> | null);
+    };
+    OpsVulnerabilities: {
+      hasList: boolean;
+      look: {
+        /** Format: date-time */
+        lookedAt: string;
+        /** Format: date-time */
+        succeededAt: string | null;
+        /** @enum {string|null} */
+        failure: "fetch" | "timeout" | "too_large" | "cut_off" | "format" | null;
+        advisories: number | null;
+        libraries: number | null;
+      } | null;
+      found: number;
+      matter: number;
+      items: components["schemas"]["OpsVulnerability"][];
+      /** Format: uuid */
+      nextCursor: string | null;
+    };
+    OpsVulnerability: {
+      /** Format: uuid */
+      id: string;
+      /** @example GHSA-xxxx-xxxx-xxxx */
+      advisory: string;
+      aliases: string[];
+      library: string;
+      version: string;
+      /** @enum {string} */
+      severity: "critical" | "high" | "unknown" | "moderate" | "low";
+      places: ("server" | "app" | "tools")[];
+      summary: string | null;
+      fixedIn: string | null;
+      /** Format: uri */
+      link: string;
+      judgement: {
+        reason: string;
+        /** Format: date */
+        until: string | null;
+        lapsed: boolean;
+      } | null;
+      mayMatter: boolean;
+      /** Format: date-time */
+      firstSeenAt: string;
     };
     OpsWatchSourcePage: {
       items: components["schemas"]["OpsWatchSource"][];
@@ -128406,7 +128470,8 @@ export interface operations {
           | "training_friends"
           | "development_plans"
           | "forum"
-          | "use_statistics";
+          | "use_statistics"
+          | "vulnerability_watch";
       };
       cookie?: never;
     };
@@ -135157,6 +135222,83 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Vulnerabilities_read: {
+    parameters: {
+      query?: {
+        cursor?: string;
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OpsVulnerabilities"];
+        };
       };
       /** @description Invalid request */
       400: {

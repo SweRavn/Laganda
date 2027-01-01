@@ -19,6 +19,8 @@ interface OpsLink {
   forum?: boolean;
   /** Only with FEATURE_TRAINING_FRIENDS. */
   trainingFriends?: boolean;
+  /** Only with FEATURE_VULNERABILITY_WATCH. */
+  vulnerabilityWatch?: boolean;
 }
 
 export const OPS_NAVIGATION: readonly {
@@ -79,6 +81,7 @@ export const OPS_NAVIGATION: readonly {
     links: [
       { key: "jobs", href: "/ops/jobs" },
       { key: "updates", href: "/ops/updates" },
+      { key: "vulnerabilities", href: "/ops/vulnerabilities", vulnerabilityWatch: true },
       { key: "backups", href: "/ops/backups" },
       { key: "database", href: "/ops/database" },
       { key: "statistics", href: "/ops/statistics" },
@@ -123,7 +126,10 @@ export const OPS_NAVIGATION: readonly {
   },
 ];
 
-type OpsSwitches = Pick<OpsOverview, "capabilities" | "billingEnabled" | "forumEnabled"> &
+type OpsSwitches = Pick<
+  OpsOverview,
+  "capabilities" | "billingEnabled" | "forumEnabled" | "vulnerabilityWatch"
+> &
   Pick<MeResponse, "trainingFriends">;
 
 /** Only the groups the operator's capabilities open, with their pages. */
@@ -135,6 +141,7 @@ export const opsPages = (overview: OpsSwitches) =>
         (l) =>
           (!l.billing || overview.billingEnabled) &&
           (!l.forum || overview.forumEnabled) &&
+          (!l.vulnerabilityWatch || overview.vulnerabilityWatch === true) &&
           (!l.trainingFriends || overview.trainingFriends === true),
       ),
     }))

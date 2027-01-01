@@ -339,6 +339,7 @@ import {
   OpsSupportCasePageSchema,
   OpsSupportCaseSchema,
   OpsSuspensionListSchema,
+  OpsVulnerabilitiesSchema,
   OpsWatchSourcePageSchema,
   OwnForumPostPageSchema,
   parseChallengeSolution,
@@ -2797,6 +2798,14 @@ export const getOpsCosts = cache((to: string | null) =>
   apiGet(`/api/v1/ops/costs${to ? `?to=${to}` : ""}`, OpenCostsSchema, { nullOn: [403, 404] }),
 );
 /** What pictures and films take on this installation, and may take (P3.38). */
+/** Known vulnerabilities in what the server runs (S.8); null when the look is turned off. */
+export const getOpsVulnerabilities = cache((cursor: string | null) =>
+  apiGet(
+    `/api/v1/ops/vulnerabilities?limit=100${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`,
+    OpsVulnerabilitiesSchema,
+    { nullOn: [403, 404] },
+  ),
+);
 /** Statistics for operators with `maintenance` (P3.48): the server, clubs and people, platforms. */
 export const getOpsStatistics = cache((period: StatisticsPeriod) =>
   apiGet(`/api/v1/ops/statistics?period=${period}`, OpsStatisticsSchema, { nullOn: [403, 404] }),

@@ -84,7 +84,8 @@ Checklista: [second-factor.md](second-factor.md).
       ([production.md, "Approving a version"](production.md#approving-a-version)).
 - [ ] Installera med `--observability`, så att säkerhetslarmen fungerar, och
       koppla larmen till något du ser på telefonen.
-- [ ] Slå på Renovate, Dependabot och skyddet av `main` på GitHub
+- [ ] Slå på Dependabots varningar och säkerhetsuppdateringar och skyddet av `main` på GitHub
+      ([repo-settings.md](repo-settings.md#security))
       ([ärende 51](https://github.com/SweRavn/Laganda/issues/51)).
 
 ## 5. Säkerhetskopior, före den första riktiga medlemmen
