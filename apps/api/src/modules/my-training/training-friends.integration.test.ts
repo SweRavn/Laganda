@@ -721,7 +721,16 @@ describe("what a friend gets", () => {
     // Its own ID says when it was written down: friends have another.
     expect(x.ref).not.toBe(x.own.id);
     const texts = JSON.stringify([item, view]);
-    for (const word of [NOTE, OWN, TITLE, "151", "hard", x.own.id, x.own.startedAt.slice(11, 19)]) {
+    // The pulse as a value: three digits alone may be part of a random ID.
+    for (const word of [
+      NOTE,
+      OWN,
+      TITLE,
+      ":151",
+      "hard",
+      x.own.id,
+      x.own.startedAt.slice(11, 19),
+    ]) {
       expect(texts).not.toContain(word);
     }
     expect((await api(x.mate.id, "GET", `/friend-workouts/${x.own.id}`)).statusCode).toBe(404);
