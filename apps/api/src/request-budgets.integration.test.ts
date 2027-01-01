@@ -4819,6 +4819,17 @@ const CASES: Case[] = [
       await t.query("admin", "UPDATE ops.storage_settings SET training_film_mb = 25");
     },
   },
+  // Statistics for the operator (P3.48 part A): the newest figure, a period's
+  // points (here 90 days in six-hour steps, the most rows) and its days.
+  {
+    route: "GET /api/v1/ops/statistics",
+    persona: "operator",
+    method: "GET",
+    url: () => "/api/v1/ops/statistics?period=quarter",
+    mfa: true,
+    statements: 4,
+    pages: 70,
+  },
   {
     route: "PATCH /api/v1/people/{personId}/name",
     persona: "anna",

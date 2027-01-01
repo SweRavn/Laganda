@@ -87,6 +87,10 @@ export async function bootstrapDatabase(client: pg.Client, database: string): Pr
       IF to_regprocedure('ops.host_work()') IS NOT NULL THEN
         GRANT EXECUTE ON FUNCTION ops.host_work(), ops.host_machine_report(jsonb) TO laganda_host;
       END IF;
+      -- The server's figures for the statistics (P3.48, migration 0237).
+      IF to_regprocedure('ops.host_figures(jsonb)') IS NOT NULL THEN
+        GRANT EXECUTE ON FUNCTION ops.host_figures(jsonb) TO laganda_host;
+      END IF;
     END
     $grants$`);
 }

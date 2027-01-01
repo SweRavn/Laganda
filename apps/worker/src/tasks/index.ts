@@ -120,6 +120,7 @@ import { sharedContentReportsRetentionTask } from "./shared-content.ts";
 import { signaturePageTask } from "./signature-page.ts";
 import { sizesRetentionTask } from "./sizes.ts";
 import { sponsorsDailyTask } from "./sponsors.ts";
+import { statisticsDailyTask, statisticsTask } from "./statistics.ts";
 import { supportCasesRetentionTask } from "./support-cases.ts";
 import { testServerRetentionTask } from "./test-server.ts";
 import { cleanUpTrainingFriendsTask } from "./training-friends.ts";
@@ -239,6 +240,9 @@ export function createTaskList(deps: TaskDependencies): TaskList {
     // Per club and applet, for the operator console (P3.26).
     "ops:console_numbers": consoleNumbersTask(deps.db, deps.privacy?.auditRetentionMonths ?? 24),
     // What statements, indexes and tables cost per day (P3.26).
+    // Statistics for the operator (P3.48): the server's figures, and the day's numbers.
+    "ops:statistics": statisticsTask(deps.db),
+    "ops:statistics_daily": statisticsDailyTask(deps.db, deps.valkey),
     "ops:database_statistics": databaseStatisticsTask(deps.db, deps.privacy?.retentionDb ?? null),
     "audit:stream": auditStreamTask(deps.db, deps.auditStreamStorage ?? null),
     "joining:retention": joiningRetentionTask(deps.db),
@@ -507,7 +511,9 @@ function notificationTasks(deps: TaskDependencies): TaskList {
  * never recorded (P3.9) daily at 03:33 UTC, and payout accounts of people
  * who left a club and are owed nothing daily at 05:21 UTC; the database's
  * statistics of the day that ended (P3.26) at 00:09 UTC, and the operator
- * console's numbers per club and applet at 00:37 UTC; the 72 hours of
+ * console's numbers per club and applet at 00:37 UTC; the server's figures
+ * for the statistics (P3.48) every five minutes, and the day's numbers of
+ * clubs and people with the deletion at 00:13 UTC; the 72 hours of
  * personal data breaches, and assessments (P3.31), hourly at :43; the
  * follow-ups of today in the development plans (P3.41) daily at 06:21 UTC.
  */
@@ -519,6 +525,8 @@ export const crontab = [
   "*/5 * * * * ops:database_metrics ?max=1",
   "9 0 * * * ops:database_statistics ?fill=2d",
   "37 0 * * * ops:console_numbers ?fill=2d",
+  "*/5 * * * * ops:statistics ?max=1",
+  "13 0 * * * ops:statistics_daily ?fill=2d",
   "*/2 * * * * audit:stream ?max=1",
   "53 4 * * * joining:retention ?fill=2d",
   "57 4 * * * bookings:retention ?fill=2d",

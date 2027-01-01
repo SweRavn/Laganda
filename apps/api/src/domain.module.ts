@@ -77,6 +77,7 @@ import { ClubRolesModule, RolesModule } from "./modules/roles/index.ts";
 import { ServerUpdatesModule } from "./modules/server-updates/index.ts";
 import { SizesModule } from "./modules/sizes/index.ts";
 import { SponsorsModule } from "./modules/sponsors/index.ts";
+import { StatisticsModule } from "./modules/statistics/index.ts";
 import { StorageLimitsModule } from "./modules/storage-limits/index.ts";
 import { SupportModule } from "./modules/support/index.ts";
 import { TestServerModule } from "./modules/test-server/index.ts";
@@ -155,6 +156,7 @@ const MODULES = [
   BackupsModule,
   HostingModule,
   OpenCostsModule,
+  StatisticsModule,
   StorageLimitsModule,
   OpsConsoleModule,
   PlatformMessagesModule,

@@ -81,6 +81,7 @@ export const OPS_NAVIGATION: readonly {
       { key: "updates", href: "/ops/updates" },
       { key: "backups", href: "/ops/backups" },
       { key: "database", href: "/ops/database" },
+      { key: "statistics", href: "/ops/statistics" },
       { key: "storage", href: "/ops/storage" },
       { key: "plugins", href: "/ops/plugins" },
       { key: "networks", href: "/ops/suspicious-networks" },

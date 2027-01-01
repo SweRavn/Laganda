@@ -5,6 +5,7 @@ import { onBehalfApplies } from "@laganda/api-client";
 import {
   CHALLENGE_SOLUTION_HEADER,
   CHALLENGE_UNAVAILABLE_HEADER,
+  CLIENT_PLATFORM_HEADER,
   ID_TOKEN_HEADER,
   ON_BEHALF_OF_HEADER,
 } from "@laganda/shared";
@@ -52,6 +53,8 @@ export async function apiFetch(
     method: init.method ?? "GET",
     headers: {
       accept: "application/json",
+      // For the statistics (P3.48): how the requests divide between web and app.
+      [CLIENT_PLATFORM_HEADER]: "web",
       ...(tokens ? authHeaders(tokens) : {}),
       ...(init.requestId ? { "x-request-id": init.requestId } : {}),
       ...(init.forwardedFor ? { "x-forwarded-for": init.forwardedFor } : {}),

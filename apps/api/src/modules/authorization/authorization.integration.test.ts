@@ -1685,6 +1685,9 @@ describe("permission matrix", () => {
       expected: ALL_FORBIDDEN,
       body: { trainingFilmMb: 25, trainingPersonMb: 250, trainingTotalGb: 50 },
     },
+    // Statistics (operators with `maintenance`, P3.48); the capability is in
+    // statistics.integration.test.ts.
+    "GET /api/v1/ops/statistics": { url: () => "/api/v1/ops/statistics", expected: ALL_FORBIDDEN },
     // The operator console (P3.26): a second factor is missing here; which
     // capability opens what is in ops-console.integration.test.ts.
     "GET /api/v1/ops/overview": {

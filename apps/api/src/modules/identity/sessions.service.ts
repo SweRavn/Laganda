@@ -20,6 +20,8 @@ import {
   SESSION_TTL_SECONDS,
   sessionKey,
   type SessionMetadata,
+  STATISTICS_LOGINS_TTL_SECONDS,
+  statisticsLoginsKey,
   type StoredSessionMetadata,
   StoredSessionMetadataSchema,
 } from "@laganda/shared";
@@ -386,11 +388,17 @@ export class SessionsService {
         devAuth,
         client: "mobile",
       };
-      await valkey
+      const write = valkey
         .multi()
         .hset(key, handle, JSON.stringify(metadata))
-        .expire(key, SESSION_TTL_SECONDS)
-        .exec();
+        .expire(key, SESSION_TTL_SECONDS);
+      // A session the list did not have is a login: one more in the day's
+      // bare number for the statistics (P3.48).
+      if (!raw) {
+        const logins = statisticsLoginsKey(at.slice(0, 10));
+        write.incr(logins).expire(logins, STATISTICS_LOGINS_TTL_SECONDS);
+      }
+      await write.exec();
     })().catch(() => {
       this.touched.delete(handle);
     });

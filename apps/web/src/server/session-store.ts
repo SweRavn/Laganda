@@ -12,6 +12,8 @@ import {
   personSessionsKey,
   SESSION_TTL_SECONDS,
   sessionKey,
+  STATISTICS_LOGINS_TTL_SECONDS,
+  statisticsLoginsKey,
   type StoredSessionMetadata,
 } from "@laganda/shared";
 import type { Redis } from "ioredis";
@@ -77,6 +79,9 @@ export class SessionStore {
       .set(sessionKey(id), this.seal(id, record), "EX", SESSION_TTL_SECONDS)
       .hset(personSessionsKey(record.personId), record.handle, JSON.stringify(metadata))
       .expire(personSessionsKey(record.personId), SESSION_TTL_SECONDS)
+      // Logins of the day, a bare number for the statistics (P3.48): nobody is in it.
+      .incr(statisticsLoginsKey(now.slice(0, 10)))
+      .expire(statisticsLoginsKey(now.slice(0, 10)), STATISTICS_LOGINS_TTL_SECONDS)
       .exec();
     return id;
   }

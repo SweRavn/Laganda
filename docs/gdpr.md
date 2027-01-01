@@ -334,6 +334,10 @@ what). The club's privacy notice says so.
 | Restorable club profiles (retention: `restorable_club_profiles`, planned) | Deferred from P1.8 |
 | Backups (retention: `backups`) | ≤ 12 months, then destroyed (deletion ledger re-applied on restore; the ledger export next to the backups holds IDs only: of erased people, of anonymisations and of deleted pictures and films of training programmes) |
 | File replica (S.1) | A deleted or replaced file is hidden at once and its locked version removed after `BACKUP_RETENTION_DAYS` (35); files deleted within days anyway (exports, import files, "download my data", unprocessed uploads) are never copied |
+| Statistics for the operator: the server's figures every five minutes (P3.48, ADR 0109: `ops.statistics_samples`; retention: `statistics_samples`) | 14 days (worker `ops:statistics_daily`). Processor, load, memory, disk and data in and out of the whole server: no personal data, and no person, club, address or device |
+| The same figures per hour (`ops.statistics_hours`; retention: `statistics_hours`) | 90 days |
+| The same figures per day, and the numbers of clubs, people with a login, people active in a day and logins per day (`ops.statistics_days`, `ops.statistics_counts`; retention: `statistics_days`) | Three years. Numbers only: the active people are counted once a night from the list of sessions each person already has (Valkey, 30 days), and who they were is not written down. A number under five is never shown, also not to the operators |
+| Counters of use: requests to the API per day by web, iPhone, Android and other (`ops.statistics_requests`; retention: `statistics_use`) | 24 months. A day, one of four words and a sum; counted in the API's memory, with no address, account, device or app version |
 
 ## Protected identity
 

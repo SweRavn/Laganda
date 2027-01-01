@@ -28,6 +28,8 @@ describe("worker", () => {
       "ops:database_metrics",
       "ops:database_statistics",
       "ops:console_numbers",
+      "ops:statistics",
+      "ops:statistics_daily",
       "audit:stream",
       "joining:retention",
       "bookings:retention",

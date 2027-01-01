@@ -3,8 +3,8 @@ id: keep-it-running
 title: Slik holder du driften i gang
 summary: Mislykkede jobber, sikkerhetskopier, automatiseringer som lager trøbbel, og en database som blir treg.
 guides: operator 30
-screens: /ops/jobs, /ops/updates, /ops/applets, /ops/backups, /ops/database, /ops/hosting
-keywords: jobber, feil, sikkerhetskopi, database, automatisering, tregt, oppdatere, omstart
+screens: /ops/jobs, /ops/updates, /ops/applets, /ops/backups, /ops/database, /ops/statistics, /ops/hosting
+keywords: jobber, feil, sikkerhetskopi, database, automatisering, tregt, statistikk, belastning, disk, minne, oppdatere, omstart
 related: operator-console
 updated: 2027-01-01
 ---
@@ -69,6 +69,18 @@ Under «Sikkerhetskopier» ser du når hver del sist ble kopiert, og når en kop
 Under «Databasen» ser du hva som tar mest tid. Spørringene vises uten verdier, så her er det ingen personopplysninger. Det meste er for dem som utvikler {product}. Send det videre hvis en spørring er blitt mye tregere.
 
 Begynner disken å bli full, trenger serveren mer plass.
+
+## Statistikk {#statistics}
+
+Under «Statistikk» ser du hvordan serveren har det og hvor mye {product} brukes: prosessor, minne, disk og data inn og ut over tid, hvor mange klubber og personer som finnes her, hvor mange som er aktive og logger inn per dag, og om de bruker nettet, iPhone eller Android.
+
+Velg 24 timer, 14 dager, 90 dager eller 3 år. Under hvert bilde finnes «Vis som tabell» med de samme tallene.
+
+- Alt er summer. Ingen person og ingen klubb kan ses i dem.
+- Et antall under fem vises som «færre enn 5».
+- Øverst står det i ord om disken eller minnet holder på å ta slutt. Da trenger serveren mer plass.
+
+Står det at tallene kommer fra {product} og ikke fra serveren selv? Da mangler data inn og ut, og disken er bare den disken der {product} ligger. Den som drifter serveren slår på serverens egne tall på selve serveren. Det er den samme tjenesten som tar seg av oppdateringene, og hvordan det gjøres står i driftsdokumentasjonen, i avsnittet om statistikk.
 
 ## Hvem som driver tjenesten {#hosting}
 

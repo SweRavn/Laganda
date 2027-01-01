@@ -1293,6 +1293,13 @@
     {
       "idx": 236,
       "version": "7",
+      "when": 1808820000000,
+      "tag": "0237_statistics",
+      "breakpoints": true
+    },
+    {
+      "idx": 237,
+      "version": "7",
       "when": 1808906400000,
       "tag": "0238_server_maintenance",
       "breakpoints": true

@@ -3,8 +3,8 @@ id: keep-it-running
 title: How to keep the service running
 summary: Failed jobs, backups, automations that misbehave, and a database that gets slow.
 guides: operator 30
-screens: /ops/jobs, /ops/updates, /ops/applets, /ops/backups, /ops/database, /ops/hosting
-keywords: jobs, errors, backup, database, automation, slow, update, restart
+screens: /ops/jobs, /ops/updates, /ops/applets, /ops/backups, /ops/database, /ops/statistics, /ops/hosting
+keywords: jobs, errors, backup, database, automation, slow, statistics, load, disk, memory, update, restart
 related: operator-console
 updated: 2027-01-01
 ---
@@ -69,6 +69,18 @@ Under “Backups” you see when each part was last copied and when a copy was l
 Under “Database” you see what takes the most time. The statements are shown without values, so there are no personal details here. Most of it is for those who develop {product}. Pass it on when a statement has become much slower.
 
 If the disk is filling up, the server needs more space.
+
+## Statistics {#statistics}
+
+Under “Statistics” you see how the server is doing and how much {product} is used: processor, memory, disk and data in and out over time, how many clubs and people there are here, how many are active and log in per day, and whether they use the web, iPhone or Android.
+
+Choose 24 hours, 14 days, 90 days or 3 years. Under each picture there is “Show as a table” with the same figures.
+
+- Everything is a sum. No person and no club can be seen in them.
+- A number under five is shown as “fewer than 5”.
+- At the top it says in words when the disk or the memory is running out. The server then needs more room.
+
+Does it say that the figures come from {product} and not from the server itself? Then data in and out is missing, and the disk is only the one {product} lies on. Whoever runs the server turns on the server's own figures on the server itself. It is the same service that looks after the updates, and how it is done is in the operations documentation, in the section about statistics.
 
 ## Who runs the service {#hosting}
 

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The operator console (P3.26 part B, ADR 0084) on the demo data: the first
-// page, a failed job dropped with a reason, what the service costs (D.1), how much
+// page, a failed job dropped with a reason, what the service costs (D.1), statistics
+// (P3.48), how much
 // room films may take (P3.38), a club made read only and opened
 // again, and a volunteer with support only, who sees no club.
 import { expect, type Page, test } from "@playwright/test";
@@ -68,6 +69,47 @@ test("what the service costs: a buffer, a cost each month, and how long it lasts
     await expect(page.getByTestId("notice")).toHaveText("Borttaget.");
   }
   await expect(page.getByTestId("cost-line")).toHaveCount(0);
+});
+
+test("statistics: the server now and over time, as pictures and as tables, without a person in them", async ({
+  page,
+}) => {
+  await loginAs(page, PERSONAS.operator, { returnTo: "/ops/statistics", mfa: true });
+  const statistics = page.getByTestId("ops-statistics");
+  await expect(page.getByTestId("ops-nav").locator("[aria-current]")).toHaveText([
+    "Drift",
+    "Statistik",
+  ]);
+  // Where the newest figures come from is always said; they are only "now" for a
+  // quarter of an hour after the seed or the worker wrote them.
+  await expect(page.getByTestId("statistics-now")).toBeVisible();
+  await expect(page.getByTestId("statistics-source")).not.toBeEmpty();
+  await expect(statistics.locator("[aria-current]")).toHaveText("24 timmar");
+  const cpu = page.getByTestId("chart-cpu");
+  await expect(cpu.getByRole("img", { name: /^Processor\. I snitt arbetade/ })).toBeVisible();
+  // The same figures as a table, when it is asked for: a link, so no JavaScript is needed.
+  await expect(statistics.getByRole("table")).toHaveCount(0);
+  await cpu.getByRole("link", { name: "Visa som tabell: Processor" }).click();
+  await expect(page).toHaveURL(/period=day&table=cpu#chart-cpu$/);
+  await expect(cpu.getByRole("columnheader")).toHaveText(["Tid", "I snitt", "Som mest"]);
+  expect(await cpu.getByRole("row").count()).toBeGreaterThan(20);
+  // Nothing is drawn by a style in the page, which production's policy would drop.
+  expect(await statistics.locator("[style]").count()).toBe(0);
+  expect(await seriousOrWorse(page)).toEqual([]);
+  await cpu.getByRole("link", { name: "Dölj tabellen: Processor" }).click();
+  await expect(statistics.getByRole("table")).toHaveCount(0);
+
+  // Three years: the first month had fewer than five clubs, which is all that is said of it.
+  await statistics.getByRole("link", { name: "3 år" }).click();
+  await expect(page).toHaveURL(/period=years$/);
+  await expect(statistics.locator("[aria-current]")).toHaveText("3 år");
+  const clubs = page.getByTestId("chart-clubs");
+  await expect(clubs).toContainText("Månader med färre än 5 syns inte i bilden");
+  await clubs.getByRole("link", { name: "Visa som tabell: Föreningar" }).click();
+  await expect(clubs.getByRole("row").nth(1)).toContainText("färre än 5");
+  await expect(page.getByTestId("share-android")).toContainText("%");
+  // The second line of a picture is dashed and named beside it: nothing is told by colour.
+  await expect(page.getByTestId("chart-network").getByRole("listitem")).toHaveText(["In", "Ut"]);
 });
 
 test("how much room films may take: a limit is changed, and a wrong one is not", async ({
