@@ -615,6 +615,10 @@ them, and lets the installation's owner start these two units by name, with
 sudo cat /etc/sudoers.d/laganda-host
 cat /usr/local/lib/laganda-host/os-upgrade /usr/local/lib/laganda-host/os-restart
 ```
+`on` warns when there is no `--ping-url` ("Automatic security updates"). Give one:
+it is the only warning that somebody who has taken over the console or the API
+cannot take away.
+
 `sudo scripts/server-maintenance.sh off` takes all of it away. When the console or
 `status` says that root's part is **outdated**, a new version has other scripts
 than the copies. The copies go on working; run `on` again when it suits.
@@ -631,6 +635,11 @@ than the copies. The copies go on working; run `on` again when it suits.
   console says how many of its packages wait. Install them by hand when you can
   watch: `sudo apt-get update && sudo apt-get upgrade`, then
   `scripts/smoke.sh`.
+- **Not with a full disk.** Nothing is installed with less than 1 GB free on `/` or
+  `/var`, or 150 MB on `/boot`: a kernel that is half written does not start.
+- **A package source that does not answer** does not stop the others, but the
+  outcome is "failed", with how many packages were installed: nobody knows then
+  what more there is.
 - **After an installation, a restart is advised** also when Ubuntu does not ask for
   one: what runs may still use the old libraries. Nothing but the packages'
   own scripts restarts a service, so that the installation is not stopped by itself.
@@ -641,6 +650,11 @@ than the copies. The copies go on working; run `on` again when it suits.
   with the machine, every container starts again by itself, no package is half
   installed, everything answered before, and the machine has been up for half
   an hour.
+- **A disk that asks for a passphrase when the machine starts** (full disk
+  encryption) stops a restart until somebody writes it in the provider's console.
+  The console cannot see that it is so, and everything is away until then. On
+  such a machine, restart only by hand: turn this on with `--services-only`, or
+  make sure that somebody is at the provider's console.
 - **Nightly installations go on as before.** `unattended-upgrades`
   ("Securing the server", point 1) takes the security updates every night. Two
   things to know: with `Automatic-Reboot "true"` the machine restarts at the set
@@ -656,7 +670,10 @@ too. Each is a line in `deployments.log`: `refresh`, `os_install`, `restart`,
 | The console says | Do |
 |---|---|
 | The services: failed or went back | "Automatic security updates" above: the line in the log says which service |
-| The packages were not all installed | `journalctl -u laganda-os-upgrade`. Often a full disk (`df -h / /boot`). Install again: what was left halfway is mended first. Else `sudo dpkg --configure -a` |
+| The packages were not all installed | `journalctl -u laganda-os-upgrade`. Install again: what was left halfway is mended first. Else `sudo dpkg --configure -a` |
+| The disk is too full | `df -h / /var /boot`. Old kernels: `sudo apt-get autoremove --purge`. Old images: `docker image ls` ("Updating" above says which to keep) |
+| The lists were not all fetched | `journalctl -u laganda-os-upgrade` names the source. Ask again later; one that is gone for good is taken out of `/etc/apt/sources.list.d` |
+| Nothing was done, `.local` cannot be written | A full disk, or files there that belong to somebody else: `ls -l /opt/laganda/.local` |
 | Installed, but the installation is not healthy | `scripts/smoke.sh` says what does not answer. `/var/log/apt/history.log` has what was installed, for `sudo apt-get install <package>=<old version>` |
 | The machine did not restart | `journalctl -u laganda-os-restart` says why |
 | Restarted, but not healthy | `docker compose … ps`, `scripts/smoke.sh` |

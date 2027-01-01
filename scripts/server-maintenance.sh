@@ -91,6 +91,8 @@ turn_on() {
   say "On: $([ "$(root_part)" = off ] && echo "the services" || echo "the services, and this machine's packages and restart")"
   unit_enabled laganda-refresh.timer ||
     warn "there is no weekly run to turn on and off: sudo scripts/auto-updates.sh on"
+  [ -s "$ROOT/.local/updates-ping-url" ] ||
+    warn "nobody outside this server notices when its updates stop: whoever takes over the console can hide that they have stopped them. Give an address: sudo scripts/auto-updates.sh on --ping-url https://..."
 }
 
 command="${1:-}"

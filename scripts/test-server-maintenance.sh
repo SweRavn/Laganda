@@ -14,7 +14,7 @@ export FAKE="$work/fake" LAGANDA_SYSROOT="$work/machine"
 export LAGANDA_WAIT_STEP=0.1 LAGANDA_HEALTH_SECONDS=1
 machine="$LAGANDA_SYSROOT" root="$work/root"
 real_apt="$(command -v apt-get || true)"
-mkdir -p "$FAKE/units" "$work/bin" "$work/asroot" "$machine"/{etc/{systemd/system,sudoers.d},usr/local/lib,run/laganda-host} \
+mkdir -p "$FAKE/units" "$work/bin" "$work/asroot" "$machine"/{etc/{apt,systemd/system,sudoers.d},usr/local/lib,run/laganda-host} \
   "$machine"/var/{lib/{laganda-host,apt/lists},log/apt} "$machine/proc/sys/kernel/random"
 unset LAGANDA_ROOT LAGANDA_ENV_FILE LAGANDA_DEPLOY_LOG LAGANDA_REPOSITORY LAGANDA_SIGNER_IDENTITY LAGANDA_VERIFY
 export GIT_CONFIG_GLOBAL="$work/gitconfig" GIT_CONFIG_NOSYSTEM=1
@@ -64,7 +64,7 @@ case "$all" in
         mv "$FAKE/request.new" "$FAKE/request"
         ;;
       *host_machine_report*) printf '%s' "${v[report]}" >"$FAKE/machine" ;;
-      *host_report*) ;;
+      *host_report*) printf '%s' "${v[report]}" >"$FAKE/versions" ;;
       *) exit 9 ;;
     esac
     exit 0
@@ -119,7 +119,11 @@ cat >"$work/bin/apt-get" <<'EOF'
 #!/usr/bin/env bash
 case " $* " in
   *" --simulate "*) cat "$FAKE/plan" ;;
-  *" update "*) echo "$*" >>"$FAKE/apt" && [ ! -e "$FAKE/source-silent" ] ;;
+  # As apt: a source that does not answer is an error only when asked for.
+  *" update "*)
+    echo "$*" >>"$FAKE/apt"
+    case "$* $(ls "$FAKE")" in *"Error-Mode=any update"*source-silent*) exit 100 ;; esac
+    ;;
   *" upgrade "*)
     echo "$*" >>"$FAKE/apt"
     env >"$FAKE/apt-env"
@@ -139,6 +143,16 @@ case "$*" in
   *) exit 9 ;;
 esac
 EOF
+cat >"$work/bin/df" <<'EOF'
+#!/usr/bin/env bash
+free=$((20 * 1024 * 1024))
+[ "${*: -1}" != "$(cat "$FAKE/full-disk" 2>/dev/null)" ] || free=$((140 * 1024))
+printf 'Avail\n%s\n' "$free"
+EOF
+cat >"$work/bin/curl" <<'EOF'
+#!/usr/bin/env bash
+echo "${*: -1}" >>"$FAKE/pings"
+EOF
 printf '#!/bin/sh\necho 0\n' >"$work/bin/id"
 printf '#!/bin/sh\nexit 1\n' >"$work/bin/pgrep"
 for name in visudo cosign unattended-upgrade; do printf '#!/bin/sh\nexit 0\n' >"$work/bin/$name"; done
@@ -148,7 +162,7 @@ export PATH="$work/bin:$PATH"
 for name in os-upgrade os-restart; do
   sed -e "s|^export PATH=/usr/sbin:/usr/bin:/sbin:/bin|export PATH=$work/bin:/usr/bin:/bin|" \
     -e "s|/usr/local/lib/laganda-host|$machine&|; s|/var/lib/laganda-host|$machine&|; s|/run/laganda-host|$machine&|" \
-    -e "s|/etc/apt/preferences|$machine&|; s|/proc/uptime|$machine&|" \
+    -e "s|/etc/apt/preferences|$machine&|g; s|/proc/uptime|$machine&|" \
     "$source_root/infra/host/$name" >"$work/asroot/$name"
 done
 
@@ -170,6 +184,7 @@ here="$(cd "$(dirname "$0")" && pwd)"
 . "$here/lib/common.sh"
 echo "$*" >>"$FAKE/refreshed"
 take_lock || exit 75
+[ ! -e "$FAKE/somebody-faster" ] || exit 75
 say "Building the services' images with today's security fixes"
 say "caddy: starting the new image"
 [ ! -e "$FAKE/refresh-cut-off" ] || exit 1
@@ -221,6 +236,8 @@ maintenance() { TZ=UTC bash "$root/scripts/server-maintenance.sh" "$@" >"$work/o
 id=01234567-89ab-7def-8123-456789abcdef
 # ask ACTION [STATE]: what the console's database has, and a run of the timer.
 ask() {
+  # Two of them never begin in the same second: the timer's shortest is a minute.
+  case "$1" in refresh | os_install | restart) sleep 1 ;; esac
   : >"$FAKE/progress"
   echo "$id $1 ${2:-waiting}" >"$FAKE/request"
   run
@@ -254,6 +271,7 @@ maintenance on --services-only
 [ ! -e "$machine/etc/sudoers.d/laganda-host" ] || die "root's part was installed"
 ask os_install && is "the services only" "refused system_part_off" "$(last)"
 maintenance on
+grep -q "ping-url" "$work/output" || die "nobody said that nobody outside notices"
 is "what may be started as root" \
   "$(stat --format %U "$root/.env") ALL=(root) NOPASSWD: /usr/bin/systemctl start --no-block laganda-os-upgrade.service, /usr/bin/systemctl start --no-block laganda-os-restart.service" \
   "$(grep -v '^#' "$machine/etc/sudoers.d/laganda-host")"
@@ -306,7 +324,7 @@ echo laganda-refresh.timer >>"$FAKE/enabled"
 say "The services, with their steps and how it went"
 again && ask refresh
 is steps "running checking,running images,running services,ok" "$(steps)"
-is "as the weekly run" "--min-age 2" "$(tail -n 1 "$FAKE/refreshed")"
+is "as the weekly run" "--min-age 2 --lock-wait 0" "$(tail -n 1 "$FAKE/refreshed")"
 is told "refresh ok" "$(machine '.updates[-1] | "\(.kind) \(.result)"')"
 echo rolled_back >"$FAKE/refresh-result"
 ask refresh && is "one that goes back" rolled_back "$(last)"
@@ -314,10 +332,14 @@ without refresh-result && with refresh-cut-off
 sleep 1 && ask refresh && is "one that is cut off" failed "$(last)"
 without refresh-cut-off
 ask refresh && is "the fourth in a day" "refused too_many" "$(last)"
+say "A wait is none of the day's, and no false alarm outside"
 again
+echo https://ping.test/x >"$root/.local/updates-ping-url"
+without pings
 (
   exec {held}>>"$root/.local/deploy.lock"
   flock "$held"
+  for _ in 1 2 3; do ask refresh; done
   for action in refresh os_install restart; do
     ask "$action" && is "$action in somebody else's turn" waiting "$(last)"
   done
@@ -328,7 +350,37 @@ for action in os_install restart; do
   ask "$action" && is "$action during a backup" waiting "$(last)"
 done
 without backup-runs
+with somebody-faster && ask refresh && is "somebody was faster" waiting "$(last)"
+without somebody-faster
+is "nothing counted, nobody told" "0 0" "$(lines "$root/.local/console-work-started") $(lines "$FAKE/pings")"
+ask refresh && is "and then it runs" ok "$(last)"
+is "counted and told" "1 https://ping.test/x/0" "$(lines "$root/.local/console-work-started") $(cat "$FAKE/pings")"
+forget updates-ping-url
 [ ! -e "$FAKE/sudo" ] || die "root was asked"
+
+say "Nothing starts when it cannot be written down"
+without refreshed
+for action in refresh os_install restart; do
+  again && mkdir "$root/.local/console-work-started"
+  ask "$action" && is "$action, not counted" failed "$(last)"
+  rmdir "$root/.local/console-work-started"
+done
+for action in refresh os_install restart hold; do
+  forget console-work && mkdir "$root/.local/console-work"
+  ask "$action" && is "$action, not noted" failed "$(last)"
+  rmdir "$root/.local/console-work"
+done
+[ ! -e "$FAKE/sudo" ] && [ ! -e "$FAKE/refreshed" ] || die "something was started"
+printf '%s restart' "$(date +%s)" >"$root/.local/console-work-started"
+ask refresh && is "after a torn line" "ok 2" "$(last) $(lines "$root/.local/console-work-started")"
+
+say "A torn line in the log does not stop the report"
+printf '2027-01-0\trefresh\tv1.0.0\tv1.0.0\tx\tok\t\n2027-01-0\tdeploy\tv1.0.0\tv1.0.0\tx\tok\t\n2027-01-01T10:00:00Z\tdeploy\tv0.9.0\tv1.0.0\tx\tok\t\0\0\n2027-01-' \
+  >>"$root/deployments.log"
+ask weekly_off && ask weekly_on && run
+is "the rest" "true weekly_on" \
+  "$(machine '"\(.updates | all(.finishedAt | test("^20..-..-..T..:..:..Z$"))) \(.updates[-1].kind)"')"
+is "the versions" '[["2027-01-01T10:00:00Z",""]]' "$(jq -c '[.updates[] | [.finishedAt, .detail]]' "$FAKE/versions")"
 
 # --- 5. The machine's packages ------------------------------------------------------------------------------
 say "The packages: installed by root's unit, followed by the owner's"
@@ -342,10 +394,25 @@ if grep -E 'dist-upgrade|full-upgrade|autoremove|purge|--force-yes|--allow' "$FA
 grep -q '^DEBIAN_FRONTEND=noninteractive$' "$FAKE/apt-env" && grep -q '^NEEDRESTART_SUSPEND=1$' "$FAKE/apt-env" ||
   die "apt may ask, or restart services"
 is "what runs may use the old ones" advised "$(machine .system.restart)"
-touch "$machine/run/reboot-required" && with source-silent
-ask os_install && is "a source that does not answer" ok "$(last)"
+say "A source that does not answer: what is known is installed, and nobody is told that all is well"
+touch -d "2 days ago" "$machine/var/lib/laganda-host/lists" && with source-silent
+fetched="$(stat --format %Y "$machine/var/lib/laganda-host/lists")"
+ask os_install && is "a source that does not answer" failed "$(last)"
+is logged "os_install failed 5 packages installed, but the lists were not all fetched: more may wait (journalctl -u laganda-os-upgrade)" "$(logged)"
+is "the lists are as old as before" "$fetched" "$(stat --format %Y "$machine/var/lib/laganda-host/lists")"
+is "a restart is advised all the same" advised "$(machine .system.restart)"
 without source-silent
+touch "$machine/run/reboot-required" && look
 is "the system says so" needed "$(machine .system.restart)"
+
+say "A disk that is too full: nothing is touched"
+for directory in / /var /boot; do
+  again && echo "$directory" >"$FAKE/full-disk" && : >"$FAKE/apt"
+  ask os_install && is "$directory" failed "$(last)"
+  is logged "os_install failed nothing was installed: the disk is too full ($directory; df -h)" "$(logged)"
+  is "$directory: apt" 0 "$(lines "$FAKE/apt")"
+done
+without full-disk
 
 say "Packages that cannot be installed, and services that do not stand it"
 again && with apt-fails
@@ -419,7 +486,7 @@ without database-away && : >"$FAKE/progress" && run
 is "after it" "running health,ok" "$(steps)"
 is logged "restart ok " "$(logged)"
 run && is "only once" 1 "$(lines "$FAKE/reboots")"
-is "one line" 1 "$(grep -cP '\trestart\t' "$root/deployments.log")"
+is "one line" 1 "$(grep -cP '\trestart\t.*\tok\t' "$root/deployments.log")"
 
 say "One that does not come, and one after which the services are not well"
 booted 90000 second-boot
@@ -479,7 +546,14 @@ if [ -n "$real_apt" ]; then
   is "without the file" \
     "Inst:containerd.io Inst:docker-ce Inst:docker-compose-plugin Inst:docker.io Inst:linux-generic Inst:linux-image-2 Inst:openssl" \
     "$(plan)"
+  # An administrator's own pins on Docker, in both places where apt looks: what
+  # root's script makes of them still wins.
+  printf 'Package: docker* containerd*\nPin: release *\nPin-Priority: 900\n' |
+    tee "$machine/etc/apt/preferences" >"$dir/etc/apt/preferences.d/docker"
+  maintenance on
+  as_root os-upgrade || die "os-upgrade"
+  grep -q "Pin-Priority: 900" "$machine/run/laganda-host/preferences" || die "the machine's preferences are gone"
   is "with it" "Inst:linux-generic Inst:linux-image-2 Inst:openssl" \
-    "$(plan -o "Dir::Etc::Preferences=$source_root/infra/host/docker.pref")"
+    "$(plan -o "Dir::Etc::Preferences=$machine/run/laganda-host/preferences")"
 fi
 say "The rest of the server works"

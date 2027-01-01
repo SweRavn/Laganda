@@ -21,6 +21,7 @@ Usage: scripts/refresh.sh [options]
   --min-age DAYS  take the apps' rebuilt images only when they are this old
                   (default 0; production waits for the test server)
   --wait SECONDS  wait for another run or a backup to end (default 900)
+  --lock-wait SECONDS  wait for another run only this long (default: as --wait)
   -h, --help      this text
 
 Does nothing while the file .local/hold-updates exists.
@@ -31,17 +32,20 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=lib/common.sh
 . "$here/lib/common.sh"
 
-min_age=0 patience=900
+min_age=0 patience=900 lock_patience=""
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --min-age) min_age="$2" && shift ;;
     --wait) patience="$2" && shift ;;
+    --lock-wait) lock_patience="$2" && shift ;;
     -h | --help) usage && exit 0 ;;
     *) usage >&2 && die "unknown option $1" ;;
   esac
   shift
 done
-[[ "$min_age" =~ ^[0-9]+$ && "$patience" =~ ^[0-9]+$ ]] || die "--min-age and --wait take a number"
+lock_patience="${lock_patience:-$patience}"
+[[ "$min_age" =~ ^[0-9]+$ && "$patience" =~ ^[0-9]+$ && "$lock_patience" =~ ^[0-9]+$ ]] ||
+  die "--min-age, --wait and --lock-wait take a number"
 [ -f "$ENV_FILE" ] || die "$ENV_FILE does not exist: install first (scripts/install.sh)"
 cd "$ROOT"
 version="$(env_get LAGANDA_VERSION)"
@@ -70,7 +74,7 @@ if [ -e "$ROOT/.local/hold-updates" ]; then
   warn "updates are on hold (.local/hold-updates)"
   exit 75
 fi
-take_lock "$patience" || {
+take_lock "$lock_patience" || {
   warn "another install, deploy or refresh is running (.local/deploy.lock)"
   exit 75
 }

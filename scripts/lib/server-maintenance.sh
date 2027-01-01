@@ -136,7 +136,7 @@ restart_state() {
     echo needed
     return 0
   fi
-  last="$(awk -F '\t' '$2 == "os_install" && $6 == "ok" && $7 !~ /^0 / { t = $1 } END { print t }' \
+  last="$(awk -F '\t' '$2 == "os_install" && $7 ~ /^[1-9][0-9]* packages/ { t = $1 } END { print t }' \
     "$DEPLOY_LOG" 2>/dev/null || true)"
   if [ -n "$last" ] && [ "$(date --date "$last" +%s)" -gt "$(booted_at)" ]; then echo advised; else echo no; fi
 }
@@ -186,13 +186,16 @@ system_json() {
 }
 
 # How the latest work went, from deployments.log: the weekly runs too, and what
-# somebody started by hand.
+# somebody started by hand. A line that a power failure has torn is left out: the
+# database would refuse the whole report for it.
 work_done_json() {
-  awk -F '\t' '$2 ~ /^(refresh|weekly_on|weekly_off|hold|release|os_install|restart)$/' "$DEPLOY_LOG" 2>/dev/null |
+  { tr -d '\000' <"$DEPLOY_LOG"; } 2>/dev/null |
+    awk -F '\t' '$2 ~ /^(refresh|weekly_on|weekly_off|hold|release|os_install|restart)$/' |
     tail -n 10 | jq -Rnc '
     [inputs | split("\t") | select(length >= 6)
      | {kind: .[1], finishedAt: .[0], version: .[3], result: .[5], detail: (.[6] // "")[:300]}
-     | select((.version | test("^[0-9A-Za-z.-]{1,60}$")) and (.result | IN("ok", "rolled_back", "failed")))]'
+     | select((.finishedAt | test("^20[0-9]{2}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"))
+         and (.version | test("^[0-9A-Za-z.-]{1,60}$")) and (.result | IN("ok", "rolled_back", "failed")))]'
 }
 
 look_at_machine() {
@@ -260,7 +263,16 @@ work_refusal() {
   fi
 }
 
-count_work() { echo "$(now) $1" >>"$work_done_file"; }
+# note FILE LINE: added to FILE, and there when one looks. The limits and what is
+# known after a restart depend on it, so nothing starts without.
+note() { end_line "$1" && echo "$2" 2>/dev/null >>"$1" && [ "$(tail -n 1 "$1")" = "$2" ]; }
+# Counts ACTION of the request ID; fails, and ends the request, when it cannot.
+count_work() {
+  ! note "$work_done_file" "$(now) $2" || return 0
+  end_work "$1" "$2" failed "$CANNOT_WRITE"
+  return 1
+}
+CANNOT_WRITE="nothing was done: .local cannot be written (a full disk?)"
 record_work() {
   local version
   version="$(running_version)"
@@ -276,7 +288,7 @@ work_outcome() {
 # is away now, the next run reads it in the log.
 end_work() {
   local id="$1" action="$2" result="$3" detail="${4:-}"
-  record_work "$action" "$result" "$detail"
+  record_work "$action" "$result" "$detail" || warn "deployments.log could not be written"
   say "$action: $result${detail:+ ($detail)}"
   progress "$id" "$result" || warn "the console was not told"
 }
@@ -309,8 +321,14 @@ refresh_now() {
   local id="$1" since="$2" code=0 min_age=2 line step
   # The same images as the weekly run takes.
   ! is_test_server || min_age=0
-  count_work refresh
-  bash "$ROOT/scripts/auto-updates.sh" now --min-age "$min_age" </dev/null 2>&1 |
+  take_turn "$id" || return 0
+  count_work "$id" refresh || {
+    end_turn
+    return 0
+  }
+  # refresh.sh takes it.
+  end_turn
+  bash "$ROOT/scripts/auto-updates.sh" now --min-age "$min_age" --lock-wait 0 </dev/null 2>&1 |
     while IFS= read -r line; do
       printf '%s\n' "$line"
       step=""
@@ -322,6 +340,8 @@ refresh_now() {
     done || code="${PIPESTATUS[0]}"
   if [ "$code" = 75 ]; then
     say "Another update is running: later"
+    # Somebody was faster: this was none of the day's.
+    sed -i '$d' "$work_done_file"
     progress "$id" waiting
     return 0
   fi
@@ -336,7 +356,7 @@ follow_os_upgrade() {
   while :; do
     read -r started far packages 2>/dev/null <"$HOST_STATE/upgrade" || true
     if [ "${started:-0}" -ge "$since" ] 2>/dev/null; then
-      case "$far" in ok | failed) break ;; esac
+      case "$far" in ok | unfetched | failed | full:*) break ;; esac
       if [ "$far" != "$told" ]; then
         [ "$far" != installing ] || progress "$id" running installing 2>/dev/null || true
         told="$far"
@@ -350,22 +370,31 @@ follow_os_upgrade() {
   rm -f "$machine_file"
   if [ "${started:-0}" -lt "$since" ]; then
     end_work "$id" os_install failed "the service for the packages did not start"
-  elif [ "$far" != ok ]; then
+  elif [[ "$far" =~ ^full:(/|/var|/boot)$ ]]; then
+    end_work "$id" os_install failed "nothing was installed: the disk is too full (${BASH_REMATCH[1]}; df -h)"
+  elif [ "$far" != ok ] && [ "$far" != unfetched ]; then
     end_work "$id" os_install failed \
       "the packages were not all installed (journalctl -u laganda-os-upgrade): $([ "$far" = failed ] && echo "apt failed" || echo interrupted)"
   else
     progress "$id" running health || true
-    if healthy_within "$HEALTH_SECONDS"; then
-      end_work "$id" os_install ok "$packages packages"
-    else
+    if ! healthy_within "$HEALTH_SECONDS"; then
       end_work "$id" os_install failed "$packages packages installed, but the installation is not healthy"
+    elif [ "$far" = unfetched ]; then
+      # Not ok: nobody may believe that the machine is up to date.
+      end_work "$id" os_install failed \
+        "$packages packages installed, but the lists were not all fetched: more may wait (journalctl -u laganda-os-upgrade)"
+    else
+      end_work "$id" os_install ok "$packages packages"
     fi
   fi
 }
 os_install() {
   local id="$1" since="$2"
   take_turn "$id" || return 0
-  count_work os_install
+  count_work "$id" os_install || {
+    end_turn
+    return 0
+  }
   progress "$id" running downloading || true
   if start_as_root "$OS_UPGRADE"; then
     follow_os_upgrade "$id" "$since"
@@ -384,12 +413,15 @@ restart_machine() {
     end_turn
     return 0
   fi
+  count_work "$id" restart || {
+    end_turn
+    return 0
+  }
   # When this cannot be told, the console would wait for nothing: later.
   if ! progress "$id" running restarting; then
     end_turn
     return 0
   fi
-  count_work restart
   rm -f "$machine_file"
   if start_as_root "$OS_RESTART"; then
     # The machine stops this script. The run after the restart goes on in
@@ -405,9 +437,13 @@ restart_machine() {
 }
 
 do_work() {
-  local id="$1" action="$2" since reason
+  local id="$1" action="$2" since reason changed=true
   since="$(now)"
-  echo "$id $action $since $(boot_id)" >"$work_file"
+  rm -f "$work_file"
+  if ! note "$work_file" "$id $action $since $(boot_id)"; then
+    end_work "$id" "$action" failed "$CANNOT_WRITE"
+    return 0
+  fi
   # Before anything is done: what cannot be told is not begun.
   progress "$id" running checking || return 0
   reason="$(work_refusal "$action")"
@@ -418,17 +454,21 @@ do_work() {
   fi
   say "An operator asks for: $action"
   case "$action" in
-    hold) [ -e "$machine_hold_file" ] || echo console >"$machine_hold_file" ;;
-    release) rm -f "$machine_hold_file" ;;
-    weekly_on) rm -f "$weekly_off_file" ;;
-    weekly_off) touch "$weekly_off_file" ;;
+    hold) [ -e "$machine_hold_file" ] || note "$machine_hold_file" console || changed=false ;;
+    release) rm -f "$machine_hold_file" || changed=false ;;
+    weekly_on) rm -f "$weekly_off_file" || changed=false ;;
+    weekly_off) touch "$weekly_off_file" || changed=false ;;
     # These tell how it went by themselves.
     refresh) refresh_now "$id" "$since" ;;
     os_install) os_install "$id" "$since" ;;
     restart) restart_machine "$id" ;;
   esac
   case "$action" in refresh | os_install | restart) return 0 ;; esac
-  end_work "$id" "$action" ok
+  if [ "$changed" = true ]; then
+    end_work "$id" "$action" ok
+  else
+    end_work "$id" "$action" failed "$CANNOT_WRITE"
+  fi
 }
 
 # A request that was running when this script, or the machine, stopped. Never

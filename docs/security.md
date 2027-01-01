@@ -311,13 +311,22 @@ on the server. What an attacker reaches, by what they have taken over:
   updates at a bad time, restart the machine (three times a day at most, and not when the services would
   not come back), and stop updates with a hold or by turning the weekly run off.
   The last is the worst: every change is told to everybody with `maintenance`, the
-  outside service (`--ping-url`) warns when a week passes, and the machine's own
-  nightly security updates know nothing of the console.
+  outside service (`--ping-url`) warns, at once when a weekly run meets a hold and
+  after a week when the run is turned off, and the machine's own nightly security
+  updates know nothing of the console.
 - **The API or the database**: the same. A row without an operator's action and
   reason is not shown to the host, but whoever writes to the database can write
   both; so nothing relies on it. The database allows the seven names and no version or other
   value with them, and the host checks the name, the ID and the state against
   their forms, the hold, the day's count and the machine's state by itself.
+  But **the notices cannot be relied on then**: who can write as the API can
+  also take away the request, the outcome and the notice before anybody has read
+  them (`laganda_app` deletes old rows of `ops.requests` and `ops.server_updates`
+  every night, and the policy asks only for the system's context, not the row's
+  age). What is left is on the host, out of the database's reach:
+  `deployments.log`, `journalctl -u laganda-server-updates`, sudo's log, and the outside
+  service. So without a `--ping-url` nobody is told that the updates have been
+  stopped, and `server-maintenance.sh on` warns when there is none.
 - **The installation's owner on the server** (who runs the service): may start two
   units as root, by name, through `sudo` with the whole command fixed. Root's
   scripts, the units and the list of Docker's packages are copies that only root

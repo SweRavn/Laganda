@@ -109,10 +109,12 @@ case "$command" in
       say "Turned off in the console: nothing done"
       exit 0
     fi
-    ping start
+    [ "$command" = now ] || ping start
     code=0
     bash "$here/refresh.sh" "$@" || code=$?
-    ping "$code"
+    # Asked for in the console while another update runs: it asks again, and
+    # nothing has gone wrong.
+    [ "$command $code" = "now 75" ] || ping "$code"
     exit "$code"
     ;;
   -h | --help) usage ;;

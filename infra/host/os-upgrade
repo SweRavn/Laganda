@@ -22,7 +22,9 @@ code=/usr/local/lib/laganda-host
 state=/var/lib/laganda-host
 run=/run/laganda-host
 
-# <started> <how far> <packages>: what the console's service reads.
+# <started> <how far> <packages>: what the console's service reads. It ends with
+# ok, failed, unfetched (installed, but what waits is not known) or
+# full:/<directory>.
 started="$(date +%s)"
 packages=0
 tell() {
@@ -35,13 +37,28 @@ fail() {
   exit 1
 }
 
+# Before anything is changed: a full disk leaves packages half installed, and a
+# full /boot a kernel that does not start. In MB; a kernel takes about 100.
+room() {
+  local free
+  free="$(df --output=avail -k "$1" | tail -n 1)"
+  [ "${free:-0}" -ge $(($2 * 1024)) ] || {
+    echo "error: less than $2 MB free on $1" >&2
+    tell "full:$1"
+    exit 1
+  }
+}
 tell lists
-# The machine's own preferences, and ours after them.
-{
-  cat /etc/apt/preferences 2>/dev/null
+room / 1024
+room /var 1024
+room /boot 150
+# Ours before the machine's own: of several for a package, apt takes the first.
+# (Those in preferences.d come after both.)
+cat "$code/docker.pref" >"$run/preferences" || fail
+[ ! -e /etc/apt/preferences ] || {
   echo
-  cat "$code/docker.pref"
-} >"$run/preferences" || fail
+  cat /etc/apt/preferences
+} >>"$run/preferences" || fail
 apt=(apt-get --yes --with-new-pkgs --no-remove
   -o "Dir::Etc::Preferences=$run/preferences"
   -o DPkg::Lock::Timeout=900
@@ -49,11 +66,14 @@ apt=(apt-get --yes --with-new-pkgs --no-remove
   -o APT::Get::AllowUnauthenticated=false -o Acquire::AllowInsecureRepositories=false
   -o APT::Keep-Downloaded-Packages=false)
 
-# A source that does not answer must not stop what the others have.
-if "${apt[@]}" update; then
+# A source that does not answer must not stop what the others have, but then
+# nobody knows what waits. Without the setting, apt calls that a success.
+end=ok
+if "${apt[@]}" -o APT::Update::Error-Mode=any update; then
   touch "$state/lists"
 else
   echo "warning: the lists could not all be fetched: installing what is known" >&2
+  end=unfetched
 fi
 # What an earlier run left halfway (a power failure).
 dpkg --force-confdef --force-confold --configure -a ||
@@ -63,4 +83,5 @@ planned="$("${apt[@]}" --simulate upgrade)" || fail
 packages="$(grep -c '^Inst ' <<<"$planned" || true)"
 tell installing
 "${apt[@]}" upgrade || fail
-tell ok
+tell "$end"
+[ "$end" = ok ]

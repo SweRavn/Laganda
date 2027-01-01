@@ -226,10 +226,13 @@ releases_json() {
 # How the latest updates of this server went, from deployments.log: also those
 # that somebody started by hand.
 own_updates_json() {
-  { grep -P '\tdeploy\t' "$DEPLOY_LOG" 2>/dev/null || true; } | tail -n 10 | jq -Rnc '
+  # Without a line that a power failure has torn: the database would refuse the
+  # whole report for it.
+  { tr -d '\000' <"$DEPLOY_LOG" | grep -P '\tdeploy\t' || true; } 2>/dev/null | tail -n 10 | jq -Rnc '
     [inputs | split("\t") | select(length >= 6)
      | {server: "this", finishedAt: .[0], from: .[2], version: .[3], result: .[5], detail: (.[6] // "")[:300]}
-     | select((.version | test("^[0-9A-Za-z.-]{1,60}$")) and (.from | test("^[0-9A-Za-z.-]{1,60}$"))
+     | select((.finishedAt | test("^20[0-9]{2}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"))
+         and (.version | test("^[0-9A-Za-z.-]{1,60}$")) and (.from | test("^[0-9A-Za-z.-]{1,60}$"))
          and (.result | IN("ok", "rolled_back", "failed")))]'
 }
 

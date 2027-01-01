@@ -457,11 +457,15 @@ configure_zitadel() {
   compose up --detach --wait --wait-timeout 180 zitadel-login
 }
 
+# A last line that a power failure has torn: what comes next gets its own.
+end_line() { [ ! -s "$1" ] || [ -z "$(tail -c 1 "$1")" ] || echo 2>/dev/null >>"$1"; }
+
 # --- deployments.log ------------------------------------------------------------------
 
 # One line per install or deployment, tab-separated:
 #   time  action  from  to  commit  result  detail
 record() {
+  end_line "$DEPLOY_LOG" || return 1
   printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$1" "${2:--}" "${3:--}" \
     "${4:--}" "$5" "${6:-}" >>"$DEPLOY_LOG"
 }
