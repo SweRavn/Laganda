@@ -17,9 +17,10 @@ import {
   statuses,
   useConcurrencyTest,
 } from "../../testing/concurrency.ts";
+import { THIS_YEAR } from "../../testing/money.ts";
 
 const c = useConcurrencyTest();
-const YEAR = new Date().getUTCFullYear();
+const YEAR = THIS_YEAR;
 
 /** Members with open requests for an event's fee; the fake provider and the books on. */
 async function openRequests(n: number) {

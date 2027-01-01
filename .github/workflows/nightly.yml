@@ -46,6 +46,36 @@ jobs:
         timeout-minutes: 10
         run: pnpm --filter @laganda/api test:volume
 
+  # The demo is made of dates counted from today. On 1 January 2027
+  # `pnpm db:reset` stopped for everybody: every Friday two things met in the
+  # demo's sports hall, and after midnight in Sweden the year was still the
+  # old one in UTC. This seeds the demo as on each of the coming seven days,
+  # so that such a day is known a week before it comes (docs/seed-data.md,
+  # "The days to come"). Its own job: it hides nothing else.
+  demo-days:
+    name: The demo on the coming days
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Enable Corepack (pnpm version from package.json)
+        run: corepack enable
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Start services (without ClamAV)
+        run: pnpm dev:services
+
+      - name: Seed the demo as on each of the coming seven days
+        run: pnpm db:ahead
+
   # Rule cards (P3.24, ADR 0073 decision 7) older than a year: someone has to
   # read the source again. Its own job, so that it hides nothing else.
   rule-cards:

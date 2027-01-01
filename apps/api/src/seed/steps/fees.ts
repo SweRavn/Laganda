@@ -16,6 +16,7 @@
 // After the payments step: SVK takes payments with the fake provider.
 
 import { sql, type TenantContext } from "@laganda/db";
+import { localDate } from "@laganda/shared";
 
 import { FeesService } from "../../modules/fees/index.ts";
 import type { DemoStep } from "../environment.ts";
@@ -44,9 +45,10 @@ export const feesDemoStep: DemoStep = {
     fees.registerWithPayments();
 
     const now = env.clock.now.getTime();
-    const year = new Date(now).getUTCFullYear();
-    const autumn = new Date(now).getUTCMonth() >= 6;
-    const today = iso(now);
+    // The clubs' day: just before midnight UTC they are in the next one, on New Year's Eve in the next year.
+    const today = localDate(env.clock.now, "Europe/Stockholm");
+    const year = Number(today.slice(0, 4));
+    const autumn = Number(today.slice(5, 7)) >= 7;
 
     const invoiceOf = async (ctx: TenantContext, payer: string, runId: string) => {
       const rows = await env.db.withTenant(ctx, (tx) =>
@@ -68,6 +70,13 @@ export const feesDemoStep: DemoStep = {
       terms: "Medlemsavgiften betalas senast på förfallodagen. Frågor: kassören.",
       leaderView: true,
     });
+    // Sent 45 days ago and due 30 days later, so that Erik's is overdue. Until
+    // the middle of February that was before the year began, and an invoice
+    // sent early is due 30 days into its period: then the plan names the date.
+    const membershipDue =
+      iso(now - 45 * DAY) < `${year}-01-01`
+        ? ({ kind: "date", date: iso(now - 15 * DAY) } as const)
+        : null;
     const membershipFee = (
       name: string,
       type: "active" | "supporting" | "honorary",
@@ -79,6 +88,7 @@ export const feesDemoStep: DemoStep = {
         targets: { membershipTypes: [type], groupIds: [] },
         period: { kind: "calendar_year" },
         amountMinor: amount,
+        ...(membershipDue ? { dueRule: membershipDue } : {}),
       });
     const active = await membershipFee(`Medlemsavgift ${year}`, "active", 30_000);
     const supporting = await membershipFee(`Stödmedlem ${year}`, "supporting", 15_000);

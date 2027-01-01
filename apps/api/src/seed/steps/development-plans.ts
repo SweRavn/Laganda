@@ -17,7 +17,6 @@ import type {
 } from "../../modules/authorization/index.ts";
 import type { DemoStep } from "../environment.ts";
 
-const DAY = 86_400_000;
 /** The club's own headings and questions: about what one does and wants. */
 const TEMPLATES = [
   [
@@ -123,7 +122,7 @@ export const developmentPlansDemoStep: DemoStep = {
       goalId,
     });
     await plans.putNextFollowup(atClub("sara"), sara, {
-      day: new Date(env.clock.now.getTime() + 14 * DAY).toISOString().slice(0, 10),
+      day: env.clock.days(14),
     });
     for (const [name, questions] of TEMPLATES) {
       await plans.createTemplate(atClub("anna"), { name, questions: [...questions] });

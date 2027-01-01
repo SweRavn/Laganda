@@ -9,6 +9,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { ActionForm, buttonClass, inputClass } from "../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
+import { clubToday } from "../../../../../server/club-today.ts";
 import { getGroup, getGroupBadges, getGroupParts } from "../../../../../server/data.ts";
 
 type Props = {
@@ -93,7 +94,7 @@ export default async function GroupBadgesPage({ params, searchParams }: Props) {
                 type="date"
                 name="awardedOn"
                 required
-                defaultValue={new Date().toISOString().slice(0, 10)}
+                defaultValue={await clubToday(group.clubId)}
                 className={inputClass}
               />
             </label>

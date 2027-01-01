@@ -93,7 +93,7 @@ export const cashDesksDemoStep: DemoStep = {
     });
     desks.registerWithPayments();
 
-    const now = env.clock.now.getTime();
+    const now = env.clock.noon;
     const today = iso(now);
     const year = new Date(now).getUTCFullYear();
     const autumn = today.slice(5, 7) >= "08";

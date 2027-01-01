@@ -372,7 +372,7 @@ export class CashDesksService {
         ? await this.deps.accounting.groupCentreSumsInTx(
             tx,
             groups.map((g) => g.groupId),
-            this.now().toISOString().slice(0, 10),
+            this.now(),
           )
         : null;
       const sums = new Map((books?.sums ?? []).map((s) => [s.groupId, s]));

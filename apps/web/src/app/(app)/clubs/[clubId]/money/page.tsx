@@ -9,6 +9,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { formatDay } from "../../../../../components/accounting.tsx";
 import { AboutFigures, MoneyPicture } from "../../../../../components/money-flow.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
+import { clubToday } from "../../../../../server/club-today.ts";
 import { getMoneyFlow } from "../../../../../server/data.ts";
 
 type Props = {
@@ -29,7 +30,10 @@ export default async function MoneyPage({ params, searchParams }: Props) {
   ]);
   const year = typeof query.year === "string" ? query.year : null;
   const undivided = query.undivided === "1";
-  const flow = await getMoneyFlow(clubId, { year, undivided });
+  const [flow, today] = await Promise.all([
+    getMoneyFlow(clubId, { year, undivided }),
+    clubToday(clubId),
+  ]);
   const path = `/clubs/${clubId}/money`;
   const to = (startsOn: string, whole: boolean) =>
     `${path}?year=${startsOn}${whole ? "&undivided=1" : ""}`;
@@ -60,7 +64,7 @@ export default async function MoneyPage({ params, searchParams }: Props) {
                   ? t("board.board")
                   : board.visibleFrom === null
                     ? t("board.waiting")
-                    : board.visibleFrom > new Date().toISOString().slice(0, 10)
+                    : board.visibleFrom > today
                       ? t("board.from", { date: formatDay(board.visibleFrom, locale) })
                       : t("board.members")}
               </p>

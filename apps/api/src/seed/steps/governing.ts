@@ -34,9 +34,7 @@ export const governingDemoStep: DemoStep = {
       requestId: "seed:governing",
     });
     const karin = as("karin");
-    const day = 86_400_000;
-    const now = env.clock.now.getTime();
-    const date = (offset: number) => new Date(now + offset * day).toISOString().slice(0, 10);
+    const date = (offset: number) => env.clock.days(offset);
 
     // The statutes, adopted at last year's annual meeting.
     const statutesSeries = await s.governing.createSeries(karin, {

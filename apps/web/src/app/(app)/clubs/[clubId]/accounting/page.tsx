@@ -30,6 +30,7 @@ import {
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { permissionName, roleName } from "../../../../../components/roles.ts";
+import { clubToday } from "../../../../../server/club-today.ts";
 import {
   currentPath,
   getAccountingSettings,
@@ -122,7 +123,7 @@ async function Enable({
 }) {
   const t = await getTranslations();
   if (!canManage) return <NotOn clubId={clubId} />;
-  const year = new Date().getUTCFullYear();
+  const year = (await clubToday(clubId)).slice(0, 4);
   const { country } = settings;
   return (
     <section className="space-y-3" aria-labelledby="accounting-enable">
@@ -341,7 +342,8 @@ async function NewYear({
   years: readonly FiscalYear[];
   settings: AccountingSettings;
 }) {
-  const t = await getTranslations();
+  const [t, today] = await Promise.all([getTranslations(), clubToday(clubId)]);
+  const year = today.slice(0, 4);
   const latest = [...years].sort((a, b) => b.endsOn.localeCompare(a.endsOn))[0];
   const next = (day: string, years_: number) =>
     `${Number(day.slice(0, 4)) + years_}${day.slice(4)}`;
@@ -355,8 +357,8 @@ async function NewYear({
       >
         <input type="hidden" name="clubId" value={clubId} />
         <YearFields
-          startsOn={latest ? next(latest.startsOn, 1) : `${new Date().getUTCFullYear()}-01-01`}
-          endsOn={latest ? next(latest.endsOn, 1) : `${new Date().getUTCFullYear()}-12-31`}
+          startsOn={latest ? next(latest.startsOn, 1) : `${year}-01-01`}
+          endsOn={latest ? next(latest.endsOn, 1) : `${year}-12-31`}
           currencies={
             latest
               ? [

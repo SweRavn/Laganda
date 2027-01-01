@@ -29,6 +29,10 @@ import { type CoreServices, createCoreServices } from "../../testing/services.ts
 import { createTestApp, NO_RATE_LIMITS, type TestApp } from "../../testing/test-app.ts";
 import { ProgrammesService } from "./programmes.service.ts";
 
+// A weekend next spring: the programme's activities must still be ahead of today (summer time, +02:00).
+const DAY1 = `${new Date().getUTCFullYear() + 1}-04-10`;
+const DAY2 = `${new Date().getUTCFullYear() + 1}-04-11`;
+
 let t: TestDatabase;
 let s: CoreServices;
 let app: TestApp;
@@ -282,7 +286,7 @@ describe("laying out", () => {
 
   it("refuses an archived place unless it is replaced, and writes nothing", async () => {
     await s.activities.updateLocation(club.ctx, hallB, { archived: true });
-    const body = { firstDay: "2027-04-10", slots: { g1: [teamId] } };
+    const body = { firstDay: DAY1, slots: { g1: [teamId] } };
     const preview = (
       await api(
         coach.id,
@@ -310,8 +314,8 @@ describe("laying out", () => {
     await s.activities.createActivity(club.ctx, otherTeamId, {
       kind: "training",
       title: "F2014 träning",
-      startsAt: new Date("2027-04-10T08:30:00+02:00").toISOString(),
-      endsAt: new Date("2027-04-10T09:30:00+02:00").toISOString(),
+      startsAt: new Date(`${DAY1}T08:30:00+02:00`).toISOString(),
+      endsAt: new Date(`${DAY1}T09:30:00+02:00`).toISOString(),
       locationId: hallA,
     });
     const res = await api(
@@ -319,7 +323,7 @@ describe("laying out", () => {
       "POST",
       `/clubs/${club.id}/programme-templates/${templateId}/preview`,
       {
-        firstDay: "2027-04-10",
+        firstDay: DAY1,
         slots: { g1: [teamId] },
       },
     );
@@ -336,7 +340,7 @@ describe("laying out", () => {
       "POST",
       `/clubs/${club.id}/programme-templates/${templateId}/apply`,
       {
-        firstDay: "2027-04-10",
+        firstDay: DAY1,
         slots: { g1: [teamId] },
         edition: "Höstcupen 2027",
       },
@@ -367,15 +371,11 @@ describe("laying out", () => {
     const detailRes = await api(coach.id, "GET", `/clubs/${club.id}/programmes/${programmeId}`);
     expect(detailRes.statusCode, detailRes.body).toBe(200);
     const programme = detailRes.json<ProgrammeDetail>();
-    expect(programme.days).toEqual(["2027-04-10", "2027-04-11"]);
+    expect(programme.days).toEqual([DAY1, DAY2]);
     expect(programme.places.map((p) => p.name)).toEqual(["Hall A", "Hall B", null]);
     expect(programme.untouched).toBe(true);
     const timeline = (
-      await api(
-        coach.id,
-        "GET",
-        `/clubs/${club.id}/programmes/${programmeId}/timeline?day=2027-04-10`,
-      )
+      await api(coach.id, "GET", `/clubs/${club.id}/programmes/${programmeId}/timeline?day=${DAY1}`)
     ).json<ProgrammeTimeline>();
     expect(timeline.activities).toHaveLength(3);
     expect(timeline.activities.filter((a) => a.conflict)).toHaveLength(1);
@@ -383,7 +383,7 @@ describe("laying out", () => {
     const asParent = await api(
       parent.id,
       "GET",
-      `/clubs/${club.id}/programmes/${programmeId}/timeline?day=2027-04-10`,
+      `/clubs/${club.id}/programmes/${programmeId}/timeline?day=${DAY1}`,
     );
     expect(asParent.statusCode, asParent.body).toBe(200);
     expect(asParent.json<ProgrammeTimeline>().activities.every((a) => !a.conflict)).toBe(true);
@@ -425,11 +425,7 @@ describe("laying out", () => {
 
   it("is removed only while untouched", async () => {
     const timeline = (
-      await api(
-        coach.id,
-        "GET",
-        `/clubs/${club.id}/programmes/${programmeId}/timeline?day=2027-04-10`,
-      )
+      await api(coach.id, "GET", `/clubs/${club.id}/programmes/${programmeId}/timeline?day=${DAY1}`)
     ).json<ProgrammeTimeline>();
     const lunchOrMatch = timeline.activities.find((a) => a.kind === "match")!;
     await s.attendance.respond(

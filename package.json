@@ -44,6 +44,7 @@
     "db:generate": "pnpm --filter @laganda/db run generate",
     "db:seed": "pnpm --silent --filter @laganda/api run seed",
     "db:reset": "pnpm --silent --filter @laganda/api run seed:reset",
+    "db:ahead": "pnpm --silent --filter @laganda/api run seed:ahead",
     "ops:verify-backup": "node packages/ops/src/cli.ts verify-backup",
     "ops:verify-vault": "node packages/ops/src/cli.ts verify-vault",
     "ops:contact-list": "node packages/ops/src/cli.ts contact-list",

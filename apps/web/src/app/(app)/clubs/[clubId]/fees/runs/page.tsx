@@ -15,6 +15,7 @@ import { money } from "../../../../../../components/billing.tsx";
 import { date, feeAccess } from "../../../../../../components/fees.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
+import { clubToday } from "../../../../../../server/club-today.ts";
 import { getFeePlans, getFeeRuns, getOpenFeeRuns } from "../../../../../../server/data.ts";
 
 type Props = {
@@ -41,7 +42,7 @@ export default async function FeeRunsPage({ params, searchParams }: Props) {
     getOpenFeeRuns(club.id),
   ]);
   const active = plans.items.filter((p) => p.active);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = await clubToday(club.id);
   const base = `/clubs/${club.id}/fees/runs`;
   return (
     <div className="space-y-6" data-testid="fee-runs">

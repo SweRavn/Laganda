@@ -11,10 +11,17 @@
 // FIL does not book places.
 
 import { sql, type TenantContext } from "@laganda/db";
-import { addDays, isoWeekday } from "@laganda/shared";
+import { addDays } from "@laganda/shared";
 
 import { fakeBookingAt } from "../../plugins.ts";
 import type { DemoResult, DemoStep, SeedEnvironment } from "../environment.ts";
+import {
+  CHILDRENS_PARTY,
+  F2017_SUNDAYS,
+  FLOOR_CLEANING,
+  HALL_BUFFER_MINUTES,
+  weekdayIn,
+} from "../hall.ts";
 import { DEMO_ACTIVITY_IDS } from "./activities.ts";
 
 /** Fixed IDs of the demo's place, spaces and the two requests that wait. */
@@ -48,8 +55,7 @@ export const bookingsDemoStep: DemoStep = {
     const s = env.services.bookings;
     const today = env.clock.day("now");
     /** The date of an ISO weekday in the week `weeks` from this one. */
-    const weekday = (weeks: number, iso: number) =>
-      addDays(today, iso - isoWeekday(today) + weeks * 7);
+    const weekday = (weeks: number, iso: number) => weekdayIn(today, weeks, iso);
 
     const all = [1, 2, 3, 4, 5, 6, 7];
     const spaces = [
@@ -65,7 +71,7 @@ export const bookingsDemoStep: DemoStep = {
       slotMinutes: 15 as const,
       maxDaysAhead: 400,
       minHoursBefore: 0,
-      bufferMinutes: 15,
+      bufferMinutes: HALL_BUFFER_MINUTES,
       freeCancelDays: 7,
       directFor: "groups" as const,
       directWeekdays: all.slice(0, 6),
@@ -107,17 +113,18 @@ export const bookingsDemoStep: DemoStep = {
       date: weekday(weeks, iso),
       repeatUntil: weekday(weeks + times - 1, iso),
     });
-    // The floor is cleaned on two Sundays, in the way of F2017's ten.
-    for (const weeks of [3, 7]) {
+    // The floor is cleaned on two Sundays, in the way of F2017's ten. Nothing
+    // else may be in the way of these: a time nobody rents is free or refused.
+    for (const weeks of FLOOR_CLEANING.weeks) {
       await s.requestForClub(
         as("mats"),
         {
           renter: "none",
           spaceId: DEMO_BOOKING_IDS.halfB,
           purpose: "cleaning",
-          date: weekday(weeks, 7),
-          startTime: "08:00",
-          endTime: "11:00",
+          date: weekday(weeks, FLOOR_CLEANING.weekday),
+          startTime: FLOOR_CLEANING.start,
+          endTime: FLOOR_CLEANING.end,
         },
         decides,
       );
@@ -129,9 +136,9 @@ export const bookingsDemoStep: DemoStep = {
         spaceId: DEMO_BOOKING_IDS.whole,
         purpose: "match",
         note: "Hemmamatcher under våren. Vi behöver läktaren också.",
-        ...weekly(2, 7, 10),
-        startTime: "10:00",
-        endTime: "11:30",
+        ...weekly(F2017_SUNDAYS.firstWeek, F2017_SUNDAYS.weekday, F2017_SUNDAYS.times),
+        startTime: F2017_SUNDAYS.start,
+        endTime: F2017_SUNDAYS.end,
       },
       leader,
       { id: DEMO_BOOKING_IDS.sundays },
@@ -143,9 +150,9 @@ export const bookingsDemoStep: DemoStep = {
         spaceId: DEMO_BOOKING_IDS.court3,
         purpose: "party",
         note: "Barnkalas, ungefär tolv barn. Vi städar efter oss.",
-        date: weekday(3, 6),
-        startTime: "13:00",
-        endTime: "15:00",
+        date: weekday(CHILDRENS_PARTY.week, CHILDRENS_PARTY.weekday),
+        startTime: CHILDRENS_PARTY.start,
+        endTime: CHILDRENS_PARTY.end,
       },
       leader,
       { id: DEMO_BOOKING_IDS.birthday },
