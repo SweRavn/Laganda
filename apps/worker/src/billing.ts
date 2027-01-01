@@ -32,7 +32,8 @@ import type { Task } from "graphile-worker";
 import type { Redis } from "ioredis";
 
 import { formatDate, formatMoney, type InvoiceDocument, renderInvoicePdf } from "./billing-pdf.ts";
-import { type MailProvider, render } from "./mail.ts";
+import { render } from "./mail.ts";
+import { type MailNow, mailNow } from "./smtp.ts";
 
 /** The ledger's settings from the configuration (the demo seller outside production). */
 export function billingSettings(
@@ -231,7 +232,7 @@ export function billingDailyTask(db: Database, settings: LedgerSettings): Task {
 export interface SendDependencies {
   db: Database;
   storage: ObjectStorage | null;
-  mail: MailProvider | null;
+  mail: MailNow;
   webUrl: string;
   /** BILLING_INVOICE_EMAIL_LINK: the email also links to the invoice page (login required). */
   emailLink: boolean;
@@ -389,7 +390,8 @@ export function sendInvoiceTask(deps: SendDependencies): Task {
       if (!invoice) return;
       if (p.purpose === "reminder" && invoice.status !== "open") return;
       const pdf = await invoicePdf(tx, deps, p.clubId, p.invoiceId, invoice);
-      if (!deps.mail || !invoice.invoiceEmail) {
+      const mail = mailNow(deps.mail);
+      if (!mail || !invoice.invoiceEmail) {
         helpers.logger.info("billing: invoice not emailed (no SMTP or no invoice address)", {
           invoiceId: p.invoiceId,
         });
@@ -423,7 +425,7 @@ export function sendInvoiceTask(deps: SendDependencies): Task {
         hasLink: deps.emailLink ? "yes" : "no",
       };
       const filename = `${doc.number}.pdf`;
-      await deps.mail.send({
+      await mail.send({
         to: invoice.invoiceEmail,
         subject: render(locale, `billing.${kind}.subject`, values),
         text: `${render(locale, `billing.${kind}.body`, values)}\n\n-- \n${render(locale, "billing.footer", values)}\n`,

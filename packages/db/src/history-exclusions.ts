@@ -11,7 +11,7 @@ export const HISTORY_EXCLUSIONS: Record<string, string> = {
   "app_meta.*": "migration bookkeeping",
   "graphile_worker.*": "job queue managed by Graphile Worker",
   "crypto.*": "wrapped encryption keys; no personal data, rotated by operators",
-  // ops.cost_entries, ops.cost_settings (D.1), ops.storage_settings (P3.38) and ops.installation_features (P3.46) have history all the same.
+  // ops.cost_entries, ops.cost_settings (D.1), ops.storage_settings (P3.38), ops.installation_features (P3.46) and ops.installation_secrets (P3.47) have history all the same.
   "ops.*": "backup and restore bookkeeping written by the backup tooling; no personal data",
   "public.schedule_entries":
     "the calendars' read model, derived from activities and activity_groups (which have history) in the same transaction",

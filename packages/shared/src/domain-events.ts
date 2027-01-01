@@ -670,6 +670,8 @@ export const DOMAIN_EVENTS = {
   "ops.storage.low": z.object({ warning: z.enum(["near", "full"]) }),
   /** A function of the installation was turned on or off (P3.46): to the other operators. */
   "ops.feature.changed": z.object({ feature: z.string(), on: z.boolean() }),
+  /** A secret of the installation was changed in the console (P3.47): its name and where it is taken from now. */
+  "ops.secret.changed": z.object({ name: z.string(), source: z.string() }),
   /**
    * What a club's public page shows was changed (P3.11, ADR 0077): the page's
    * cached answers are dropped.

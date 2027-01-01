@@ -1695,6 +1695,38 @@ describe("permission matrix", () => {
       expected: ALL_FORBIDDEN,
       body: { choice: "off" },
     },
+    // Keys to services outside and the mail server (operators with `secrets`, P3.47).
+    "GET /api/v1/ops/secrets": { url: () => "/api/v1/ops/secrets", expected: ALL_FORBIDDEN },
+    "PUT /api/v1/ops/secrets/:name": {
+      url: () => "/api/v1/ops/secrets/EXPO_ACCESS_TOKEN",
+      expected: ALL_FORBIDDEN,
+      body: { value: "a-made-up-key" },
+    },
+    "DELETE /api/v1/ops/secrets/:name": {
+      url: () => "/api/v1/ops/secrets/EXPO_ACCESS_TOKEN",
+      expected: ALL_FORBIDDEN,
+    },
+    "POST /api/v1/ops/secrets/mail/trial": {
+      url: () => "/api/v1/ops/secrets/mail/trial",
+      expected: ALL_FORBIDDEN,
+      body: {
+        host: "mail.example.org",
+        port: 587,
+        user: "u",
+        password: "p",
+        from: "a@example.org",
+      },
+    },
+    "POST /api/v1/ops/secrets/mail/confirm": {
+      url: () => "/api/v1/ops/secrets/mail/confirm",
+      expected: ALL_FORBIDDEN,
+      body: { code: "12345678" },
+    },
+    "POST /api/v1/ops/secrets/mail/restore": {
+      url: () => "/api/v1/ops/secrets/mail/restore",
+      expected: ALL_FORBIDDEN,
+      body: { to: "env" },
+    },
     // The operator console (P3.26): a second factor is missing here; which
     // capability opens what is in ops-console.integration.test.ts.
     "GET /api/v1/ops/overview": {

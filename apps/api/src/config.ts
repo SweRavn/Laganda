@@ -34,6 +34,8 @@ export const apiConfigSchema = z
     ...notificationsConfigShape,
     // What the worker sends email with: the API only says which addresses get none.
     ...mailConfigShape,
+    /** The sender in `.env`: the login service's copy of the mail server needs it (ADR 0108). */
+    MAIL_FROM_ADDRESS: z.preprocess((v) => (v === "" ? undefined : v), z.email().optional()),
     ...paymentsConfigShape,
     /**
      * The app's switch to the test server (S.4, ADR 0086): on in production

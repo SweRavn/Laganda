@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import type { InstallationSecrets } from "@laganda/server-kit/installation-secrets";
 import { mailDelivery } from "@laganda/server-kit/mail";
 import { Module } from "@nestjs/common";
 
 import { API_CONFIG, type ApiConfig } from "../../config.ts";
 import { DATABASE, type OptionalDatabase, requireDatabase } from "../../platform/infra/database.ts";
+import { SECRETS } from "../../platform/infra/secrets.ts";
 import { ClubsModule, ClubsService } from "../clubs/index.ts";
 import { MembershipsModule, MembershipsService } from "../memberships/index.ts";
 import { PeopleModule, PeopleService } from "../people/index.ts";
@@ -23,13 +25,14 @@ function zitadelEmails(config: ApiConfig) {
   providers: [
     {
       provide: AccountsService,
-      inject: [DATABASE, API_CONFIG, PeopleService, MembershipsService, ClubsService],
+      inject: [DATABASE, API_CONFIG, PeopleService, MembershipsService, ClubsService, SECRETS],
       useFactory: (
         db: OptionalDatabase,
         config: ApiConfig,
         people: PeopleService,
         memberships: MembershipsService,
         clubs: ClubsService,
+        secrets: InstallationSecrets,
       ) =>
         new AccountsService(requireDatabase(db), {
           people,
@@ -38,7 +41,7 @@ function zitadelEmails(config: ApiConfig) {
           defaultCountry: config.DEFAULT_COUNTRY,
           invitationTokenKey: config.INVITATION_TOKEN_KEY,
           webUrl: config.PUBLIC_WEB_URL,
-          mailDelivery: mailDelivery(config),
+          mailDelivery: mailDelivery(config, () => secrets.mail() !== null),
           identityProvider: zitadelEmails(config),
         }),
     },

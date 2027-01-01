@@ -1966,6 +1966,8 @@ export const POLICIES: readonly Policy[] = [
   operatorPolicy("ops.storage.manage", "platform"),
   // The installation's functions, on or off (P3.46).
   operatorPolicy("ops.features.manage", "platform"),
+  // Keys to services outside and the mail server (P3.47).
+  operatorPolicy("ops.secrets.manage", "platform"),
   // Team cash desks (P3.8): the group's keepers and readers, every desk for
   // the club's readers and the treasurer; the families' summary when the
   // desk shares it. Owners of a group derive nothing (a club gives it).

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Loaded only with BILLING_ENABLED=true (EntitlementsModule.register).
 import { billingSeller } from "@laganda/server-kit";
+import type { InstallationSecrets } from "@laganda/server-kit/installation-secrets";
 import { paymentProvider } from "@laganda/server-kit/payments";
 import { Module } from "@nestjs/common";
 
@@ -9,6 +10,7 @@ import type { EntitlementsCache } from "../../platform/entitlements/entitlements
 import { ENTITLEMENTS_CACHE } from "../../platform/entitlements/entitlements.tokens.ts";
 import { DATABASE, type OptionalDatabase, requireDatabase } from "../../platform/infra/database.ts";
 import { OBJECT_STORAGE, type OptionalObjectStorage } from "../../platform/infra/object-storage.ts";
+import { SECRETS } from "../../platform/infra/secrets.ts";
 import { AuthorizationModule } from "../authorization/index.ts";
 import { ClubsModule, ClubsService } from "../clubs/index.ts";
 import { BillingController } from "./billing.controller.ts";
@@ -29,13 +31,14 @@ import { PlanEntitlements } from "./plan-entitlements.ts";
     },
     {
       provide: BillingService,
-      inject: [DATABASE, ClubsService, ENTITLEMENTS_CACHE, API_CONFIG, OBJECT_STORAGE],
+      inject: [DATABASE, ClubsService, ENTITLEMENTS_CACHE, API_CONFIG, OBJECT_STORAGE, SECRETS],
       useFactory: (
         db: OptionalDatabase,
         clubs: ClubsService,
         cache: EntitlementsCache<unknown>,
         c: ApiConfig,
         storage: OptionalObjectStorage,
+        secrets: InstallationSecrets,
       ) => {
         const seller = billingSeller(c);
         return new BillingService(requireDatabase(db), {
@@ -52,7 +55,7 @@ import { PlanEntitlements } from "./plan-entitlements.ts";
                 storage,
                 termsVersion: c.BILLING_TERMS_VERSION,
                 termsUrl: c.BILLING_TERMS_URL ?? null,
-                payments: paymentProvider(c),
+                payments: paymentProvider(c, (name) => secrets.get(name)),
                 webUrl: c.PUBLIC_WEB_URL,
               }
             : null,

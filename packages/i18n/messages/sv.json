@@ -1679,6 +1679,16 @@
     "training_storage_full": "Det finns inte plats för fler bilder och filmer på servern just nu. Inget raderas. De som sköter servern har fått veta det.",
     "feature_missing": "Funktionen kan inte slås på än. Se på sidan vad som saknas.",
     "feature_unconfirmed": "Läs vad som ska vara gjort först, och bekräfta att du har läst det.",
+    "mail_trial_limit": "För många prov på kort tid. Vänta en timme och försök igen.",
+    "mail_trial_none": "Det finns inget provmejl som väntar på din kod. Skicka ett nytt.",
+    "mail_code_wrong": "Koden stämmer inte. Försök igen.",
+    "mail_code_used_up": "Koden var fel för många gånger. Skicka ett nytt provmejl.",
+    "mail_switch_open": "En annan ändring av mejlservern pågår. Vänta några minuter.",
+    "mail_login_service_forbidden": "Inloggningens mejlserver kan inte ändras här, så inget är ändrat.",
+    "mail_login_service_failed": "Inloggningens mejlserver kunde inte ändras, så inget är ändrat. Försök igen senare.",
+    "mail_key_missing": "Nyckeln NOTIFICATION_TOKEN_KEY saknas i .env. Inget är ändrat.",
+    "mail_previous_gone": "De tidigare inställningarna är raderade.",
+    "mail_env_missing": "Det finns ingen mejlserver i .env.",
     "training_sharing_off": "Det går inte att dela träning med gruppen. Föreningen har inte slagit på det.",
     "training_share_text": "Texten om att dela har ändrats. Läs den igen och svara på nytt.",
     "training_share_health": "Puls och hur det kändes säger något om hälsan. Bekräfta att du vill dela det.",
@@ -3630,6 +3640,18 @@
           "body": "En operatör har ändrat vad som finns på servern. Öppna sidan för att se vem och när."
         }
       },
+      "secret": {
+        "changed": {
+          "title": "Ändrat på servern: {secret}",
+          "body": "{fromEnv, select, yes {En operatör har gått tillbaka till filen .env.} other {En operatör har skrivit in nya uppgifter.}} Känner du inte till det? Öppna sidan och se vem som gjorde det."
+        }
+      },
+      "mail": {
+        "tried": {
+          "title": "En ny mejlserver provas",
+          "body": "En operatör provar en annan server för alla mejl, också de som gäller inloggningen. Känner du inte till det? Öppna sidan och se vem som gör det."
+        }
+      },
       "forum": {
         "waiting": {
           "title": "Något väntar i forumet",
@@ -5345,6 +5367,9 @@
       "open_costs_settings_changed": "{actor} ändrade varningarna om driftens kostnader",
       "storage_settings_changed": "{actor} ändrade hur mycket plats träningsprogrammens filer får ta",
       "platform_feature_changed": "{actor} slog på eller av en funktion på servern",
+      "platform_secret_changed": "{actor} ändrade en nyckel till en annan tjänst",
+      "platform_mail_server_tried": "{actor} provade en mejlserver",
+      "platform_mail_server_changed": "{actor} bytte mejlserver",
       "privacy_case_asked": "En fråga om personuppgifter kom in",
       "privacy_case_asked_again": "Den som frågade om personuppgifter skrev igen",
       "privacy_case_opened": "{actor} öppnade en fråga om personuppgifter",
@@ -10542,6 +10567,128 @@
       "forum": "Nyheter, frågor och svar mellan vuxna i olika föreningar."
     }
   },
+  "opsSecrets": {
+    "title": "Nycklar och mejlserver",
+    "intro": "Här byter du nycklar till andra tjänster och servern som skickar mejl. Ändringen gäller på servern inom en minut, utan omstart.",
+    "rules": {
+      "hidden": "Det som är sparat visas aldrig, varken här eller i loggen. Behöver du se en nyckel får du hämta den hos tjänsten.",
+      "told": "Alla operatörer får en notis och ett mejl om varje ändring.",
+      "env": "Utan en ändring här gäller filen .env på servern."
+    },
+    "unstorable": "Inget kan sparas här. Nycklarna som krypterar saknas i .env (ENCRYPTION_MASTER_KEYS och BLIND_INDEX_KEY).",
+    "saved": "Ändringen är sparad. Den gäller överallt inom en minut.",
+    "state": {
+      "set": "Finns",
+      "unset": "Saknas",
+      "env": "Från .env",
+      "console": "Ändrad här av {name} {date}",
+      "unnamed": "Ändrad här av en operatör {date}",
+      "backBy": "Från .env sedan {date}, av {name}",
+      "backUnnamed": "Från .env sedan {date}"
+    },
+    "keys": {
+      "title": "Nycklar till andra tjänster",
+      "change": "Byt nyckel",
+      "add": "Skriv in en nyckel",
+      "value": "Ny nyckel",
+      "valueFor": "Ny nyckel till {name}",
+      "save": "Spara nyckeln",
+      "back": "Tillbaka till .env",
+      "backHelp": "Nyckeln som skrevs in här raderas.",
+      "check": "Nyckeln provas inte när du sparar. Kontrollera efteråt att tjänsten fungerar."
+    },
+    "names": {
+      "MAIL_SERVER": "Mejlserver",
+      "BILLING_CARD_SECRET_KEY": "Kortbetalning: hemlig nyckel",
+      "BILLING_CARD_WEBHOOK_SECRET": "Kortbetalning: nyckel för svar",
+      "EXPO_ACCESS_TOKEN": "Notiser till telefoner",
+      "RIKSBANK_API_KEY": "Riksbankens valutakurser"
+    },
+    "about": {
+      "BILLING_CARD_SECRET_KEY": "Används när föreningar betalar abonnemanget med kort.",
+      "BILLING_CARD_WEBHOOK_SECRET": "Visar att svar om betalningar kommer från rätt tjänst. Byt den samtidigt hos betaltjänsten, annars missas svaren.",
+      "EXPO_ACCESS_TOKEN": "Behövs bara om tjänsten som skickar notiser till telefoner kräver den.",
+      "RIKSBANK_API_KEY": "Används när bokföringen hämtar valutakurser. Det går utan, men med färre hämtningar."
+    },
+    "mail": {
+      "title": "Mejlserver",
+      "about": "Den skickar alla mejl, också de som gäller inloggningen.",
+      "how": "Först skickas ett provmejl med en kod till dig genom den nya servern. Den börjar gälla när du har skrivit in koden.",
+      "open": "Byt mejlserver",
+      "host": "Serverns namn",
+      "hostHelp": "Till exempel mail.example.org. Den måste finnas på internet.",
+      "port": "Port",
+      "user": "Användarnamn",
+      "password": "Lösenord",
+      "from": "Avsändarens e-postadress",
+      "fromHelp": "Adressen måste vara godkänd hos den som driver mejlservern.",
+      "send": "Skicka provmejl",
+      "again": "Alla fält är tomma igen, för att inget sparat ska visas.",
+      "sending": "Provmejlet skickas. Det kan ta en minut.",
+      "refresh": "Visa igen",
+      "sent": "Provmejlet är skickat till din e-postadress. Skriv in koden i det före {time}.",
+      "sentOther": "En annan operatör provar en ny mejlserver. Koden är skickad till den operatören.",
+      "code": "Kod",
+      "attempts": "{count, plural, one {Ett försök kvar} other {# försök kvar}}",
+      "confirm": "Använd den nya mejlservern",
+      "failed": "Provmejlet kunde inte skickas.",
+      "unchanged": "Inget är ändrat.",
+      "saved": "Mejlservern är bytt, också för inloggningen.",
+      "settling": "En ändring avbröts och tas tillbaka. Det är klart om några minuter. Till dess går mejlservern inte att ändra.",
+      "previous": "Inställningarna före den senaste ändringen finns kvar till {date}. Sedan raderas de.",
+      "usePrevious": "Ta tillbaka dem",
+      "useEnv": "Tillbaka till .env",
+      "envHelp": "Inställningarna som gäller nu finns kvar i sju dagar.",
+      "noEnv": "Det finns ingen mejlserver i .env att gå tillbaka till."
+    },
+    "blocked": {
+      "title": "Mejlservern går inte att byta här.",
+      "encryption": "Nycklarna som krypterar saknas i .env.",
+      "key": "Nyckeln NOTIFICATION_TOKEN_KEY saknas i .env. Utan den skickas inga mejl.",
+      "login_service": "Inloggningen har en egen kopia av mejlservern, och systemet har inte rätt att ändra den. Byt båda i .env på servern."
+    },
+    "failure": {
+      "address": "Serverns namn finns inte, eller leder inte till en adress på internet.",
+      "refused": "Ingen svarar på den porten.",
+      "timeout": "Servern svarade inte i tid.",
+      "tls": "Det gick inte att få en krypterad anslutning med ett giltigt certifikat.",
+      "login": "Servern godkände inte användarnamnet och lösenordet.",
+      "sender_refused": "Servern godkände inte avsändarens adress.",
+      "recipient_refused": "Servern tog inte emot din e-postadress.",
+      "message_refused": "Servern tog inte emot mejlet.",
+      "connection": "Anslutningen bröts.",
+      "withheld": "Den här servern skickar bara mejl till utvalda adresser, och din är inte en av dem.",
+      "code": "Koden var fel för många gånger.",
+      "other": "Något gick fel. Försök igen."
+    },
+    "replaced": {
+      "title": "Serverns egna lösenord",
+      "text": "Lösenord och nycklar som serverns delar använder mellan sig. De går inte att byta här än. De ska inte skrivas in av någon, utan bytas av servern själv.",
+      "list": "Visa vilka"
+    },
+    "stays": {
+      "title": "Ändras bara på servern",
+      "text": "De här går inte att ändra i webbläsaren. Så här gör du på servern:",
+      "runbook": "Anvisningen för driften",
+      "reasons": {
+        "unreadable": "Ett misstag gör uppgifter, säkerhetskopior eller telefonernas notiser obrukbara.",
+        "program": "Skapas hos en leverantör och läses av ett annat program när det startar.",
+        "evidence": "Skyddar kopiorna av loggarna. Den som tagit över en operatörs inloggning ska inte kunna stoppa dem.",
+        "once": "Används bara när servern installeras.",
+        "development": "Används bara vid utveckling."
+      }
+    },
+    "email": {
+      "code": {
+        "title": "Kod för den nya mejlservern: {code}",
+        "body": "Skriv in koden {code} på sidan Nycklar och mejlserver. Den gäller i {minutes} minuter.\n\nVar det inte du som bad om den? Byt lösenord och säg till de andra operatörerna."
+      },
+      "left": {
+        "title": "Mejlservern har bytts",
+        "body": "En operatör har gått tillbaka till tidigare inställningar för mejl. Det här mejlet skickades genom servern som gällde före bytet.\n\nKänner du inte till bytet? Logga in och se vem som gjorde det."
+      }
+    }
+  },
   "openCosts": {
     "title": "Kostnader för driften",
     "intro": "Skriv in vad driften kostar och vad som har satts in. Då ser du hur länge pengarna räcker. Bara operatörer med fakturering ser sidan.",
@@ -12830,6 +12977,7 @@
     "ops": {
       "storage": "Hur mycket plats bilder och filmer i träningsprogram tar på servern, och hur mycket de får ta.",
       "features": "Slå på bara det som är klart att använda. Slår du av något raderas ingenting.",
+      "secrets": "Byt en nyckel eller mejlservern utan att logga in på servern. Det som är sparat visas aldrig.",
       "overview": "Det som väntar på beslut eller har gått fel, och vägen dit där det ordnas.",
       "clubs": "Föreningarna med namn och åtkomst. Du ser ingenting om medlemmarna.",
       "club": "Här hjälper du en förening som har kört fast. Allt du gör syns i föreningens egen logg.",
@@ -14204,6 +14352,10 @@
         "title": "Slå på och av funktioner på servern",
         "words": "operatör funktioner slå på av aktivera stänga forum film min träning env inställningar"
       },
+      "opsSecrets": {
+        "title": "Byta nycklar och mejlserver på servern",
+        "words": "operatör nyckel nycklar lösenord hemlighet api token smtp mejl e-post mejlserver avsändare env kort betalning riksbanken"
+      },
       "opsPlugins": {
         "title": "Installerade tillägg",
         "words": "operatör drift plugin"
@@ -14621,6 +14773,7 @@
         "content": "Delat innehåll",
         "operators": "Operatörer",
         "features": "Funktioner",
+        "secrets": "Nycklar och mejl",
         "messages": "Utskick",
         "support": "Support",
         "forum": "Forum"
@@ -14646,6 +14799,7 @@
         "sharedContent": "Rapporterat innehåll",
         "operators": "Vem får göra vad",
         "features": "Funktioner",
+        "secrets": "Nycklar och mejl",
         "testUsers": "Testare i appen",
         "log": "Det här har gjorts",
         "overview": "Läget nu",
@@ -14964,7 +15118,8 @@
       "maintenance": "Drift",
       "operators": "Operatörer",
       "forum": "Forum",
-      "features": "Funktioner"
+      "features": "Funktioner",
+      "secrets": "Nycklar och mejlserver"
     },
     "capabilityHelp": {
       "support": "Hjälpa en förening som själv har gett tillgång.",
@@ -14974,7 +15129,8 @@
       "maintenance": "Jobb, säkerhetskopior, databasen, automatiseringar och tillägg.",
       "operators": "Utse andra operatörer och se vad alla har gjort.",
       "forum": "Moderera forumet: dölja inlägg, stänga av någon från att skriva, svara den som säger emot och skriva nyheter.",
-      "features": "Slå på och av funktioner på hela servern, till exempel forumet eller film."
+      "features": "Slå på och av funktioner på hela servern, till exempel forumet eller film.",
+      "secrets": "Byta nycklar till andra tjänster och servern som skickar mejl. Ge den till få."
     },
     "log": {
       "title": "Det här har operatörer gjort",

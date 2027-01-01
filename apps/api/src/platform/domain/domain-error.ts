@@ -455,6 +455,25 @@ export const DOMAIN_ERRORS = {
   feature_missing: "conflict",
   /** Whoever turns it on has to say that the conditions are read. */
   feature_unconfirmed: "conflict",
+  /** The mail server in the console (P3.47): too many trials in an hour. */
+  mail_trial_limit: "rate-limited",
+  /** No trial of the caller's own waits for a code: not sent yet, used, or too late. */
+  mail_trial_none: "conflict",
+  mail_code_wrong: "validation",
+  /** Too many wrong codes: a new trial is needed. */
+  mail_code_used_up: "conflict",
+  /** Another change is being made or taken back. */
+  mail_switch_open: "conflict",
+  /** The login service does not let the API change its mail server. */
+  mail_login_service_forbidden: "conflict",
+  /** The login service did not do it, and nothing was changed. */
+  mail_login_service_failed: "unavailable",
+  /** NOTIFICATION_TOKEN_KEY is not set: no email can be made. */
+  mail_key_missing: "conflict",
+  /** No earlier settings, or they are deleted. */
+  mail_previous_gone: "conflict",
+  /** `.env` has no mail server to go back to. */
+  mail_env_missing: "conflict",
   /** A deletion date is a day after today. */
   delete_after_past: "validation",
   /** A notice has at most NOTICE_ATTACHMENTS_MAX documents. */

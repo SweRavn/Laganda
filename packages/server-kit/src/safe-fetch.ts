@@ -243,12 +243,25 @@ async function resolveTarget(
     throw new SafeFetchError("port", "only the default port is allowed");
   }
 
+  return { url, hostname, ...(await resolveAddress(hostname, allowPrivate, lookup)) };
+}
+
+/**
+ * The address to connect to for a name or an address, or a SafeFetchError if
+ * any of its addresses is not public. Connect to what it answers, never to
+ * the name again (DNS rebinding).
+ */
+async function resolveAddress(
+  hostname: string,
+  allowPrivate: boolean,
+  lookup: NonNullable<SafeFetchOptions["lookup"]>,
+): Promise<{ address: string; family: 4 | 6 }> {
   const literal = isIP(hostname);
   if (literal) {
     if (!allowPrivate && !isPublicAddress(hostname)) {
       throw new SafeFetchError("private_address", "the address is not public");
     }
-    return { url, hostname, address: hostname, family: literal as 4 | 6 };
+    return { address: hostname, family: literal as 4 | 6 };
   }
 
   let addresses: { address: string; family: 4 | 6 }[];
@@ -268,8 +281,14 @@ async function resolveTarget(
       "the host name resolves to an address that is not public",
     );
   }
-  return { url, hostname, address: first.address, family: first.family };
+  return { address: first.address, family: first.family };
 }
+
+/** The same for a connection that is not HTTPS: a mail server an operator typed in (ADR 0108). */
+export const resolvePublicAddress = (
+  hostname: string,
+  lookup: NonNullable<SafeFetchOptions["lookup"]> = systemLookup,
+): Promise<{ address: string; family: 4 | 6 }> => resolveAddress(hostname, false, lookup);
 
 async function systemLookup(hostname: string): Promise<{ address: string; family: 4 | 6 }[]> {
   const results = await dnsLookup(hostname, { all: true, verbatim: true });

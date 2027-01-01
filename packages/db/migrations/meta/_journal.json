@@ -1310,6 +1310,13 @@
       "when": 1808906400000,
       "tag": "0238_server_maintenance",
       "breakpoints": true
+    },
+    {
+      "idx": 239,
+      "version": "7",
+      "when": 1808992800000,
+      "tag": "0239_installation_secrets",
+      "breakpoints": true
     }
   ]
 }

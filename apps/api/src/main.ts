@@ -36,6 +36,7 @@ import {
   TrainingProgrammesService,
   WorkoutSharingService,
 } from "./modules/my-training/index.ts";
+import { MailServerService } from "./modules/ops-secrets/index.ts";
 import { PaymentsService } from "./modules/payments/index.ts";
 import { PeopleService } from "./modules/people/index.ts";
 import { PluginsService } from "./modules/plugins/index.ts";
@@ -110,6 +111,7 @@ const importJobs =
         watches: app.get(WatchesFetcher),
         matchCalendars: app.get(MatchCalendarsService),
         matchMoves: app.get(MatchMovesService),
+        mailServer: app.get(MailServerService),
         ...privacyJobDeps(),
         logger,
       })

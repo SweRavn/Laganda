@@ -61,6 +61,7 @@ import { OnboardingModule } from "./modules/onboarding/index.ts";
 import { OpenCostsModule } from "./modules/open-costs/index.ts";
 import { OpsConsoleModule } from "./modules/ops-console/index.ts";
 import { OpsFeaturesModule } from "./modules/ops-features/index.ts";
+import { OpsSecretsModule } from "./modules/ops-secrets/index.ts";
 import { PasswordCheckModule } from "./modules/password-check/index.ts";
 import { PaymentsModule } from "./modules/payments/index.ts";
 import { PeopleModule } from "./modules/people/index.ts";
@@ -160,6 +161,7 @@ const MODULES = [
   StatisticsModule,
   StorageLimitsModule,
   OpsFeaturesModule,
+  OpsSecretsModule,
   OpsConsoleModule,
   PlatformMessagesModule,
   TestServerModule,

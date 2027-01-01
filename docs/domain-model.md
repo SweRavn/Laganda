@@ -1794,6 +1794,17 @@ chosen something for (`env`, `on` or `off`), by which operator and when, with
 history. No row is as `env`: `FEATURE_*` decides. Every process has the choices in
 memory (`InstallationFeatures`, `packages/server-kit/src/features.ts`).
 
+Secrets changed in the console (P3.47, ADR 0108; capability `secrets`):
+`ops.installation_secrets`, a row per secret that somebody has changed (`console` or
+`env`), by which operator and when, with history and without anything of the value.
+`ops.secret_values` has the values, sealed with the installation's data key and bound to
+name and row: `current`, and for the mail server `previous` (seven days) and `trial`.
+It has **no** record history, on purpose: what is replaced is gone. `ops.mail_trials`
+is a trial of a mail server (the code as a keyed hash), `ops.mail_switches` a change of it,
+written down before the login service is touched so that an interrupted one is taken
+back; both are kept a day. Every process has the values in memory
+(`InstallationSecrets`, `packages/server-kit/src/installation-secrets.ts`).
+
 Messages from the operators to the clubs (P3.26 part C): `platform_messages`
 (`kind` `security`/`operations`/`news`, `audience` `managers`/`members`,
 `all_clubs`, `texts` per language, `status` `draft`/`awaiting_approval`/`sending`/
@@ -2540,6 +2551,7 @@ each role the permissions listed here.
 | `ops.costs.manage` | platform | capability `billing`, with MFA: what running the installation costs, how long the money lasts and when to warn (D.1); also with billing off |
 | `ops.storage.manage` | platform | capability `maintenance`, with MFA: how much training programmes' pictures and films may take, and how much they take together (P3.38) |
 | `ops.features.manage` | platform | capability `features`, with MFA (a change: a recent login): the installation's functions, on, off or as in `.env` (P3.46, ADR 0107) |
+| `ops.secrets.manage` | platform | capability `secrets`, with MFA (a change: a recent login): keys to services outside and the mail server, never their values (P3.47, ADR 0108) |
 | `ops.hosting.manage` | platform | platform operators, with MFA: the hosting organisation's name, link, texts and logo |
 | `ops.sources.manage` | platform | platform operators, with MFA: the watch sources' health and following counts, adding catalogue feeds, disabling a source (P3.19, ADR 0067) |
 | `club.watches.read` | club | the board roles and communications: the club's watch inbox, marking items read (P3.19) |

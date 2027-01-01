@@ -44,10 +44,17 @@ export function recipientFilter(allowed: readonly string[]): (address: string) =
 export const mailIsRestricted = (config: MailSettings): boolean =>
   config.TEST_SERVER || config.MAIL_ALLOWED_RECIPIENTS.length > 0;
 
-/** What happens to an email to an address: sent, withheld (a test server) or none at all (no SMTP_URL). */
-export function mailDelivery(config: MailSettings): (address: string) => MailDelivery {
-  if (!config.SMTP_URL) return () => "off";
-  if (!mailIsRestricted(config)) return () => "sent";
-  const allowed = recipientFilter(config.MAIL_ALLOWED_RECIPIENTS);
-  return (address) => (allowed(address) ? "sent" : "withheld");
+/**
+ * What happens to an email to an address: sent, withheld (a test server) or
+ * none at all (no mail server). `on` is asked each time: an operator may set
+ * one in the console while this runs (ADR 0108).
+ */
+export function mailDelivery(
+  config: MailSettings,
+  on: () => boolean = () => Boolean(config.SMTP_URL),
+): (address: string) => MailDelivery {
+  const allowed = mailIsRestricted(config)
+    ? recipientFilter(config.MAIL_ALLOWED_RECIPIENTS)
+    : () => true;
+  return (address) => (!on() ? "off" : allowed(address) ? "sent" : "withheld");
 }

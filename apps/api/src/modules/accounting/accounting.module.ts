@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import type { Logger } from "@laganda/server-kit";
+import type { InstallationSecrets } from "@laganda/server-kit/installation-secrets";
 import { inAppSignatureProvider } from "@laganda/server-kit/signatures";
 import { Module } from "@nestjs/common";
 
 import { API_CONFIG, type ApiConfig } from "../../config.ts";
 import { DATABASE, type OptionalDatabase, requireDatabase } from "../../platform/infra/database.ts";
+import { SECRETS } from "../../platform/infra/secrets.ts";
 import { APP_LOGGER } from "../../platform/logging/app-logger.ts";
 import { AuthorizationModule } from "../authorization/index.ts";
 import { MeetingsModule, MeetingsService } from "../meetings/index.ts";
@@ -36,11 +38,14 @@ import { YearAdoptionService } from "./year-adoption.service.ts";
   providers: [
     {
       provide: ExchangeRatesService,
-      inject: [DATABASE, API_CONFIG],
-      useFactory: (db: OptionalDatabase, config: ApiConfig) =>
+      inject: [DATABASE, API_CONFIG, SECRETS],
+      useFactory: (db: OptionalDatabase, config: ApiConfig, secrets: InstallationSecrets) =>
         new ExchangeRatesService(
           requireDatabase(db),
-          new RiksbankClient({ baseUrl: config.RIKSBANK_API_URL, apiKey: config.RIKSBANK_API_KEY }),
+          new RiksbankClient({
+            baseUrl: config.RIKSBANK_API_URL,
+            apiKey: () => secrets.get("RIKSBANK_API_KEY"),
+          }),
         ),
     },
     {

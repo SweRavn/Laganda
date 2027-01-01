@@ -79,6 +79,7 @@
   "ops.storage",
   "ops.statistics",
   "ops.features",
+  "ops.secrets",
   "ops.database",
   "ops.friend-comments",
   "ops.friend-programmes",

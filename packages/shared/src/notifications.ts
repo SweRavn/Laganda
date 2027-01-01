@@ -301,6 +301,12 @@ export const NOTIFICATION_TYPES = {
   "ops.storage.low": { category: "club_admin", immediate: true },
   // A function of the installation, on or off (P3.46): to the other operators with `features`.
   "ops.feature.changed": { category: "club_admin", immediate: true },
+  // A secret of the installation (P3.47): to every operator, whoever did it
+  // too, so that one who did not notices.
+  "ops.secret.changed": { category: "club_admin", mandatoryEmail: true, immediate: true },
+  // A new mail server is being tried. The email goes out on its own, through
+  // the present one, before the code can be used (`ops:mail_trial`).
+  "ops.mail.tried": { category: "club_admin", neverEmail: true, mandatoryPush: true },
   "club.privacy_policy.updated": { category: "membership" },
   // Child safety in chat (P2.1 part B): to the safeguarding officers at once
   // (a report, a request to read that needs a second officer), and to the

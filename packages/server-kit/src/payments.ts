@@ -408,23 +408,33 @@ export function fakePaymentProvider(options: {
   };
 }
 
-/** The configured provider, or null (invoice only). */
-export function paymentProvider(config: {
-  BILLING_CARD_PROVIDER?: "stripe" | "fake" | undefined;
-  BILLING_CARD_SECRET_KEY?: string | undefined;
-  BILLING_CARD_WEBHOOK_SECRET?: string | undefined;
-  BILLING_CARD_API_URL: string;
-}): PaymentProvider | null {
+/**
+ * The configured provider, or null (invoice only). The keys are asked for at
+ * every call: an operator may have typed in others since (ADR 0108).
+ */
+export function paymentProvider(
+  config: {
+    BILLING_CARD_PROVIDER?: "stripe" | "fake" | undefined;
+    BILLING_CARD_API_URL: string;
+  },
+  secret: (name: "BILLING_CARD_SECRET_KEY" | "BILLING_CARD_WEBHOOK_SECRET") => string | undefined,
+): PaymentProvider | null {
   if (config.BILLING_CARD_PROVIDER === "stripe") {
     return stripeProvider({
-      secretKey: config.BILLING_CARD_SECRET_KEY ?? "",
-      webhookSecret: config.BILLING_CARD_WEBHOOK_SECRET ?? "",
+      get secretKey() {
+        return secret("BILLING_CARD_SECRET_KEY") ?? "";
+      },
+      get webhookSecret() {
+        return secret("BILLING_CARD_WEBHOOK_SECRET") ?? "";
+      },
       apiUrl: config.BILLING_CARD_API_URL,
     });
   }
   if (config.BILLING_CARD_PROVIDER === "fake") {
     return fakePaymentProvider({
-      webhookSecret: config.BILLING_CARD_WEBHOOK_SECRET ?? "fake-webhook-secret",
+      get webhookSecret() {
+        return secret("BILLING_CARD_WEBHOOK_SECRET") ?? "fake-webhook-secret";
+      },
     });
   }
   return null;

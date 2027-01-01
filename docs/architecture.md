@@ -722,6 +722,10 @@ shutdown with the API through `@laganda/server-kit`.
 | `ops:database_statistics` | daily 00:09 UTC | Stores what each statement, index and table has cost since the last run (`ops.statement_stats`, `ops.index_stats`, `ops.table_stats`; 90 days) from PostgreSQL's counters, and marks statements three times above their four-week median (P3.26, ADR 0084 decision 9; docs/operations/production.md, "The database's statistics") |
 | `ops:statistics` | every 5 minutes | The server's processor, load, memory and disk as the worker reads them where it runs, one row per five minutes unless the host's service has sent its own (`ops.statistics_samples`), and the sums of the last two hours and days (`ops.statistics_hours`, `ops.statistics_days`): three statements (P3.48, ADR 0109) |
 | `ops:statistics_daily` | daily 00:13 UTC | The day's numbers of clubs, people with a login, people with a session used in the last 24 hours (from the sessions in Valkey, as a number) and logins (`ops.statistics_counts`), and the deletion of figures older than 14 days, 90 days, three years and 24 months |
+| `ops:secrets_retention` | hourly at :27 | Deletes the mail server before the last one after seven days, and trials that are over (P3.47, ADR 0108) |
+| `ops:mail_trial` | per trial in the console | Sends a code through a mail server that an operator typed in, tells every operator through the present one, and only then lets the code count; once, never again on its own |
+| `ops:mail_notice` | per change back | Tells the operators through the mail server that was just left |
+| `ops:mail_switch_recover` (in the API) | two minutes after each change of mail server | Takes back a change that was interrupted, here as in the login service; tries again until both have answered |
 | `platform_messages:count` | per change of a draft (outbox handler `platform-messages`) | Counts the clubs and people a message from the operators would reach, and the languages they read (P3.26 part C, ADR 0084) |
 | `platform_messages:send` | per sent message (outbox handler `platform-messages`) | Club by club, one transaction each: receipts, notices with email and push, the club's log; goes on where it stopped |
 | `platform_messages:remind` | hourly at :11 | Once, 24 hours later, to the managers of clubs that have not confirmed a security message |
@@ -906,7 +910,8 @@ pack's exempt VAT code).
   and their versions live in Valkey; realtime events, revoked app sessions
   and `authz.changed` travel over Valkey pub/sub. Which functions the
   installation has on is in each process's memory, told of over pub/sub and
-  read again every 20 seconds (ADR 0107). The production Caddyfile
+  read again every 20 seconds (ADR 0107), and so are the keys to services
+  outside and the mail server that operators typed in (ADR 0108). The production Caddyfile
   finds the instances by the DNS name `api` (`dynamic a`, round robin), so
   `docker compose up --scale api=2` needs no other change. Covered by
   `apps/api/src/two-instances.integration.test.ts` and, on the production

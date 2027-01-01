@@ -35,6 +35,7 @@ import {
   responseRequestsTask,
   sizeChecksTask,
 } from "../notifications/tasks.ts";
+import { mailNow } from "../smtp.ts";
 import { accountingRetentionTask, expireReopeningsTask, yearEndsTask } from "./accounting.ts";
 import { administratorsTask } from "./administrators.ts";
 import { dueAnnouncementsTask } from "./announcements.ts";
@@ -81,6 +82,7 @@ import { attendanceChangedTask } from "./grants.ts";
 import { flagAdultWardsTask } from "./guardianships.ts";
 import { deleteHostingLogoTask, processHostingLogoTask } from "./hosting.ts";
 import { joiningRetentionTask } from "./joining.ts";
+import { type MailServerOptions, mailServerTasks } from "./mail-server.ts";
 import { matchMovesDailyTask, matchMovesDueTask } from "./match-moves.ts";
 import { deleteNoteAudioTask, matchNotesRetentionTask, noteAudioTask } from "./match-notes.ts";
 import { expireMemberExportsTask, memberExportTask, purgeMemberImportsTask } from "./members.ts";
@@ -161,6 +163,8 @@ export interface TaskDependencies {
   defaultCountry?: string;
   /** Notifications (P1.7): delivery by email and push; without it nothing is delivered. */
   delivery?: Omit<DeliveryDependencies, "db"> | undefined;
+  /** The mail server typed in in the console (P3.47): trials of it, and what is deleted. */
+  mailServer?: MailServerOptions | undefined;
   /** Privacy jobs (P1.8a): the retention handle and the installation's periods. */
   privacy?: PrivacyJobOptions | undefined;
   /** Whether the function is on (asked when the job runs, ADR 0107): whether anybody is told of a follow-up's day (P3.41). */
@@ -434,7 +438,13 @@ function privacyTasks(deps: TaskDependencies): TaskList {
 }
 
 function notificationTasks(deps: TaskDependencies): TaskList {
-  const channels = { email: Boolean(deps.delivery?.mail), push: Boolean(deps.delivery?.push) };
+  const channels = {
+    /** Asked each time: a mail server may come or go while this runs (ADR 0108). */
+    get email() {
+      return mailNow(deps.delivery?.mail ?? null) !== null;
+    },
+    push: Boolean(deps.delivery?.push),
+  };
   const delivery: DeliveryDependencies = {
     db: deps.db,
     mail: null,
@@ -456,6 +466,8 @@ function notificationTasks(deps: TaskDependencies): TaskList {
     "notifications:duty_reminders": dutyRemindersTask({ db: deps.db, channels }),
     // Clothing sizes (P2.11): the twice-yearly question.
     "notifications:size_checks": sizeChecksTask({ db: deps.db, channels }),
+    // The mail server in the console (P3.47): trials, and what is deleted.
+    ...mailServerTasks(deps.db, channels, deps.mailServer),
     // Messages from the operators to the clubs (P3.26 part C).
     ...platformMessageTasks(deps.db, channels),
     "notifications:retention": notificationsRetentionTask(deps.db),
@@ -530,6 +542,7 @@ export const crontab = [
   "37 0 * * * ops:console_numbers ?fill=2d",
   "*/5 * * * * ops:statistics ?max=1",
   "13 0 * * * ops:statistics_daily ?fill=2d",
+  "27 * * * * ops:secrets_retention ?max=1",
   "*/2 * * * * audit:stream ?max=1",
   "53 4 * * * joining:retention ?fill=2d",
   "57 4 * * * bookings:retention ?fill=2d",

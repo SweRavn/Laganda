@@ -53,6 +53,7 @@
   "givenProgrammes.cases",
   "opsStorage",
   "opsFeatures",
+  "opsSecrets",
   "developmentPlanFile",
   "developmentPlans.switch",
   "developmentPlans.club",

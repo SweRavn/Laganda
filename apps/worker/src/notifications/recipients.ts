@@ -924,3 +924,11 @@ export async function workoutComment(
     leaders: comment.written_as === "leader" ? [] : comment.leaders,
   };
 }
+
+/** Everybody who is an operator now, whatever they may do. */
+export async function activeOperators(tx: Tx): Promise<string[]> {
+  const { rows } = await tx.execute<{ person_id: string }>(
+    sql`SELECT DISTINCT o.person_id FROM public.platform_operators o WHERE o.valid_to IS NULL`,
+  );
+  return rows.map((r) => r.person_id);
+}

@@ -543,6 +543,26 @@ on the server. What an attacker reaches, by what they have taken over:
   start.
 - Logs carry run, installation and applet IDs and reason codes only.
 
+### Secrets in the operators' console (P3.47, ADR 0108)
+- Keys to services outside and the mail server are typed in and never shown. No
+  answer, error, log, audit event, history row, event or job has a value, a part
+  of one, its length or a fingerprint; a test plants values and searches every
+  table, answer and log line for them. The values are encrypted with the
+  installation's field encryption, bound to their name and row, in a table
+  without record history. Capability `secrets`, second factor, recent login.
+- **A mail server is a way to take over logins**, so a new one counts only after
+  a code sent through it to the operator who asks: 15 minutes, five attempts, a
+  keyed hash in the database, six trials an hour. Every operator is told through
+  the present server before the code can be used.
+- **It is no way into our network**: names only, ports 465, 587 and 2525, and for
+  every email the name is looked up, every address must be public and the
+  connection goes to the address that was checked (`resolvePublicAddress`). SMTP has
+  no redirects. The password is sent only over TLS with a certificate for the
+  name. Of a failure the operator sees one of a fixed list of codes, the same one
+  for "no such name" and "not a public address", and never the server's words.
+- The login service looks the name up itself when it sends. It is checked to be
+  public when the setting is made, not for each of its emails.
+
 ### Outbound fetching and watches (P3.19, ADR 0067)
 - Every fetch of an arbitrary URL goes through
   `@laganda/server-kit/safe-fetch`. It allows HTTPS only, on port 443,

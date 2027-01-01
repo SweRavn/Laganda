@@ -71,6 +71,22 @@ describe("Zitadel's mail server", () => {
     expect(writes).toEqual([["POST", "/admin/v1/smtp/2/_activate", {}]]);
   });
 
+  it("leaves the one of the operators' console in use, and keeps its own beside it", async () => {
+    const ofConsole = {
+      id: "7",
+      description: "laganda-console 0197",
+      state: "SMTP_CONFIG_ACTIVE",
+    };
+    const first = await run(settings, [ofConsole, { id: "1", description: "auth:configure old" }]);
+    expect(first.writes.map(([method, path]) => `${method} ${path}`)).toEqual([
+      "POST /admin/v1/smtp",
+      "DELETE /admin/v1/smtp/1",
+    ]);
+    const created = first.writes[0]?.[2] as Record<string, unknown>;
+    delete created.password;
+    expect((await run(settings, [ofConsole, { id: "8", ...created }])).writes).toEqual([]);
+  });
+
   it("changes nothing without a mail server (development)", async () => {
     const { writes } = await run(new Map([["MAIL_FROM_ADDRESS", "a@example.org"]]), []);
     expect(writes).toEqual([]);

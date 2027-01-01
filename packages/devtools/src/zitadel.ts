@@ -9,6 +9,7 @@ import { createHmac } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { CONSOLE_MAIL_MARK } from "@laganda/shared";
 import { PRODUCT_NAME } from "@laganda/shared/product-name";
 
 import { repoRoot } from "./paths.ts";
@@ -614,17 +615,27 @@ export async function configureMail(
     "/admin/v1/smtp/_search",
     {},
   );
+  // One chosen in the operators' console goes before `.env` (ADR 0108): ours
+  // is kept up to date beside it, for the day they go back.
+  const ofConsole = (config: SmtpConfig) =>
+    config.description?.startsWith(CONSOLE_MAIL_MARK) === true;
+  const active = (config: SmtpConfig) => config.state === "SMTP_CONFIG_ACTIVE";
+  const consoleDecides = result.some((config) => ofConsole(config) && active(config));
   // Zitadel leaves out false and empty values.
   const same = result.find((config) => sameValues(desired, { tls: false, user: "", ...config }));
-  if (same?.state === "SMTP_CONFIG_ACTIVE") return;
+  if (same && (active(same) || consoleDecides)) return;
   const { id } =
     same ?? (await api<SmtpConfig>("POST", "/admin/v1/smtp", { ...desired, password }));
-  await api("POST", `/admin/v1/smtp/${id}/_activate`, {});
+  if (!consoleDecides) await api("POST", `/admin/v1/smtp/${id}/_activate`, {});
   // The ones it replaces, with their passwords.
   for (const old of result) {
-    if (old.id !== id) await api("DELETE", `/admin/v1/smtp/${old.id}`);
+    if (old.id !== id && !ofConsole(old)) await api("DELETE", `/admin/v1/smtp/${old.id}`);
   }
-  changed("mail server and sender updated");
+  changed(
+    consoleDecides
+      ? "mail server of .env updated; the one set in the operators' console is in use"
+      : "mail server and sender updated",
+  );
 }
 
 interface Target {

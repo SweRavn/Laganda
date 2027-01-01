@@ -32,9 +32,9 @@ import {
 } from "@laganda/shared";
 import type { Task } from "graphile-worker";
 
-import type { MailHandlerOptions, MailMessage, MailProvider } from "../mail.ts";
+import type { MailHandlerOptions, MailMessage } from "../mail.ts";
 import { namesForRecipient } from "../presenters/mail-names.ts";
-import { MailError } from "../smtp.ts";
+import { MailError, type MailNow, mailNow } from "../smtp.ts";
 import { movedEmails, type MovedOrigin } from "./handler.ts";
 import { PUSH_BATCH, type PushMessage, type PushProvider } from "./push.ts";
 
@@ -44,7 +44,7 @@ const DIGEST_RECIPIENTS = 100;
 
 export interface DeliveryDependencies {
   db: Database;
-  mail: MailProvider | null;
+  mail: MailNow;
   push: PushProvider | null;
   /** NOTIFICATION_TOKEN_KEY: unsubscribe links and sealed push tokens. */
   tokenKey: string | undefined;
@@ -174,7 +174,7 @@ export function deliverTask(deps: DeliveryDependencies): Task {
   return async (_payload, helpers) => {
     const result = { push: 0, email: 0, digests: 0 };
     if (deps.push) result.push = await deliverPush(deps, now());
-    if (deps.mail) {
+    if (mailNow(deps.mail)) {
       result.email = await deliverEmails(deps, now());
       result.digests = await deliverDigests(deps, now());
     }
@@ -488,7 +488,8 @@ async function noticeEmail(
 }
 
 export async function deliverEmails(deps: DeliveryDependencies, at: Date): Promise<number> {
-  const mail = deps.mail!;
+  const mail = mailNow(deps.mail);
+  if (!mail) return 0;
   return deps.db.withSystem("notifications:deliver", {}, async (tx) => {
     const { rows } = await due(tx, "email", false, at);
     let sent = 0;
@@ -512,7 +513,8 @@ export async function deliverEmails(deps: DeliveryDependencies, at: Date): Promi
 
 /** The daily email: per recipient due, every held notice that is still news, in one email. */
 export async function deliverDigests(deps: DeliveryDependencies, at: Date): Promise<number> {
-  const mail = deps.mail!;
+  const mail = mailNow(deps.mail);
+  if (!mail) return 0;
   const { rows: people } = await deps.db.withSystem("notifications:digest", {}, (tx) =>
     tx.execute<{ person_id: string }>(digestRecipientsQuery(at)),
   );

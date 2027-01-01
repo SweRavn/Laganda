@@ -35,6 +35,7 @@ import { type Channels, createNotices, debounce, type Notice } from "./fanout.ts
 import { forumNotices } from "./forum.ts";
 import { MATCH_MOVE_EVENTS, matchMoveNotices } from "./match-moves.ts";
 import {
+  activeOperators,
   type ActivityFacts,
   activityFacts,
   activityParams,
@@ -474,6 +475,7 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       "ops.storage.low",
       // A function of the installation, on or off (P3.46).
       "ops.feature.changed",
+      "ops.secret.changed",
       "privacy.export.ready",
       "privacy.erasure.scheduled",
       "privacy.erasure.blocked",
@@ -3214,6 +3216,24 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
               about: [],
               params: { feature, featureOn: on },
               dedupeKey: `ops.feature.changed:${event.idempotencyKey}`,
+            })),
+          );
+          return;
+        }
+        case "ops.secret.changed": {
+          // To every operator (P3.47), whoever did it too: the name only.
+          const { name, source } = DOMAIN_EVENTS["ops.secret.changed"].parse(event.payload);
+          await notify(
+            tx,
+            (await activeOperators(tx)).map((personId) => ({
+              recipientPersonId: personId,
+              clubId: null,
+              type: "ops.secret.changed" as const,
+              subjectType: "ops_secrets",
+              subjectId: null,
+              about: [],
+              params: { secret: name, source },
+              dedupeKey: `ops.secret.changed:${event.idempotencyKey}`,
             })),
           );
           return;

@@ -451,6 +451,11 @@ export const AUDIT_ACTIONS = [
   "storage.settings.changed",
   // A function of the installation, on or off (P3.46): which, from, to, and that the conditions were read.
   "platform.feature.changed",
+  // A key to a service outside (P3.47): which, and from where to where it is taken. Never anything of the value.
+  "platform.secret.changed",
+  // The mail server: one was tried, and one replaced another.
+  "platform.mail_server.tried",
+  "platform.mail_server.changed",
   // Match documentation (P3.22, ADR 0072).
   "match.documented",
   "match.setup_changed",

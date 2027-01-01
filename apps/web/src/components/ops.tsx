@@ -116,6 +116,11 @@ export const OPS_NAVIGATION: readonly {
     capability: "features",
     links: [{ key: "features", href: "/ops/features" }],
   },
+  {
+    key: "secrets",
+    capability: "secrets",
+    links: [{ key: "secrets", href: "/ops/secrets" }],
+  },
 ];
 
 type OpsSwitches = Pick<OpsOverview, "capabilities" | "billingEnabled" | "forumEnabled"> &

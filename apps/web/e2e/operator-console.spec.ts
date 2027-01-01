@@ -2,8 +2,8 @@
 // The operator console (P3.26 part B, ADR 0084) on the demo data: the first
 // page, a failed job dropped with a reason, what the service costs (D.1),
 // statistics (P3.48), how much room films may take (P3.38), a function turned
-// off and on (P3.46), a club made read only and opened
-// again, and a volunteer with support only, who sees no club.
+// off and on (P3.46), a key typed in and taken back (P3.47), a club made read
+// only and opened again, and a volunteer with support only, who sees no club.
 import { expect, type Page, test } from "@playwright/test";
 
 import { axe } from "./helpers.ts";
@@ -175,6 +175,72 @@ test("a function is turned off and on for the whole server, without a restart", 
   await expect(forum).toContainText("Som i .env");
   await expect(state).toHaveText("På");
   await member.context().close();
+});
+
+test("a key is typed in and never shown again, and `.env` counts when it is taken back", async ({
+  page,
+}) => {
+  const planted = "e2e-planted-4Kd9wT";
+  await loginAs(page, PERSONAS.operator, { returnTo: "/ops/secrets", mfa: true });
+  await expect(page.getByTestId("ops-nav").locator("[aria-current]")).toHaveText(
+    "Nycklar och mejl",
+  );
+  const key = page.getByTestId("secret-RIKSBANK_API_KEY");
+  const field = key.getByLabel("Ny nyckel till Riksbankens valutakurser");
+  await key.getByTestId("secret-RIKSBANK_API_KEY-open").click();
+  await expect(field).toHaveAttribute("type", "password");
+  await expect(field).toHaveAttribute("autocomplete", "new-password");
+
+  // Refused: the message is at the field, and what was typed is nowhere on the page.
+  await field.fill(`${planted} with spaces`);
+  await key.getByRole("button", { name: "Spara nyckeln" }).click();
+  await expect(page.getByTestId("form-error")).toBeVisible();
+  await expect(field).toHaveValue("");
+  expect(page.url()).not.toContain(planted);
+
+  await field.fill(planted);
+  await key.getByRole("button", { name: "Spara nyckeln" }).click();
+  await expect(key.getByTestId("notice")).toContainText("Ändringen är sparad");
+  await expect(key.getByTestId("secret-RIKSBANK_API_KEY-state")).toContainText("Ändrad här av");
+  await key.getByTestId("secret-RIKSBANK_API_KEY-open").click();
+  await expect(field).toHaveValue("");
+  expect(await page.content()).not.toContain(planted);
+  expect(await seriousOrWorse(page)).toEqual([]);
+
+  // The mail server: where there is a login service whose copy we may not change, the page says so.
+  const open = page.getByTestId("mail-open");
+  await expect(open.or(page.getByTestId("mail-blocked"))).toBeVisible();
+  if (await open.isVisible()) {
+    await open.click();
+    const form = page.getByTestId("mail-form");
+    await form.getByLabel("Serverns namn").fill("127.0.0.1");
+    await form.getByLabel("Användarnamn").fill("klubben");
+    await form.getByLabel("Lösenord").fill(planted);
+    await form.getByLabel("Avsändarens e-postadress").fill("klubben@example.org");
+    await form.getByRole("button", { name: "Skicka provmejl" }).click();
+    await expect(page.getByTestId("form-error")).toBeVisible();
+    await expect(form.getByLabel("Lösenord")).toHaveValue("");
+    expect(await page.content()).not.toContain(planted);
+  }
+
+  await key.getByTestId("secret-RIKSBANK_API_KEY-env").click();
+  await expect(key.getByTestId("secret-RIKSBANK_API_KEY-state")).toContainText("Från .env sedan");
+  // What stays on the server is named, with why.
+  await expect(page.getByTestId("secrets-stay")).toContainText("ENCRYPTION_MASTER_KEYS");
+});
+
+test("a key is typed in without JavaScript too", async ({ browser }) => {
+  const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
+  await loginAs(page, PERSONAS.operator, { returnTo: "/ops/secrets", mfa: true });
+  const key = page.getByTestId("secret-RIKSBANK_API_KEY");
+  await key.getByTestId("secret-RIKSBANK_API_KEY-open").click();
+  await key.getByLabel("Ny nyckel till Riksbankens valutakurser").fill("e2e-planted-7Hs2mQ");
+  await key.getByRole("button", { name: "Spara nyckeln" }).click();
+  await expect(page).toHaveURL(/saved=RIKSBANK_API_KEY#RIKSBANK_API_KEY$/);
+  expect(await page.content()).not.toContain("e2e-planted");
+  await key.getByTestId("secret-RIKSBANK_API_KEY-env").click();
+  await expect(key.getByTestId("secret-RIKSBANK_API_KEY-state")).toContainText("Från .env sedan");
+  await page.context().close();
 });
 
 test("a club is made read only and opened again; both are in the log", async ({ page }) => {

@@ -1018,6 +1018,14 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
   "public.suspicious_networks": "the operators' address ranges (S.1); never shown to clubs",
   "ops.cost_entries": "what running the installation costs (operators, D.1); no club is in it",
   "ops.cost_settings": "the operators' warnings for the installation's money (D.1)",
+  // No history trigger on these three, and never one: what was replaced is to be gone.
+  "ops.secret_values":
+    "what operators typed in in the console (P3.47), encrypted; no history table has it, and nobody is shown it",
+  "ops.mail_trials":
+    "trials of a mail server (P3.47): who asked, how it went and a keyed hash of a code; a day",
+  "ops.mail_switches": "changes of mail server (P3.47) until they are done or taken back; a day",
+  "ops.installation_secrets":
+    "which of the installation's secrets were changed in the console (P3.47), never a value; changes are in the audit log (platform.secret.changed)",
   "ops.installation_features":
     "which of the installation's functions the operators have on (P3.46); changes are in the audit log (platform.feature.changed)",
   "ops.storage_settings":

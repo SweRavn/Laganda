@@ -212,6 +212,41 @@ functions with conditions stay off until it can. The log line "functions turned 
 or off" says when a process has got a change. The functions below say what has to
 be done before they are turned on, wherever that is done.
 
+**Keys and the mail server** (P3.47, [ADR 0108](../adr/0108-secrets-in-the-operators-console.md)):
+an operator with the capability `secrets` changes them on `/ops/secrets`, within a minute
+and without a restart. What is typed in is stored encrypted, goes before `.env` and is never
+shown again. Every operator is told of each change. The capability went to those who held
+every capability at the update.
+
+| Changed | Variables |
+|---|---|
+| Typed in on the page | `BILLING_CARD_SECRET_KEY`, `BILLING_CARD_WEBHOOK_SECRET`, `EXPO_ACCESS_TOKEN`, `RIKSBANK_API_KEY`, and the mail server (`SMTP_URL`, `SMTP_PASSWORD`, `MAIL_FROM_ADDRESS`) |
+| Here, until the server can replace them itself (part B) | the database users' passwords and addresses, the object storage's own keys, the login service's tokens and keys, `GRAFANA_ADMIN_PASSWORD`, and the keys for sessions, invitations and calendar links |
+| Here only, because a mistake cannot be mended | `ENCRYPTION_MASTER_KEYS`, `BLIND_INDEX_KEY`, `ZITADEL_MASTERKEY`, `BACKUP_CIPHER_PASS`, `BACKUP_VAULT_RECIPIENTS`, `NOTIFICATION_TOKEN_KEY` |
+| Here only, because a provider makes them and another program reads them when it starts | the backup's and the replica's storage keys, `ACME_DNS_API_TOKEN` |
+| Here only, so that a stolen operator's login cannot end the copies of the logs | `AUDIT_STREAM_S3_SECRET_ACCESS_KEY`, `LOG_STREAM_S3_SECRET_ACCESS_KEY` |
+
+To change one here: edit `.env`, then `docker compose up -d` for the services that read it
+([backup keys](../../infra/backup/README.md#keys-and-rotation)).
+
+- **The mail server** is tried first: a code goes through it to whoever asks, and counts for
+  15 minutes and five attempts. Only a name on the internet and the ports 465, 587 and 2525 are
+  accepted, always encrypted; one on the server's own network is set in `.env`. The settings
+  before it can be brought back for seven days.
+- **The login service sends its own email**, so its copy is changed in the same step, or nothing
+  is. That needs the right `iam.write` in Zitadel, which the API's user `laganda-api` does not have as
+  `pnpm auth:configure` sets it up. **Until that is decided the page says that the mail server
+  cannot be changed there**, and `SMTP_*` in `.env` counts as before.
+- **A change that is interrupted** (the log line "a change of mail server was interrupted") is taken
+  back within minutes by the job `ops:mail_switch_recover`, which tries again until the login
+  service answers. Meanwhile nothing else about the mail server can be changed.
+- **`pnpm auth:configure`** keeps the login service's copy of `.env` up to date beside the one from the
+  console, and does not take that out of use.
+- **"could not open a secret from the console"** in a log names a variable whose value could not be
+  decrypted in that process: the encryption keys in `.env` differ from those it was stored with. The
+  last known value counts, and after a restart `.env`. Type it in again, or press "Back to .env".
+- **Without the database** the last known values count, and after a restart those of `.env`.
+
 **Film for the teams' own learning** (P4.1, ADR 0090) is off. Before it is
 turned on (`/ops/features`, or `FEATURE_FILM=true`): section 9 of [the DPIA](../dpia-video.md) is done, the
 bucket `S3_BUCKET_FILMS` exists (`scripts/install.sh` makes it: run it once more on an older installation; private and with
@@ -1126,6 +1161,7 @@ service"). It also works without billing, then without those pages.
 | `maintenance` | jobs, updates of the server, backups, the database, statistics, plugins, automations, watched sources, suspicious networks |
 | `operators` | who may do what, and what operators have done |
 | `features` | the installation's functions, on and off |
+| `secrets` | keys to services outside and the mail server |
 
 `scripts/install.sh` makes the first operator, with every capability. The
 others are appointed in the console. A volunteer first signs the

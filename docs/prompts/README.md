@@ -143,6 +143,7 @@ prompt (like P1.14) before Phase 2 starts.
 | [P3.44 Names in the chat: @Anna](P3.44-names-in-chat.md) | P2.1 |
 | [P3.45 Problems and solutions where they happen](P3.45-problems-and-solutions.md) (parts A–C) | P3.14; B: P3.42 part B open |
 | [P3.46 The installation's functions in the console](P3.46-functions-in-the-console.md) | P3.26 |
+| [P3.47 Secrets and the mail server in the console](P3.47-secrets-in-the-console.md) (parts A, B) | P3.46 |
 | [P4.1 Film for learning, live video and recordings](P4.1-live-video.md) (parts A–E) | P3.22, P3.31 parts A–B; film for learning (part A) is **built**, the trial (part B) before live |
 | [P4.2 The app on iPhone](P4.2-ios.md) (parts A–C) | the app in use on Android; an Apple Developer account |
 

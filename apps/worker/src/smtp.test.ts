@@ -64,11 +64,11 @@ describe("a failed email", () => {
     ["MESSAGE", `554 spam from ${TO}`, "message_refused", 554],
   ])("at %s has a code and never the address", async (command, reply, failure, code) => {
     const host = await mailServer({ [command]: reply });
-    const error = await sendTo(`smtp://user:secret@${host}`);
+    const error = await sendTo(`smtp://user:s3cret@${host}`);
     expect(error).toBeInstanceOf(MailError);
     expect([error!.failure, error!.responseCode]).toEqual([failure, code]);
     // The error is stored with the job and logged.
-    expect(`${error!.message} ${error!.stack}`).not.toMatch(/example\.test|mail\.test|secret/);
+    expect(`${error!.message} ${error!.stack}`).not.toMatch(/example\.test|mail\.test|s3cret/);
   });
 
   it("says when nothing answers", async () => {

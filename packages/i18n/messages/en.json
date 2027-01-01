@@ -1679,6 +1679,16 @@
     "training_storage_full": "There is no room for more pictures and films on the server right now. Nothing is deleted. The people who run the server have been told.",
     "feature_missing": "The function cannot be turned on yet. The page says what is missing.",
     "feature_unconfirmed": "Read what has to be done first, and confirm that you have read it.",
+    "mail_trial_limit": "Too many tries in a short time. Wait an hour and try again.",
+    "mail_trial_none": "No test email is waiting for your code. Send a new one.",
+    "mail_code_wrong": "The code is not right. Try again.",
+    "mail_code_used_up": "The code was wrong too many times. Send a new test email.",
+    "mail_switch_open": "Another change of the mail server is under way. Wait a few minutes.",
+    "mail_login_service_forbidden": "The login's mail server cannot be changed here, so nothing is changed.",
+    "mail_login_service_failed": "The login's mail server could not be changed, so nothing is changed. Try again later.",
+    "mail_key_missing": "The key NOTIFICATION_TOKEN_KEY is missing in .env. Nothing is changed.",
+    "mail_previous_gone": "The earlier settings are deleted.",
+    "mail_env_missing": "There is no mail server in .env.",
     "training_sharing_off": "Workouts cannot be shared with the group. The club has not turned it on.",
     "training_share_text": "The text about sharing has changed. Read it again and answer anew.",
     "training_share_health": "Pulse and how it felt say something about health. Confirm that you want to share it.",
@@ -3630,6 +3640,18 @@
           "body": "An operator has changed what the server has. Open the page to see who and when."
         }
       },
+      "secret": {
+        "changed": {
+          "title": "Changed on the server: {secret}",
+          "body": "{fromEnv, select, yes {An operator has gone back to the file .env.} other {An operator has typed in new settings.}} Did you not know about it? Open the page and see who did it."
+        }
+      },
+      "mail": {
+        "tried": {
+          "title": "A new mail server is being tried",
+          "body": "An operator is trying another server for all email, also those about logging in. Did you not know about it? Open the page and see who is doing it."
+        }
+      },
       "forum": {
         "waiting": {
           "title": "Something is waiting in the forum",
@@ -5345,6 +5367,9 @@
       "open_costs_settings_changed": "{actor} changed the warnings about the running costs",
       "storage_settings_changed": "{actor} changed how much room the training programmes' files may take",
       "platform_feature_changed": "{actor} turned a function on the server on or off",
+      "platform_secret_changed": "{actor} changed a key to another service",
+      "platform_mail_server_tried": "{actor} tried a mail server",
+      "platform_mail_server_changed": "{actor} changed the mail server",
       "privacy_case_asked": "A question about personal data came in",
       "privacy_case_asked_again": "Whoever asked about personal data wrote again",
       "privacy_case_opened": "{actor} opened a question about personal data",
@@ -10542,6 +10567,128 @@
       "forum": "News, questions and answers between adults in different clubs."
     }
   },
+  "opsSecrets": {
+    "title": "Keys and mail server",
+    "intro": "Change the keys to other services and the server that sends email. A change counts on the server within a minute, without a restart.",
+    "rules": {
+      "hidden": "What is saved is never shown, neither here nor in the log. If you need to see a key, get it from the service.",
+      "told": "Every operator gets a notification and an email about each change.",
+      "env": "Without a change here, the file .env on the server decides."
+    },
+    "unstorable": "Nothing can be saved here. The keys that encrypt are missing in .env (ENCRYPTION_MASTER_KEYS and BLIND_INDEX_KEY).",
+    "saved": "The change is saved. It counts everywhere within a minute.",
+    "state": {
+      "set": "Set",
+      "unset": "Missing",
+      "env": "From .env",
+      "console": "Changed here by {name} on {date}",
+      "unnamed": "Changed here by an operator on {date}",
+      "backBy": "From .env since {date}, by {name}",
+      "backUnnamed": "From .env since {date}"
+    },
+    "keys": {
+      "title": "Keys to other services",
+      "change": "Change the key",
+      "add": "Type in a key",
+      "value": "New key",
+      "valueFor": "New key for {name}",
+      "save": "Save the key",
+      "back": "Back to .env",
+      "backHelp": "The key that was typed in here is deleted.",
+      "check": "The key is not tried when you save. Check afterwards that the service works."
+    },
+    "names": {
+      "MAIL_SERVER": "Mail server",
+      "BILLING_CARD_SECRET_KEY": "Card payment: secret key",
+      "BILLING_CARD_WEBHOOK_SECRET": "Card payment: key for answers",
+      "EXPO_ACCESS_TOKEN": "Notifications to phones",
+      "RIKSBANK_API_KEY": "The Riksbank's exchange rates"
+    },
+    "about": {
+      "BILLING_CARD_SECRET_KEY": "Used when clubs pay their subscription by card.",
+      "BILLING_CARD_WEBHOOK_SECRET": "Shows that answers about payments come from the right service. Change it there at the same time, or answers are missed.",
+      "EXPO_ACCESS_TOKEN": "Needed only if the service that sends notifications to phones asks for it.",
+      "RIKSBANK_API_KEY": "Used when the bookkeeping gets exchange rates. It works without, but with fewer requests."
+    },
+    "mail": {
+      "title": "Mail server",
+      "about": "It sends every email, also those about logging in.",
+      "how": "First a test email with a code goes to you through the new server. It counts once you have typed in the code.",
+      "open": "Change the mail server",
+      "host": "The server's name",
+      "hostHelp": "For example mail.example.org. It must be on the internet.",
+      "port": "Port",
+      "user": "User name",
+      "password": "Password",
+      "from": "The sender's email address",
+      "fromHelp": "The address must be approved by whoever runs the mail server.",
+      "send": "Send a test email",
+      "again": "All fields are empty again, so that nothing saved is shown.",
+      "sending": "The test email is being sent. It can take a minute.",
+      "refresh": "Show again",
+      "sent": "The test email is sent to your email address. Type in its code before {time}.",
+      "sentOther": "Another operator is trying a new mail server. The code went to that operator.",
+      "code": "Code",
+      "attempts": "{count, plural, one {One attempt left} other {# attempts left}}",
+      "confirm": "Use the new mail server",
+      "failed": "The test email could not be sent.",
+      "unchanged": "Nothing is changed.",
+      "saved": "The mail server is changed, also for logging in.",
+      "settling": "A change was interrupted and is being taken back. It is done in a few minutes. Until then the mail server cannot be changed.",
+      "previous": "The settings before the last change are kept until {date}. Then they are deleted.",
+      "usePrevious": "Take them back",
+      "useEnv": "Back to .env",
+      "envHelp": "The settings that count now are kept for seven days.",
+      "noEnv": "There is no mail server in .env to go back to."
+    },
+    "blocked": {
+      "title": "The mail server cannot be changed here.",
+      "encryption": "The keys that encrypt are missing in .env.",
+      "key": "The key NOTIFICATION_TOKEN_KEY is missing in .env. Without it no email is sent.",
+      "login_service": "The login has its own copy of the mail server, and the system may not change it. Change both in .env on the server."
+    },
+    "failure": {
+      "address": "The server's name does not exist, or does not lead to an address on the internet.",
+      "refused": "Nothing answers on that port.",
+      "timeout": "The server did not answer in time.",
+      "tls": "There was no encrypted connection with a valid certificate.",
+      "login": "The server did not accept the user name and password.",
+      "sender_refused": "The server did not accept the sender's address.",
+      "recipient_refused": "The server did not take your email address.",
+      "message_refused": "The server did not take the email.",
+      "connection": "The connection was cut.",
+      "withheld": "This server only sends email to chosen addresses, and yours is not one of them.",
+      "code": "The code was wrong too many times.",
+      "other": "Something went wrong. Try again."
+    },
+    "replaced": {
+      "title": "The server's own passwords",
+      "text": "Passwords and keys that the parts of the server use between them. They cannot be changed here yet. Nobody should type them in: the server is to replace them itself.",
+      "list": "Show which"
+    },
+    "stays": {
+      "title": "Changed only on the server",
+      "text": "These cannot be changed in the browser. How to do it on the server:",
+      "runbook": "The instructions for whoever runs the server",
+      "reasons": {
+        "unreadable": "A mistake makes data, backups or the phones' notifications unusable.",
+        "program": "Made by a provider and read by another program when it starts.",
+        "evidence": "Protects the copies of the logs. Somebody who has taken over an operator's login must not be able to stop them.",
+        "once": "Used only when the server is installed.",
+        "development": "Used only for development."
+      }
+    },
+    "email": {
+      "code": {
+        "title": "Code for the new mail server: {code}",
+        "body": "Type in the code {code} on the page Keys and mail server. It can be used for {minutes} minutes.\n\nDid you not ask for it? Change your password and tell the other operators."
+      },
+      "left": {
+        "title": "The mail server has been changed",
+        "body": "An operator has gone back to earlier settings for email. This email was sent through the server that was used before.\n\nDid you not know about it? Log in and see who did it."
+      }
+    }
+  },
   "openCosts": {
     "title": "What running it costs",
     "intro": "Enter what running the service costs and what has been paid in, and you see how long the money lasts. Only operators with billing see this page.",
@@ -12830,6 +12977,7 @@
     "ops": {
       "storage": "How much room pictures and films in training programmes take on the server, and how much they may take.",
       "features": "Turn on only what is ready to be used. Turning something off deletes nothing.",
+      "secrets": "Change a key or the mail server without logging in to the server. What is saved is never shown.",
       "overview": "What waits for a decision or has gone wrong, and the way to where it is put right.",
       "clubs": "The clubs by name and access. You see nothing about their members.",
       "club": "Here you help a club that is stuck. Everything you do shows in the club’s own log.",
@@ -14204,6 +14352,10 @@
         "title": "Turn functions on the server on and off",
         "words": "operator functions features turn on off enable disable forum film my training env settings"
       },
+      "opsSecrets": {
+        "title": "Change keys and mail server on the server",
+        "words": "operator key keys password secret api token smtp mail email mail server sender env card payment riksbank"
+      },
       "opsPlugins": {
         "title": "Installed add-ons",
         "words": "operator plugin"
@@ -14621,6 +14773,7 @@
         "content": "Shared content",
         "operators": "Operators",
         "features": "Functions",
+        "secrets": "Keys and email",
         "messages": "Messages",
         "support": "Support",
         "forum": "Forum"
@@ -14646,6 +14799,7 @@
         "sharedContent": "Reported content",
         "operators": "Who may do what",
         "features": "Functions",
+        "secrets": "Keys and email",
         "testUsers": "Testers in the app",
         "log": "What has been done",
         "overview": "Right now",
@@ -14964,7 +15118,8 @@
       "maintenance": "Maintenance",
       "operators": "Operators",
       "forum": "Forum",
-      "features": "Functions"
+      "features": "Functions",
+      "secrets": "Keys and mail server"
     },
     "capabilityHelp": {
       "support": "Help a club that has given access itself.",
@@ -14974,7 +15129,8 @@
       "maintenance": "Jobs, backups, the database, automations and add-ons.",
       "operators": "Appoint other operators and see what everyone has done.",
       "forum": "Moderate the forum: hide posts, stop somebody from writing, answer objections and write news.",
-      "features": "Turn functions on and off for the whole server, such as the forum or film."
+      "features": "Turn functions on and off for the whole server, such as the forum or film.",
+      "secrets": "Change the keys to other services and the server that sends email. Give it to few."
     },
     "log": {
       "title": "What operators have done",

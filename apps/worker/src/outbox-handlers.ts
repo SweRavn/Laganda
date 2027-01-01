@@ -78,8 +78,11 @@ export function createOutboxHandlers(deps: {
    */
   billing?:
     { hosted: boolean; trialPlan: string; trialDays: number; settings: LedgerSettings } | undefined;
-  /** Transactional email (P1.1); without SMTP_URL no email is sent. */
-  mail?: MailHandlerOptions | undefined;
+  /**
+   * Transactional email (P1.1); while `on` says no, there is no mail server
+   * and what would be sent is passed over (ADR 0108).
+   */
+  mail?: (MailHandlerOptions & { on?: () => boolean }) | undefined;
   /** Notifications (P1.7): the inbox always, email and push per the channels. */
   notifications?: NotificationsOptions | undefined;
 }): OutboxHandler[] {
@@ -107,7 +110,16 @@ export function createOutboxHandlers(deps: {
     budgetsHandler(),
     paymentReceiptsHandler(),
   ];
-  if (deps.mail) handlers.push(mailHandler(deps.mail));
+  if (deps.mail) {
+    const { on, ...options } = deps.mail;
+    const mail = mailHandler(options);
+    handlers.push({
+      ...mail,
+      handle: async (event, tx) => {
+        if (on?.() ?? true) await mail.handle(event, tx);
+      },
+    });
+  }
   if (deps.notifications) handlers.push(notificationsHandler(deps.notifications));
   // Without Valkey the API caches nothing across requests, so there is nothing to invalidate.
   if (deps.valkey) {

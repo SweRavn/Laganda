@@ -35,6 +35,9 @@ export const workerConfigSchema = z
     /** Room for two copies of the largest film (2 GB) while one is looked at (P4.1); the system's temporary files when unset. */
     FILM_WORK_DIR: z.preprocess((v) => (v === "" ? undefined : v), z.string().optional()),
     ...mailConfigShape,
+    /** The field encryption's keys: what operators typed in in the console is stored with them (ADR 0108). */
+    ENCRYPTION_MASTER_KEYS: z.string().optional(),
+    BLIND_INDEX_KEY: z.string().optional(),
     MAIL_FROM_ADDRESS: z.email().default("noreply@laganda.invalid"),
     /** Links in emails point here. */
     PUBLIC_WEB_URL: z.url().default("https://laganda.localhost"),

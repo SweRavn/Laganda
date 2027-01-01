@@ -25,7 +25,9 @@ import {
 } from "@laganda/db/testing";
 import { createKeyring, generateKeyBase64, parseMasterKeys } from "@laganda/server-kit/crypto";
 import type { InstallationFeatures } from "@laganda/server-kit/features";
+import { type InstallationSecrets, secretAad } from "@laganda/server-kit/installation-secrets";
 import {
+  mailTrialCodeInput,
   mentionToken,
   publicSiteVersionKey,
   TRAINING_CONSENT_TEXT_VERSION,
@@ -39,6 +41,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { FieldEncryption } from "./platform/crypto/field-encryption.ts";
 import { FEATURES } from "./platform/infra/features.ts";
+import { SECRETS } from "./platform/infra/secrets.ts";
 import { loadDemoData } from "./seed/demodata.ts";
 import { seed } from "./seed/runner.ts";
 import { DEMO_ACTIVITY_IDS } from "./seed/steps/activities.ts";
@@ -431,6 +434,65 @@ const BILLING_CASES: Case[] = [
 /** The requests of the apps, with their budgets. */
 /** An award that is given before it is taken back. */
 const DEMO_AWARD_ID = "0199a000-0000-7000-8025-000000000001";
+
+/** The console's secrets (P3.47): a key, a mail server with the one before it, and a trial with its code. */
+const BUDGET_MAIL_SERVER = {
+  host: "mail.example.org",
+  port: 587,
+  user: "budget",
+  password: "a-made-up-password",
+  from: "budget@example.org",
+};
+async function resetSecrets(): Promise<void> {
+  const encryption = new FieldEncryption(
+    createKeyring({
+      masterKeys: parseMasterKeys(KEYS.masterKeys),
+      blindIndexKey: KEYS.blindIndexKey,
+    }),
+  );
+  await t.query(
+    "admin",
+    `DELETE FROM ops.secret_values; DELETE FROM ops.mail_trials; DELETE FROM ops.mail_switches;
+     DELETE FROM ops.installation_secrets;
+     DELETE FROM outbox.events WHERE type = 'ops.secret.changed';
+     DELETE FROM graphile_worker._private_jobs WHERE task_id IN
+       (SELECT id FROM graphile_worker._private_tasks WHERE identifier LIKE 'ops:mail_%');
+     INSERT INTO ops.installation_secrets (name, source, changed_by_person_id)
+     SELECT name, 'console', '${key("operator")}'
+     FROM unnest(ARRAY['RIKSBANK_API_KEY', 'MAIL_SERVER']) name`,
+  );
+  const slots = [
+    ["RIKSBANK_API_KEY", "current", "a-made-up-key", null],
+    ["MAIL_SERVER", "current", JSON.stringify(BUDGET_MAIL_SERVER), null],
+    ["MAIL_SERVER", "previous", JSON.stringify(BUDGET_MAIL_SERVER), "7 days"],
+    ["MAIL_SERVER", "trial", JSON.stringify(BUDGET_MAIL_SERVER), "15 minutes"],
+  ] as const;
+  let tried = "";
+  for (const [name, slot, value, lasts] of slots) {
+    tried = uuidv7();
+    const sealed = await t.db.withSystem("budget", {}, (tx) =>
+      encryption.encrypt(tx, null, value, secretAad(name, tried)),
+    );
+    await t.query(
+      "admin",
+      `INSERT INTO ops.secret_values (id, name, slot, sealed, expires_at)
+       VALUES ($1, $2, $3, $4, now() + $5::interval)`,
+      [tried, name, slot, sealed, lasts],
+    );
+  }
+  const trial = uuidv7();
+  await t.query(
+    "admin",
+    `INSERT INTO ops.mail_trials (id, person_id, value_id, state, code_hash, expires_at)
+     VALUES ($1, $2, $3, 'sent', $4, now() + interval '15 minutes')`,
+    [
+      trial,
+      key("operator"),
+      tried,
+      encryption.blindIndex(...mailTrialCodeInput(trial, "12345678")),
+    ],
+  );
+}
 
 /** "Aftonen" as seeded (P3.23 part B): in the repertoire, with its sheet music. */
 const resetWork = async () => {
@@ -4858,6 +4920,77 @@ const CASES: Case[] = [
     reset: async () => {
       await t.query("admin", "UPDATE ops.installation_features SET choice = 'env'");
     },
+  },
+  // Keys to services outside and the mail server (P3.47): a row per secret somebody has changed.
+  {
+    route: "GET /api/v1/ops/secrets",
+    persona: "operator",
+    method: "GET",
+    url: () => "/api/v1/ops/secrets",
+    mfa: true,
+    statements: 2,
+    pages: 30,
+  },
+  {
+    route: "PUT /api/v1/ops/secrets/{name}",
+    persona: "operator",
+    method: "PUT",
+    url: () => "/api/v1/ops/secrets/RIKSBANK_API_KEY",
+    body: () => ({ value: "a-made-up-key" }),
+    mfa: true,
+    // One at a time, the value, the row about it (with history), its audit event, what the
+    // operator did and the notice; then this process reads them again. 12 statements, 110 pages.
+    statements: 12,
+    pages: 150,
+    reset: () => resetSecrets(),
+  },
+  {
+    route: "DELETE /api/v1/ops/secrets/{name}",
+    persona: "operator",
+    method: "DELETE",
+    url: () => "/api/v1/ops/secrets/RIKSBANK_API_KEY",
+    mfa: true,
+    // 10 statements, 105 pages.
+    statements: 10,
+    pages: 150,
+    reset: () => resetSecrets(),
+  },
+  {
+    route: "POST /api/v1/ops/secrets/mail/trial",
+    persona: "operator",
+    method: "POST",
+    url: () => "/api/v1/ops/secrets/mail/trial",
+    body: () => BUDGET_MAIL_SERVER,
+    mfa: true,
+    // 12 statements, 75 pages.
+    statements: 12,
+    pages: 110,
+    reset: () => resetSecrets(),
+  },
+  {
+    route: "POST /api/v1/ops/secrets/mail/confirm",
+    persona: "operator",
+    method: "POST",
+    url: () => "/api/v1/ops/secrets/mail/confirm",
+    body: () => ({ code: "12345678" }),
+    mfa: true,
+    // Two transactions: the login service is changed between them, and a job is queued that
+    // takes back what is not finished. 20 statements, 213 pages.
+    statements: 20,
+    pages: 250,
+    reset: () => resetSecrets(),
+  },
+  {
+    route: "POST /api/v1/ops/secrets/mail/restore",
+    persona: "operator",
+    method: "POST",
+    url: () => "/api/v1/ops/secrets/mail/restore",
+    body: () => ({ to: "previous" }),
+    mfa: true,
+    // 17 statements, 210 pages.
+    statements: 17,
+    pages: 250,
+    reset: () => resetSecrets(),
   },
   {
     route: "PATCH /api/v1/people/{personId}/name",
@@ -10156,6 +10289,7 @@ beforeAll(async () => {
   }
   app = await createTestApp({
     ENCRYPTION_MASTER_KEYS: KEYS.masterKeys,
+    NOTIFICATION_TOKEN_KEY: "notification-token-key-for-tests-0123456789",
     BLIND_INDEX_KEY: KEYS.blindIndexKey,
     NODE_ENV: "development",
     DATABASE_URL: t.url("app"),
@@ -10180,6 +10314,8 @@ beforeAll(async () => {
   });
   // Every 20 seconds it reads which functions are on: no request's cost (ADR 0107).
   await app.app.get<InstallationFeatures>(FEATURES).stop();
+  // The console's secrets likewise (ADR 0108).
+  await app.app.get<InstallationSecrets>(SECRETS).stop();
   const { rows: filmed } = await t.query<{ id: string }>(
     "admin",
     "SELECT activity_id AS id FROM films WHERE id = $1",

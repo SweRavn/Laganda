@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import type { InstallationSecrets } from "@laganda/server-kit/installation-secrets";
 import { mailDelivery } from "@laganda/server-kit/mail";
 import { Module } from "@nestjs/common";
 
 import { API_CONFIG, type ApiConfig } from "../../config.ts";
 import { DATABASE, type OptionalDatabase, requireDatabase } from "../../platform/infra/database.ts";
+import { SECRETS } from "../../platform/infra/secrets.ts";
 import { AccountsModule, AccountsService } from "../accounts/index.ts";
 import { AuthorizationModule } from "../authorization/index.ts";
 import { ClubLooksModule } from "../club-looks/index.ts";
@@ -67,6 +69,7 @@ import { WaitlistsService } from "./waitlists.service.ts";
         ClubRolesService,
         AccountsService,
         JoinRequestsService,
+        SECRETS,
       ],
       useFactory: (
         db: OptionalDatabase,
@@ -78,6 +81,7 @@ import { WaitlistsService } from "./waitlists.service.ts";
         clubRoles: ClubRolesService,
         accounts: AccountsService,
         joinRequests: JoinRequestsService,
+        secrets: InstallationSecrets,
       ) =>
         new InvitationsService(requireDatabase(db), {
           clubs,
@@ -89,7 +93,7 @@ import { WaitlistsService } from "./waitlists.service.ts";
           joinRequests,
           tokenKey: config.INVITATION_TOKEN_KEY,
           webUrl: config.PUBLIC_WEB_URL,
-          mailDelivery: mailDelivery(config),
+          mailDelivery: mailDelivery(config, () => secrets.mail() !== null),
         }),
     },
   ],

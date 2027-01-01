@@ -105,7 +105,7 @@ describe("demo scenario", () => {
          WHERE c.person_id = o.person_id) AS n FROM platform_operators o ORDER BY o.label`,
     );
     expect(operators.rows).toEqual([
-      { label: "Drift", volunteer: false, n: 7 },
+      { label: "Drift", volunteer: false, n: 9 },
       { label: "Support (ideell)", volunteer: true, n: 1 },
     ]);
     const failed = await first.query(

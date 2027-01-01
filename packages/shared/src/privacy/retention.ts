@@ -6,6 +6,7 @@
 // and the worker's task list. Rules of modules that do not exist yet are
 // `planned`.
 
+import { MAIL_PREVIOUS_DAYS, MAIL_TRIAL_RETENTION_DAYS } from "../ops/secrets.ts";
 import { TEST_SERVER_USER_RETENTION_MONTHS } from "../ops/test-users.ts";
 import type { ClubSettingKey } from "./club-settings.ts";
 
@@ -625,6 +626,22 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
     key: "statistics_use",
     period: { value: 24, unit: "months" },
     task: "ops:statistics_daily",
+    owner: "installation",
+    status: "implemented",
+  },
+  {
+    // The mail server before the last change, typed in in the console (P3.47, ADR 0108).
+    key: "mail_server_settings",
+    period: { value: MAIL_PREVIOUS_DAYS, unit: "days" },
+    task: "ops:secrets_retention",
+    owner: "installation",
+    status: "implemented",
+  },
+  {
+    // Trials of a mail server: which operator asked, and how it went.
+    key: "mail_server_trials",
+    period: { value: MAIL_TRIAL_RETENTION_DAYS, unit: "days" },
+    task: "ops:secrets_retention",
     owner: "installation",
     status: "implemented",
   },

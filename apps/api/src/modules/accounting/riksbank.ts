@@ -43,12 +43,17 @@ const daysBefore = (date: string, days: number) =>
 
 export class RiksbankClient {
   private readonly baseUrl: string;
-  private readonly apiKey: string | undefined;
+  private readonly apiKey: () => string | undefined;
   private readonly send: RiksbankSend;
 
-  constructor(options: { baseUrl: string; apiKey?: string | undefined; send?: RiksbankSend }) {
+  constructor(options: {
+    baseUrl: string;
+    /** Asked for at every call: an operator may type in another (ADR 0108). */
+    apiKey?: () => string | undefined;
+    send?: RiksbankSend;
+  }) {
     this.baseUrl = options.baseUrl.replace(/\/+$/, "");
-    this.apiKey = options.apiKey;
+    this.apiKey = options.apiKey ?? (() => undefined);
     this.send = options.send ?? fetchSend;
   }
 
@@ -61,11 +66,12 @@ export class RiksbankClient {
   async latest(currency: string, date: string): Promise<Observation | null> {
     if (!/^[A-Z]{3}$/.test(currency) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
     const url = `${this.baseUrl}/Observations/${RiksbankClient.seriesOf(currency)}/${daysBefore(date, LOOKBACK_DAYS)}/${date}`;
+    const apiKey = this.apiKey();
     let response: { status: number; body: string };
     try {
       response = await this.send(url, {
         accept: "application/json",
-        ...(this.apiKey ? { "Ocp-Apim-Subscription-Key": this.apiKey } : {}),
+        ...(apiKey ? { "Ocp-Apim-Subscription-Key": apiKey } : {}),
       });
     } catch {
       throw new RiksbankUnavailableError("unreachable");

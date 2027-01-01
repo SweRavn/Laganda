@@ -1679,6 +1679,16 @@
     "training_storage_full": "Det er ikke plass til flere bilder og filmer på serveren akkurat nå. Ingenting slettes. De som drifter serveren har fått beskjed.",
     "feature_missing": "Funksjonen kan ikke slås på ennå. Siden viser hva som mangler.",
     "feature_unconfirmed": "Les hva som skal være gjort først, og bekreft at du har lest det.",
+    "mail_trial_limit": "For mange prøver på kort tid. Vent en time og prøv igjen.",
+    "mail_trial_none": "Ingen prøve-e-post venter på koden din. Send en ny.",
+    "mail_code_wrong": "Koden stemmer ikke. Prøv igjen.",
+    "mail_code_used_up": "Koden var feil for mange ganger. Send en ny prøve-e-post.",
+    "mail_switch_open": "En annen endring av e-postserveren pågår. Vent noen minutter.",
+    "mail_login_service_forbidden": "Innloggingens e-postserver kan ikke endres her, så ingenting er endret.",
+    "mail_login_service_failed": "Innloggingens e-postserver kunne ikke endres, så ingenting er endret. Prøv igjen senere.",
+    "mail_key_missing": "Nøkkelen NOTIFICATION_TOKEN_KEY mangler i .env. Ingenting er endret.",
+    "mail_previous_gone": "De tidligere innstillingene er slettet.",
+    "mail_env_missing": "Det er ingen e-postserver i .env.",
     "training_sharing_off": "Trening kan ikke deles med gruppen. Klubben har ikke slått det på.",
     "training_share_text": "Teksten om å dele er endret. Les den igjen og svar på nytt.",
     "training_share_health": "Puls og hvordan det føltes, sier noe om helsen. Bekreft at du vil dele det.",
@@ -3630,6 +3640,18 @@
           "body": "En operatør har endret hva som finnes på serveren. Åpne siden for å se hvem og når."
         }
       },
+      "secret": {
+        "changed": {
+          "title": "Endret på serveren: {secret}",
+          "body": "{fromEnv, select, yes {En operatør har gått tilbake til filen .env.} other {En operatør har skrevet inn nye opplysninger.}} Kjenner du ikke til det? Åpne siden og se hvem som gjorde det."
+        }
+      },
+      "mail": {
+        "tried": {
+          "title": "En ny e-postserver prøves",
+          "body": "En operatør prøver en annen server for all e-post, også den som gjelder innloggingen. Kjenner du ikke til det? Åpne siden og se hvem som gjør det."
+        }
+      },
       "forum": {
         "waiting": {
           "title": "Noe venter i forumet",
@@ -5345,6 +5367,9 @@
       "open_costs_settings_changed": "{actor} endret varslene om driftens kostnader",
       "storage_settings_changed": "{actor} endret hvor mye plass treningsprogrammenes filer får ta",
       "platform_feature_changed": "{actor} slo på eller av en funksjon på serveren",
+      "platform_secret_changed": "{actor} endret en nøkkel til en annen tjeneste",
+      "platform_mail_server_tried": "{actor} prøvde en e-postserver",
+      "platform_mail_server_changed": "{actor} byttet e-postserver",
       "privacy_case_asked": "Et spørsmål om personopplysninger kom inn",
       "privacy_case_asked_again": "Den som spurte om personopplysninger skrev igjen",
       "privacy_case_opened": "{actor} åpnet et spørsmål om personopplysninger",
@@ -10542,6 +10567,128 @@
       "forum": "Nyheter, spørsmål og svar mellom voksne i ulike klubber."
     }
   },
+  "opsSecrets": {
+    "title": "Nøkler og e-postserver",
+    "intro": "Her bytter du nøkler til andre tjenester og serveren som sender e-post. Endringen gjelder på serveren innen ett minutt, uten omstart.",
+    "rules": {
+      "hidden": "Det som er lagret, vises aldri, verken her eller i loggen. Trenger du å se en nøkkel, må du hente den hos tjenesten.",
+      "told": "Alle operatører får et varsel og en e-post om hver endring.",
+      "env": "Uten en endring her gjelder filen .env på serveren."
+    },
+    "unstorable": "Ingenting kan lagres her. Nøklene som krypterer, mangler i .env (ENCRYPTION_MASTER_KEYS og BLIND_INDEX_KEY).",
+    "saved": "Endringen er lagret. Den gjelder overalt innen ett minutt.",
+    "state": {
+      "set": "Finnes",
+      "unset": "Mangler",
+      "env": "Fra .env",
+      "console": "Endret her av {name} {date}",
+      "unnamed": "Endret her av en operatør {date}",
+      "backBy": "Fra .env siden {date}, av {name}",
+      "backUnnamed": "Fra .env siden {date}"
+    },
+    "keys": {
+      "title": "Nøkler til andre tjenester",
+      "change": "Bytt nøkkel",
+      "add": "Skriv inn en nøkkel",
+      "value": "Ny nøkkel",
+      "valueFor": "Ny nøkkel til {name}",
+      "save": "Lagre nøkkelen",
+      "back": "Tilbake til .env",
+      "backHelp": "Nøkkelen som ble skrevet inn her, slettes.",
+      "check": "Nøkkelen prøves ikke når du lagrer. Sjekk etterpå at tjenesten virker."
+    },
+    "names": {
+      "MAIL_SERVER": "E-postserver",
+      "BILLING_CARD_SECRET_KEY": "Kortbetaling: hemmelig nøkkel",
+      "BILLING_CARD_WEBHOOK_SECRET": "Kortbetaling: nøkkel for svar",
+      "EXPO_ACCESS_TOKEN": "Varsler til telefoner",
+      "RIKSBANK_API_KEY": "Riksbankens valutakurser"
+    },
+    "about": {
+      "BILLING_CARD_SECRET_KEY": "Brukes når klubber betaler abonnementet med kort.",
+      "BILLING_CARD_WEBHOOK_SECRET": "Viser at svar om betalinger kommer fra riktig tjeneste. Bytt den samtidig hos betalingstjenesten, ellers går svarene tapt.",
+      "EXPO_ACCESS_TOKEN": "Trengs bare hvis tjenesten som sender varsler til telefoner, krever den.",
+      "RIKSBANK_API_KEY": "Brukes når regnskapet henter valutakurser. Det går uten, men med færre hentinger."
+    },
+    "mail": {
+      "title": "E-postserver",
+      "about": "Den sender all e-post, også den som gjelder innloggingen.",
+      "how": "Først sendes en prøve-e-post med en kode til deg gjennom den nye serveren. Den begynner å gjelde når du har skrevet inn koden.",
+      "open": "Bytt e-postserver",
+      "host": "Serverens navn",
+      "hostHelp": "For eksempel mail.example.org. Den må finnes på internett.",
+      "port": "Port",
+      "user": "Brukernavn",
+      "password": "Passord",
+      "from": "Avsenderens e-postadresse",
+      "fromHelp": "Adressen må være godkjent hos den som drifter e-postserveren.",
+      "send": "Send prøve-e-post",
+      "again": "Alle felt er tomme igjen, for at ingenting lagret skal vises.",
+      "sending": "Prøve-e-posten sendes. Det kan ta et minutt.",
+      "refresh": "Vis igjen",
+      "sent": "Prøve-e-posten er sendt til e-postadressen din. Skriv inn koden i den før {time}.",
+      "sentOther": "En annen operatør prøver en ny e-postserver. Koden er sendt til den operatøren.",
+      "code": "Kode",
+      "attempts": "{count, plural, one {Ett forsøk igjen} other {# forsøk igjen}}",
+      "confirm": "Bruk den nye e-postserveren",
+      "failed": "Prøve-e-posten kunne ikke sendes.",
+      "unchanged": "Ingenting er endret.",
+      "saved": "E-postserveren er byttet, også for innloggingen.",
+      "settling": "En endring ble avbrutt og tas tilbake. Det er ferdig om noen minutter. Til da kan ikke e-postserveren endres.",
+      "previous": "Innstillingene før den siste endringen er her til {date}. Så slettes de.",
+      "usePrevious": "Ta dem tilbake",
+      "useEnv": "Tilbake til .env",
+      "envHelp": "Innstillingene som gjelder nå, er her i sju dager.",
+      "noEnv": "Det er ingen e-postserver i .env å gå tilbake til."
+    },
+    "blocked": {
+      "title": "E-postserveren kan ikke byttes her.",
+      "encryption": "Nøklene som krypterer, mangler i .env.",
+      "key": "Nøkkelen NOTIFICATION_TOKEN_KEY mangler i .env. Uten den sendes ingen e-post.",
+      "login_service": "Innloggingen har sin egen kopi av e-postserveren, og systemet har ikke rett til å endre den. Bytt begge i .env på serveren."
+    },
+    "failure": {
+      "address": "Serverens navn finnes ikke, eller fører ikke til en adresse på internett.",
+      "refused": "Ingen svarer på den porten.",
+      "timeout": "Serveren svarte ikke i tide.",
+      "tls": "Det gikk ikke å få en kryptert forbindelse med et gyldig sertifikat.",
+      "login": "Serveren godtok ikke brukernavnet og passordet.",
+      "sender_refused": "Serveren godtok ikke avsenderens adresse.",
+      "recipient_refused": "Serveren tok ikke imot e-postadressen din.",
+      "message_refused": "Serveren tok ikke imot e-posten.",
+      "connection": "Forbindelsen ble brutt.",
+      "withheld": "Denne serveren sender bare e-post til utvalgte adresser, og din er ikke en av dem.",
+      "code": "Koden var feil for mange ganger.",
+      "other": "Noe gikk galt. Prøv igjen."
+    },
+    "replaced": {
+      "title": "Serverens egne passord",
+      "text": "Passord og nøkler som delene av serveren bruker seg imellom. De kan ikke byttes her ennå. Ingen skal skrive dem inn: serveren skal bytte dem selv.",
+      "list": "Vis hvilke"
+    },
+    "stays": {
+      "title": "Endres bare på serveren",
+      "text": "Disse kan ikke endres i nettleseren. Slik gjør du det på serveren:",
+      "runbook": "Veiledningen for driften",
+      "reasons": {
+        "unreadable": "En feil gjør opplysninger, sikkerhetskopier eller telefonenes varsler ubrukelige.",
+        "program": "Lages hos en leverandør og leses av et annet program når det starter.",
+        "evidence": "Beskytter kopiene av loggene. Den som har tatt over en operatørs innlogging, skal ikke kunne stoppe dem.",
+        "once": "Brukes bare når serveren installeres.",
+        "development": "Brukes bare under utvikling."
+      }
+    },
+    "email": {
+      "code": {
+        "title": "Kode for den nye e-postserveren: {code}",
+        "body": "Skriv inn koden {code} på siden Nøkler og e-postserver. Den gjelder i {minutes} minutter.\n\nVar det ikke du som ba om den? Bytt passord og si fra til de andre operatørene."
+      },
+      "left": {
+        "title": "E-postserveren er byttet",
+        "body": "En operatør har gått tilbake til tidligere innstillinger for e-post. Denne e-posten ble sendt gjennom serveren som gjaldt før byttet.\n\nKjenner du ikke til byttet? Logg inn og se hvem som gjorde det."
+      }
+    }
+  },
   "openCosts": {
     "title": "Kostnader for driften",
     "intro": "Skriv inn hva driften koster og hva som er satt inn. Da ser du hvor lenge pengene rekker. Bare operatører med fakturering ser siden.",
@@ -12830,6 +12977,7 @@
     "ops": {
       "storage": "Hvor mye plass bilder og filmer i treningsprogrammer tar på serveren, og hvor mye de får ta.",
       "features": "Slå bare på det som er klart til bruk. Slår du av noe, slettes ingenting.",
+      "secrets": "Bytt en nøkkel eller e-postserveren uten å logge inn på serveren. Det som er lagret, vises aldri.",
       "overview": "Det som venter på en avgjørelse eller har gått galt, og veien dit det ordnes.",
       "clubs": "Klubbene med navn og tilgang. Du ser ingenting om medlemmene.",
       "club": "Her hjelper du en klubb som står fast. Alt du gjør, vises i klubbens egen logg.",
@@ -14204,6 +14352,10 @@
         "title": "Slå på og av funksjoner på serveren",
         "words": "operatør funksjoner slå på av aktivere stenge forum film min trening env innstillinger"
       },
+      "opsSecrets": {
+        "title": "Bytte nøkler og e-postserver på serveren",
+        "words": "operatør nøkkel nøkler passord hemmelighet api token smtp e-post mail e-postserver avsender env kort betaling riksbanken"
+      },
       "opsPlugins": {
         "title": "Installerte tillegg",
         "words": "operatør drift plugin"
@@ -14621,6 +14773,7 @@
         "content": "Delt innhold",
         "operators": "Operatører",
         "features": "Funksjoner",
+        "secrets": "Nøkler og e-post",
         "messages": "Utsendinger",
         "support": "Support",
         "forum": "Forum"
@@ -14646,6 +14799,7 @@
         "sharedContent": "Rapportert innhold",
         "operators": "Hvem kan gjøre hva",
         "features": "Funksjoner",
+        "secrets": "Nøkler og e-post",
         "testUsers": "Testere i appen",
         "log": "Dette er gjort",
         "overview": "Status nå",
@@ -14964,7 +15118,8 @@
       "maintenance": "Drift",
       "operators": "Operatører",
       "forum": "Forum",
-      "features": "Funksjoner"
+      "features": "Funksjoner",
+      "secrets": "Nøkler og e-postserver"
     },
     "capabilityHelp": {
       "support": "Hjelpe en klubb som selv har gitt tilgang.",
@@ -14974,7 +15129,8 @@
       "maintenance": "Jobber, sikkerhetskopier, databasen, automatiseringer og tillegg.",
       "operators": "Utnevne andre operatører og se hva alle har gjort.",
       "forum": "Moderere forumet: skjule innlegg, stenge noen ute fra å skrive, svare den som sier imot og skrive nyheter.",
-      "features": "Slå på og av funksjoner på hele serveren, for eksempel forumet eller film."
+      "features": "Slå på og av funksjoner på hele serveren, for eksempel forumet eller film.",
+      "secrets": "Bytte nøkler til andre tjenester og serveren som sender e-post. Gi den til få."
     },
     "log": {
       "title": "Dette har operatører gjort",

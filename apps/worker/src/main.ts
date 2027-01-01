@@ -1,12 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { tmpdir } from "node:os";
 
-import { createDatabase, readFeatureChoices } from "@laganda/db";
+import { createDatabase, readFeatureChoices, readInstallationSecrets } from "@laganda/db";
 import { setProductName } from "@laganda/i18n";
 import { createLogger, loadEnvFiles, onShutdown } from "@laganda/server-kit";
 import { auditStreamConfig } from "@laganda/server-kit/audit-stream";
 import { featuresFromEnv, InstallationFeatures } from "@laganda/server-kit/features";
-import { mailIsRestricted } from "@laganda/server-kit/mail";
+import {
+  InstallationSecrets,
+  keyringFrom,
+  secretsFromEnv,
+} from "@laganda/server-kit/installation-secrets";
+import { mailIsRestricted, recipientFilter } from "@laganda/server-kit/mail";
 import {
   FILE_EXPIRY_RULES,
   FILM_EXPIRY_RULES,
@@ -24,7 +29,7 @@ import { sweepWorkDir } from "./films/work.ts";
 import { graphileLogger } from "./graphile-logger.ts";
 import { expoPushProvider, fakePushProvider } from "./notifications/push.ts";
 import { createOutboxHandlers } from "./outbox-handlers.ts";
-import { observedMailProvider, restrictedMailProvider, smtpMailProvider } from "./smtp.ts";
+import { installationMailProvider, observedMailProvider, restrictedMailProvider } from "./smtp.ts";
 import { BILLING_CRONTAB, createTaskList, crontab } from "./tasks/index.ts";
 import { followJobs, jobRunRecorder, registerWorker } from "./tasks/operator-console.ts";
 
@@ -76,25 +81,37 @@ const features = new InstallationFeatures({
 });
 await features.start();
 
-const smtp = config.SMTP_URL
-  ? observedMailProvider(
-      smtpMailProvider({ url: config.SMTP_URL, from: config.MAIL_FROM_ADDRESS }),
-      logger,
-    )
-  : null;
-if (!smtp && config.NODE_ENV === "production") {
-  logger.warn("SMTP_URL is not set: no email is sent, invitations neither");
+// Keys to services outside and the mail server (ADR 0108): typed in in the
+// console or from .env, asked for when they are used.
+const keyring = keyringFrom(config);
+const secrets = new InstallationSecrets({
+  env: secretsFromEnv(config),
+  keyring,
+  read: () => readInstallationSecrets(db),
+  valkey,
+  logger,
+});
+await secrets.start();
+// Without the key no email can be made, whoever set the mail server.
+const mailOn = () => secrets.mail() !== null && Boolean(config.NOTIFICATION_TOKEN_KEY);
+if (!mailOn() && config.NODE_ENV === "production") {
+  logger.warn("no mail server is set: no email is sent, invitations neither");
 }
-const mailProvider =
-  smtp && mailIsRestricted(config)
-    ? restrictedMailProvider(smtp, config.MAIL_ALLOWED_RECIPIENTS, (messageId) =>
-        logger.info({ messageId }, "email withheld: not to an allowed recipient"),
-      )
-    : smtp;
+const smtp = observedMailProvider(installationMailProvider(secrets), logger);
+const mailProvider = mailIsRestricted(config)
+  ? restrictedMailProvider(smtp, config.MAIL_ALLOWED_RECIPIENTS, (messageId) =>
+      logger.info({ messageId }, "email withheld: not to an allowed recipient"),
+    )
+  : smtp;
+const mailNow = () => (mailOn() ? mailProvider : null);
 // Push (P1.7): Expo Push, or the fake provider in development and CI.
 const pushProvider =
   config.PUSH_PROVIDER === "expo"
-    ? expoPushProvider({ accessToken: config.EXPO_ACCESS_TOKEN })
+    ? expoPushProvider({
+        get accessToken() {
+          return secrets.get("EXPO_ACCESS_TOKEN");
+        },
+      })
     : config.PUSH_PROVIDER === "fake"
       ? fakePushProvider()
       : null;
@@ -134,14 +151,19 @@ const runner = await run({
             settings: billing,
           }
         : undefined,
-      mail: mailProvider ? { provider: mailProvider, ...emailCode } : undefined,
+      mail: { provider: mailProvider, on: mailOn, ...emailCode },
       notifications: {
-        channels: { email: mailProvider !== null, push: pushProvider !== null },
+        channels: {
+          get email() {
+            return mailOn();
+          },
+          push: pushProvider !== null,
+        },
         mail: emailCode,
       },
     }),
     delivery: {
-      mail: mailProvider,
+      mail: mailNow,
       push: pushProvider,
       tokenKey: config.NOTIFICATION_TOKEN_KEY,
       webUrl: config.PUBLIC_WEB_URL,
@@ -159,14 +181,23 @@ const runner = await run({
     billing: billing
       ? {
           settings: billing,
-          payments: paymentProvider(config),
+          payments: paymentProvider(config, (name) => secrets.get(name)),
           send: {
-            mail: mailProvider,
+            mail: mailNow,
             webUrl: config.PUBLIC_WEB_URL,
             emailLink: config.BILLING_INVOICE_EMAIL_LINK,
           },
         }
       : undefined,
+    mailServer: {
+      keyring,
+      current: mailNow,
+      env: secrets.env.mail,
+      allowed: mailIsRestricted(config)
+        ? recipientFilter(config.MAIL_ALLOWED_RECIPIENTS)
+        : () => true,
+      webUrl: config.PUBLIC_WEB_URL,
+    },
     defaultCountry: config.DEFAULT_COUNTRY,
     privacy: {
       retentionDb,
@@ -185,7 +216,7 @@ followJobs(
 logger.info(
   {
     concurrency: config.WORKER_CONCURRENCY,
-    mail: config.SMTP_URL ? (mailIsRestricted(config) ? "smtp (some recipients)" : "smtp") : "off",
+    mail: mailOn() ? (mailIsRestricted(config) ? "smtp (some recipients)" : "smtp") : "off",
     push: pushProvider?.name ?? "off",
     objectStorage: storage ? "s3" : "off",
     auditStream: auditStreamBucket ? "s3" : "off",
@@ -240,6 +271,7 @@ features.onChange(expireFilms);
 onShutdown(logger, async () => {
   await runner.stop();
   await features.stop();
+  await secrets.stop();
   await db.close();
   await retentionDb?.close();
   await valkey?.quit();

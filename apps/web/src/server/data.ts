@@ -333,6 +333,7 @@ import {
   OpsJobsSchema,
   OpsMessageClubListSchema,
   OpsOverviewSchema,
+  OpsSecretsSchema,
   OpsStatisticsSchema,
   OpsSubjectForumPageSchema,
   OpsSupportCasePageSchema,
@@ -2803,6 +2804,11 @@ export const getOpsStatistics = cache((period: StatisticsPeriod) =>
 export const getOpsStorage = cache(() =>
   apiGet("/api/v1/ops/storage", StorageUseSchema, { nullOn: [403, 404] }),
 );
+/** Keys to services outside and the mail server (P3.47): never their values. */
+export const getOpsSecrets = cache(() =>
+  apiGet("/api/v1/ops/secrets", OpsSecretsSchema, { nullOn: [403, 404] }),
+);
+
 /** The installation's functions, on or off (P3.46). */
 export const getOpsFeatures = cache(() =>
   apiGet("/api/v1/ops/features", OpsFeatureListSchema, { nullOn: [403, 404] }),

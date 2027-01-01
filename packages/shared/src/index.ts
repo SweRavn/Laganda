@@ -113,6 +113,7 @@ export * from "./ops/features.ts";
 export * from "./ops/note.ts";
 export * from "./ops/open-costs.ts";
 export * from "./ops/platform-messages.ts";
+export * from "./ops/secrets.ts";
 export * from "./ops/server-maintenance.ts";
 export * from "./ops/server-updates.ts";
 export * from "./ops/statistics.ts";

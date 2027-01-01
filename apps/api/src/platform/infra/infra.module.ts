@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import type { Logger } from "@laganda/server-kit";
 import type { InstallationFeatures } from "@laganda/server-kit/features";
+import type { InstallationSecrets } from "@laganda/server-kit/installation-secrets";
 import { Global, Inject, Module, type OnApplicationShutdown } from "@nestjs/common";
 
 import { API_CONFIG, type ApiConfig } from "../../config.ts";
@@ -9,6 +10,7 @@ import { APP_LOGGER } from "../logging/app-logger.ts";
 import { createApiDatabase, DATABASE, type OptionalDatabase } from "./database.ts";
 import { createFeatures, FEATURES } from "./features.ts";
 import { createObjectStorage, OBJECT_STORAGE } from "./object-storage.ts";
+import { createSecrets, SECRETS } from "./secrets.ts";
 import { createValkeyClient, VALKEY_CLIENT, type ValkeyClient } from "./valkey.ts";
 
 @Global()
@@ -56,26 +58,43 @@ import { createValkeyClient, VALKEY_CLIENT, type ValkeyClient } from "./valkey.t
         return features;
       },
     },
+    {
+      provide: SECRETS,
+      inject: [API_CONFIG, DATABASE, VALKEY_CLIENT, APP_LOGGER],
+      useFactory: async (
+        config: ApiConfig,
+        db: OptionalDatabase,
+        valkey: ValkeyClient,
+        logger: Logger,
+      ) => {
+        const secrets = createSecrets(config, db, valkey, logger);
+        await secrets.start();
+        return secrets;
+      },
+    },
   ],
-  exports: [DATABASE, FEATURES, FIELD_ENCRYPTION, OBJECT_STORAGE, VALKEY_CLIENT],
+  exports: [DATABASE, FEATURES, FIELD_ENCRYPTION, OBJECT_STORAGE, SECRETS, VALKEY_CLIENT],
 })
 export class InfraModule implements OnApplicationShutdown {
   private readonly db: OptionalDatabase;
   private readonly valkey: ValkeyClient;
   private readonly features: InstallationFeatures;
+  private readonly secrets: InstallationSecrets;
 
   constructor(
     @Inject(DATABASE) db: OptionalDatabase,
     @Inject(VALKEY_CLIENT) valkey: ValkeyClient,
     @Inject(FEATURES) features: InstallationFeatures,
+    @Inject(SECRETS) secrets: InstallationSecrets,
   ) {
     this.db = db;
     this.valkey = valkey;
     this.features = features;
+    this.secrets = secrets;
   }
 
   async onApplicationShutdown(): Promise<void> {
-    await this.features.stop();
+    await Promise.allSettled([this.features.stop(), this.secrets.stop()]);
     await Promise.allSettled([this.db?.close(), this.valkey?.quit()]);
   }
 }

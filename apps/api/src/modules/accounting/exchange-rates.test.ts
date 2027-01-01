@@ -30,7 +30,7 @@ describe("the Riksbank client", () => {
     let headers: Record<string, string> = {};
     const client = new RiksbankClient({
       baseUrl: "https://swea.example/v1/",
-      apiKey: "key",
+      apiKey: () => "key",
       send: (url, h) => {
         asked = url;
         headers = h;

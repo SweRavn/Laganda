@@ -30,6 +30,7 @@ import type { IntegrationsService } from "../../modules/integrations/index.ts";
 import type { MatchCalendarsService } from "../../modules/match-calendars/index.ts";
 import type { MatchMovesService } from "../../modules/match-moves/index.ts";
 import type { MemberImportsService } from "../../modules/members/index.ts";
+import type { MailServerService } from "../../modules/ops-secrets/index.ts";
 import type { PaymentsService } from "../../modules/payments/index.ts";
 import {
   type DataExportJobDeps,
@@ -229,6 +230,18 @@ export function watchTasks(fetcher: WatchesFetcher, logger: Logger): TaskList {
   };
 }
 
+const SwitchPayload = z.object({ switchId: z.uuid() });
+
+export function mailServerTasks(mail: MailServerService): TaskList {
+  return {
+    // A change of mail server (P3.47, ADR 0108): queued with each, two minutes
+    // later. One that was not finished is taken back, here as in the login service.
+    "ops:mail_switch_recover": async (payload) => {
+      await mail.recover(SwitchPayload.parse(payload).switchId);
+    },
+  };
+}
+
 const ExportPayload = z.object({ exportId: z.uuid() });
 
 export function privacyTasks(exports: DataExportJobDeps, erasure: ErasureJobDeps): TaskList {
@@ -301,6 +314,7 @@ export function startApiJobs(options: {
   watches: WatchesFetcher;
   matchCalendars: MatchCalendarsService;
   matchMoves: MatchMovesService;
+  mailServer: MailServerService;
   exports: DataExportJobDeps;
   erasure: ErasureJobDeps;
   logger: Logger;
@@ -326,6 +340,7 @@ export function startApiJobs(options: {
       ...watchTasks(options.watches, options.logger),
       ...matchCalendarTasks(options.matchCalendars, options.logger),
       ...matchMoveTasks(options.matchMoves),
+      ...mailServerTasks(options.mailServer),
       ...privacyTasks(options.exports, options.erasure),
     },
     crontab: API_CRONTAB,

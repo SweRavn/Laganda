@@ -456,6 +456,9 @@ export function noticeLink(input: NoticeInput): string {
     // The installation's functions, on or off (P3.46).
     case "ops_features":
       return "/ops/features";
+    // A key to a service outside, or the mail server (P3.47).
+    case "ops_secrets":
+      return "/ops/secrets";
     // From the operators to the clubs (P3.26 part C).
     case "platform_message":
       return id ? `/me/platform-messages/${id}` : "/";
@@ -537,6 +540,9 @@ export function renderNotice(locale: Locale, input: NoticeInput): NoticeText {
     /** A function of the installation (P3.46), called as on the console's page. */
     feature: message(locale, `opsFeatures.names.${str(p.feature)}`, {}),
     featureOn: str(p.featureOn ?? false),
+    /** A secret of the installation (P3.47), called as on the console's page; and whether `.env` has it. */
+    secret: message(locale, `opsSecrets.names.${str(p.secret)}`, {}),
+    fromEnv: p.source === "env" ? "yes" : "no",
   };
   const key = isNotificationType(input.type) ? input.type : "unknown";
   const title =

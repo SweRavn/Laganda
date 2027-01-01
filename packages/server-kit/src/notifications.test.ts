@@ -82,6 +82,24 @@ describe("notice texts", () => {
     );
   });
 
+  it("say which secret was changed, and never more (P3.47)", () => {
+    const changed = (secret: string, source: string) =>
+      renderNotice("sv", {
+        type: "ops.secret.changed",
+        clubId: null,
+        clubName: null,
+        subjectType: "ops_secrets",
+        subjectId: null,
+        params: { secret, source, value: "never shown" },
+      });
+    expect(changed("RIKSBANK_API_KEY", "console")).toMatchObject({
+      title: "Ändrat på servern: Riksbankens valutakurser",
+      link: "/ops/secrets",
+    });
+    expect(changed("MAIL_SERVER", "env").body).toContain(".env");
+    expect(JSON.stringify(changed("MAIL_SERVER", "console"))).not.toContain("never shown");
+  });
+
   it("say which function was turned on or off (P3.46)", () => {
     const changed = (feature: string, featureOn: boolean) =>
       renderNotice("sv", {
