@@ -4,16 +4,22 @@
 import { readFileSync } from "node:fs";
 
 import { STATISTICS_TOPIC } from "@laganda/shared";
-import { expect, it } from "vitest";
+import { beforeAll, expect, it } from "vitest";
 
 import { namesIn, USE_NAMES_PATH, useNames, useNamesFile } from "./use-names.ts";
 
+// Reads the whole source of the web and the app, once.
+let names: ReturnType<typeof useNames>;
+beforeAll(() => {
+  names = useNames();
+}, 120_000);
+
 it("the committed lists are the source's: run `pnpm statistics:names`", () => {
-  expect(readFileSync(USE_NAMES_PATH, "utf8") === useNamesFile()).toBe(true);
+  expect(readFileSync(USE_NAMES_PATH, "utf8") === useNamesFile(names)).toBe(true);
 });
 
 it("every function is a help topic, and none is the operators' own", () => {
-  const { topics } = useNames();
+  const { topics } = names;
   const help = readFileSync(new URL("../../help/src/topics.ts", import.meta.url), "utf8");
   expect(topics.length).toBeGreaterThan(100);
   expect(topics.filter((topic) => !help.includes(`  "${topic}": {`))).toEqual([]);
