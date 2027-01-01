@@ -10,11 +10,12 @@ import { TRAINING_LANGUAGES } from "@laganda/shared";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { File, UploadType } from "expo-file-system";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 
-import { keepTrainingPictures, keptPicture, type PictureFile } from "../cache/training-pictures.ts";
+import type { PictureFile } from "../cache/training-pictures.ts";
 import { useSession } from "../state/session.tsx";
 import { receiptSize } from "./cash-desk-receipts.ts";
+import { useKeptPictures } from "./kept-pictures.ts";
 import { data, type Schemas, type Scope, useScope } from "./queries.ts";
 
 export type ActivityTrainingPlans = Schemas["ActivityTrainingPlans"];
@@ -64,25 +65,8 @@ export function useTrainingPlans(activityId: string, enabled = true) {
 }
 
 /** Where a picture of the plan is on the phone; all of them are fetched when the plan is shown. */
-export function usePlanPictures(plans: HasVersions | undefined) {
-  const [personId] = useScope();
-  const [, setChanged] = useState(0);
-  const pictures = plans ? planPictures(plans) : [];
-  // The links are new every day: what could not be fetched with the old ones is tried again.
-  const wanted = pictures.map((p) => p.url).join("\n");
-  useEffect(() => {
-    if (!personId || pictures.length === 0) return;
-    let shown = true;
-    void keepTrainingPictures(personId, pictures).then(() => {
-      if (shown) setChanged((n) => n + 1);
-    });
-    return () => {
-      shown = false;
-    };
-    // `pictures` is new at every render; `wanted` is what it says.
-  }, [personId, wanted]);
-  return (id: string): string | null => (personId ? keptPicture(personId, id) : null);
-}
+export const usePlanPictures = (plans: HasVersions | undefined) =>
+  useKeptPictures(plans ? planPictures(plans) : []);
 
 export function usePutTrainingPlans(activityId: string) {
   const { api } = useSession();

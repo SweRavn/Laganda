@@ -5,7 +5,12 @@
 // (app.audience_includes, app.announcement_readable), never row by row.
 
 import { sql, type Tx } from "@laganda/db";
-import type { AnnouncementChannel, AnnouncementStatus, GroupKind } from "@laganda/shared";
+import type {
+  AnnouncementChannel,
+  AnnouncementStatus,
+  GroupKind,
+  TextPicture,
+} from "@laganda/shared";
 
 export interface AnnouncementRow {
   id: string;
@@ -351,4 +356,96 @@ export async function recipients(
     push: counts("push"),
     email: counts("email"),
   };
+}
+
+// --- Pictures in the texts (P3.28, migration 0241) ------------------------------------------
+
+const ids = (list: readonly string[]) => sql`${`{${list.join(",")}}`}::uuid[]`;
+
+export type PictureRow = Omit<TextPicture, "images">;
+
+/** Of these, the announcement's own: by its index, and only asked for a text that has some. */
+export async function picturesOf(
+  tx: Tx,
+  announcementId: string,
+  pictureIds: readonly string[],
+): Promise<PictureRow[]> {
+  const { rows } = await tx.execute<PictureRow & Record<string, unknown>>(sql`
+    SELECT id, status, width, height FROM public.announcement_pictures
+    WHERE announcement_id = ${announcementId}::uuid AND id = ANY (${ids(pictureIds)})`);
+  return rows;
+}
+
+/**
+ * The text has these pictures from now on: the announcement's own, and new
+ * ones that the writer uploaded in the club. Returns how many of them it may
+ * have; only what changes is written.
+ */
+export async function usePictures(
+  tx: Tx,
+  input: { clubId: string; announcementId: string; me: string; pictureIds: readonly string[] },
+): Promise<number> {
+  const { rows } = await tx.execute<{ id: string; kept: boolean }>(sql`
+    SELECT id, announcement_id IS NOT NULL AND unused_since IS NULL AS kept
+    FROM public.announcement_pictures
+    WHERE id = ANY (${ids(input.pictureIds)}) AND club_id = ${input.clubId}::uuid
+      AND (announcement_id = ${input.announcementId}::uuid
+        OR (announcement_id IS NULL AND uploaded_by_person_id = ${input.me}::uuid
+          AND status IN ('processing', 'ready')))
+    FOR UPDATE`);
+  const taken = rows.filter((r) => !r.kept).map((r) => r.id);
+  if (taken.length > 0) {
+    await tx.execute(sql`
+      UPDATE public.announcement_pictures
+      SET announcement_id = ${input.announcementId}::uuid, unused_since = NULL
+      WHERE id = ANY (${ids(taken)})`);
+  }
+  return rows.length;
+}
+
+/** What the text has no longer: deleted by the worker after a day, unless it comes back. */
+export async function dropOtherPictures(
+  tx: Tx,
+  announcementId: string,
+  pictureIds: readonly string[],
+): Promise<void> {
+  await tx.execute(sql`
+    UPDATE public.announcement_pictures SET unused_since = now()
+    WHERE announcement_id = ${announcementId}::uuid AND unused_since IS NULL
+      AND NOT id = ANY (${ids(pictureIds)})`);
+}
+
+export async function uploadsSince(tx: Tx, me: string, since: Date): Promise<number> {
+  const { rows } = await tx.execute<{ n: number }>(sql`
+    SELECT count(*)::int AS n FROM public.announcement_pictures
+    WHERE uploaded_by_person_id = ${me}::uuid AND created_at >= ${since.toISOString()}::timestamptz`);
+  return rows[0]!.n;
+}
+
+export async function insertPicture(
+  tx: Tx,
+  p: { id: string; clubId: string; contentType: string; size: number; uploadedBy: string },
+): Promise<void> {
+  await tx.execute(sql`
+    INSERT INTO public.announcement_pictures (id, club_id, content_type, size, uploaded_by_person_id)
+    VALUES (${p.id}, ${p.clubId}, ${p.contentType}, ${p.size}, ${p.uploadedBy})`);
+}
+
+/** The state of one's own upload, held until the transaction ends. */
+export async function lockUpload(
+  tx: Tx,
+  clubId: string,
+  me: string,
+  pictureId: string,
+): Promise<TextPicture["status"] | undefined> {
+  const { rows } = await tx.execute<{ status: TextPicture["status"] }>(sql`
+    SELECT status FROM public.announcement_pictures
+    WHERE id = ${pictureId}::uuid AND club_id = ${clubId}::uuid
+      AND uploaded_by_person_id = ${me}::uuid FOR UPDATE`);
+  return rows[0]?.status;
+}
+
+export async function markProcessing(tx: Tx, pictureId: string): Promise<void> {
+  await tx.execute(sql`
+    UPDATE public.announcement_pictures SET status = 'processing' WHERE id = ${pictureId}::uuid`);
 }

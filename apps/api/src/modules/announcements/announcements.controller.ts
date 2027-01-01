@@ -6,7 +6,9 @@
 // group.announcements.send or owning the group for a group's,
 // announcement.manage after that); the archive, the composer's counts and
 // what happened to a sent one (counts only, never names). Senders go
-// through the PersonPresenter.
+// through the PersonPresenter. Pictures in the text (P3.28, ADR 0088) are
+// uploaded by whoever may write it, and their links given with the one
+// announcement that has them, to whoever may read that.
 
 import {
   type Announcement,
@@ -20,6 +22,7 @@ import {
   type AnnouncementDetail,
   AnnouncementDetailSchema,
   AnnouncementParamsSchema,
+  AnnouncementPictureParamsSchema,
   type AnnouncementPreview,
   type AnnouncementPreviewInput,
   AnnouncementPreviewInputSchema,
@@ -31,6 +34,10 @@ import {
   CreateAnnouncementSchema,
   GroupAnnouncementsParamsSchema,
   type PersonSummary,
+  type PictureUploadStarted,
+  PictureUploadStartedSchema,
+  type StartTextPictureInput,
+  StartTextPictureSchema,
   type UpdateAnnouncementInput,
   UpdateAnnouncementSchema,
   z,
@@ -52,6 +59,9 @@ import { type AnnouncementRow, AnnouncementsService } from "./announcements.serv
 
 const TAGS = ["announcements"];
 const ArchiveQuerySchema = AnnouncementBoardQuerySchema;
+
+/** One picture after another, by hand. */
+const UPLOADS = { max: 20, timeWindowMs: 60_000 };
 
 const iso = (d: Date | null) => (d ? d.toISOString() : null);
 
@@ -203,7 +213,7 @@ export class AnnouncementsController {
     @Param() params: { clubId: string; announcementId: string },
   ): Promise<AnnouncementDetail> {
     const manage = permits(authz.actor, "announcement.manage", resourceOf(authz, "announcement"));
-    const { row, audience } = await this.announcements.get(
+    const { row, audience, pictures } = await this.announcements.get(
       tenantContext(authz, params.clubId),
       params.announcementId,
     );
@@ -216,6 +226,7 @@ export class AnnouncementsController {
         groupName: e.groupName,
         roleIds: e.roleIds,
       })),
+      pictures,
     };
   }
 
@@ -454,5 +465,83 @@ export class AnnouncementsController {
       groupId: params.groupId,
       audience: body.audience,
     });
+  }
+
+  // --- Pictures in the text ---------------------------------------------------------
+
+  @Endpoint({
+    method: "POST",
+    path: "clubs/:clubId/announcement-pictures",
+    summary: "Start uploading a picture for the text of an announcement of the club",
+    tags: TAGS,
+    access: { permission: "club.announcements.send", resource: "club" },
+    request: { params: ClubParamsSchema, body: StartTextPictureSchema },
+    response: PictureUploadStartedSchema,
+    status: 201,
+    rateLimit: UPLOADS,
+  })
+  startPicture(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: { clubId: string },
+    @Body() body: StartTextPictureInput,
+  ): Promise<PictureUploadStarted> {
+    return this.announcements.startPicture(tenantContext(authz, params.clubId), body);
+  }
+
+  @Endpoint({
+    method: "POST",
+    path: "clubs/:clubId/groups/:groupId/announcement-pictures",
+    summary: "Start uploading a picture for the text of a group's announcement",
+    tags: TAGS,
+    access: { permission: "group.announcements.send", resource: "group" },
+    request: { params: GroupAnnouncementsParamsSchema, body: StartTextPictureSchema },
+    response: PictureUploadStartedSchema,
+    status: 201,
+    rateLimit: UPLOADS,
+  })
+  startGroupPicture(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: { clubId: string; groupId: string },
+    @Body() body: StartTextPictureInput,
+  ): Promise<PictureUploadStarted> {
+    return this.announcements.startPicture(tenantContext(authz, params.clubId), body);
+  }
+
+  @Endpoint({
+    method: "POST",
+    path: "clubs/:clubId/announcements/:announcementId/pictures",
+    summary: "Start uploading a picture for the text of an announcement that is changed",
+    tags: TAGS,
+    access: { permission: "announcement.manage", resource: "announcement" },
+    request: { params: AnnouncementParamsSchema, body: StartTextPictureSchema },
+    response: PictureUploadStartedSchema,
+    status: 201,
+    rateLimit: UPLOADS,
+  })
+  startPictureOf(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: { clubId: string; announcementId: string },
+    @Body() body: StartTextPictureInput,
+  ): Promise<PictureUploadStarted> {
+    return this.announcements.startPicture(tenantContext(authz, params.clubId), body);
+  }
+
+  @Endpoint({
+    method: "POST",
+    path: "clubs/:clubId/announcement-pictures/:pictureId/uploaded",
+    summary: "My picture is uploaded: check it, take place data away and make its images",
+    tags: TAGS,
+    // One's own upload only, which whoever may not write an announcement never has.
+    access: { authenticated: true },
+    request: { params: AnnouncementPictureParamsSchema },
+    response: z.null(),
+    status: 204,
+  })
+  async pictureUploaded(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: { clubId: string; pictureId: string },
+  ): Promise<null> {
+    await this.announcements.completePicture(tenantContext(authz, params.clubId), params.pictureId);
+    return null;
   }
 }

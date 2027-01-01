@@ -24,6 +24,7 @@ import {
 } from "./billing.ts";
 import { mailHandler, type MailHandlerOptions } from "./mail.ts";
 import { notificationsHandler, type NotificationsOptions } from "./notifications/handler.ts";
+import { announcementPicturesHandler } from "./tasks/announcement-pictures.ts";
 import { automationsHandler } from "./tasks/automations.ts";
 import { budgetsHandler } from "./tasks/budgets.ts";
 import { cashDesksHandler } from "./tasks/cash-desks.ts";
@@ -95,6 +96,7 @@ export function createOutboxHandlers(deps: {
     publicPagesHandler(),
     trainingPicturesHandler(),
     forumPicturesHandler(),
+    announcementPicturesHandler(),
     trainingMediaHandler(),
     workoutSharingHandler(),
     developmentPlansHandler(),

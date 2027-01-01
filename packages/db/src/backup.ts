@@ -76,6 +76,11 @@ export const STORED_FILES: readonly { table: string; key: string; stored: string
   },
   { table: "public.forum_pictures", key: "'forum-pictures/' || id", stored: "status = 'ready'" },
   {
+    table: "public.announcement_pictures",
+    key: "'announcement-pictures/' || id",
+    stored: "status = 'ready'",
+  },
+  {
     table: "public.shared_training_pictures",
     key: "'shared-training-pictures/' || id",
     stored: "status = 'ready'",

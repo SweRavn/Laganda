@@ -7,7 +7,7 @@ permissions: group.announcements.send, club.announcements.send
 screens: /clubs/[clubId]/announcements, /clubs/[clubId]/announcements/new, /groups/[groupId]/announcements
 keywords: mailing, newsletter, email everyone, information, schedule, annual meeting
 related: news-and-notifications, chat, write-for-website
-updated: 2026-12-28
+updated: 2027-01-01
 ---
 
 An announcement is right when many people need to know the same thing. To talk with the team, use [the chat](help:chat).
@@ -23,6 +23,18 @@ An announcement is right when many people need to know the same thing. To talk w
 ![The form for an announcement. Here you choose who it is for.](shot:announcement)
 
 > The push notification only says who the announcement is from, never the title or the text.
+
+The buttons above the text make **bold text**, lists and links. The text looks the way it will look to those who read it. You can also paste text from another program.
+
+## Put in a picture {#picture}
+
+1. Place the cursor where the picture should be and choose “Picture”.
+2. Choose a picture, and describe it for those who cannot see it.
+3. Choose “Insert”.
+
+You can also drag or paste a picture. Click the picture in the text and choose “Picture” to change its description or remove it. Ask first if somebody in the picture can be recognised.
+
+The picture is shown on the web and in the app, only to those the announcement is for. The email has the description and a link to the announcement. In the app you write text only. If you change an announcement with pictures there, they stay.
 
 ## Important announcements {#important}
 

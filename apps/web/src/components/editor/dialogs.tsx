@@ -179,6 +179,8 @@ export function PictureDialog({
   onClose: () => void;
   onDone: (picture: { id: string; alt: string } | null) => void;
 }) {
+  /** Pictures are only chosen here; they were added elsewhere, with what they show. */
+  const only = config.upload === null;
   const [id, setId] = useState(chosen?.id ?? null);
   const [alt, setAlt] = useState(chosen?.alt ?? "");
   const [file, setFile] = useState<File | null>(null);
@@ -211,7 +213,7 @@ export function PictureDialog({
   };
   useEffect(() => {
     closed.current = false;
-    if (given) take(given);
+    if (given && !only) take(given);
     return () => {
       closed.current = true;
     };
@@ -228,6 +230,7 @@ export function PictureDialog({
       picture = answer.id;
     }
     if (!picture) return setError(texts.pictureNone);
+    if (only) return onDone({ id: picture, alt: "" });
     describePicture(config, picture, words);
     onDone({ id: picture, alt: words });
   };
@@ -247,25 +250,29 @@ export function PictureDialog({
         ) : null
       ) : (
         <>
-          <label className="block text-sm">
-            {texts.pictureChoose}
-            <input
-              ref={chooser}
-              type="file"
-              accept={config.types.join(",")}
-              className="mt-1 block text-sm"
-              onChange={(event) => {
-                const [image] = Array.from(event.target.files ?? []);
-                if (image) take(image);
-              }}
-              data-testid="editor-picture-file"
-            />
-          </label>
+          {only ? null : (
+            <label className="block text-sm">
+              {texts.pictureChoose}
+              <input
+                ref={chooser}
+                type="file"
+                accept={config.types.join(",")}
+                className="mt-1 block text-sm"
+                onChange={(event) => {
+                  const [image] = Array.from(event.target.files ?? []);
+                  if (image) take(image);
+                }}
+                data-testid="editor-picture-file"
+              />
+            </label>
+          )}
           {file && file === given ? <p className="text-sm">{file.name || texts.picture}</p> : null}
-          <p className="text-xs text-muted">{`${texts.pictureHelp} ${config.rule}`}</p>
+          <p className={only ? "text-sm" : "text-xs text-muted"}>
+            {only ? config.rule : `${texts.pictureHelp} ${config.rule}`}
+          </p>
           {known.length > 0 ? (
             <fieldset>
-              <legend className="text-sm">{texts.pictureKnown}</legend>
+              <legend className="text-sm">{only ? texts.pictureChoose : texts.pictureKnown}</legend>
               <div className="mt-1 flex flex-wrap gap-2">
                 {known.map((p, i) => (
                   <button
@@ -292,16 +299,18 @@ export function PictureDialog({
           ) : null}
         </>
       )}
-      <label className="block text-sm">
-        {texts.alt}
-        <input
-          value={alt}
-          onChange={(event) => setAlt(event.target.value)}
-          maxLength={300}
-          className={input}
-          data-testid="editor-picture-alt"
-        />
-      </label>
+      {only ? null : (
+        <label className="block text-sm">
+          {texts.alt}
+          <input
+            value={alt}
+            onChange={(event) => setAlt(event.target.value)}
+            maxLength={300}
+            className={input}
+            data-testid="editor-picture-alt"
+          />
+        </label>
+      )}
       <Problem>{error}</Problem>
       <div className="flex flex-wrap justify-end gap-2">
         {chosen ? (
@@ -317,9 +326,16 @@ export function PictureDialog({
         <button type="button" className={secondary} onClick={onClose}>
           {texts.cancel}
         </button>
-        <button type="submit" className={primary} disabled={busy} data-testid="editor-picture-done">
-          {busy ? texts.uploading : chosen ? texts.done : texts.insert}
-        </button>
+        {only && known.length === 0 ? null : (
+          <button
+            type="submit"
+            className={primary}
+            disabled={busy}
+            data-testid="editor-picture-done"
+          >
+            {busy ? texts.uploading : chosen ? texts.done : texts.insert}
+          </button>
+        )}
       </div>
     </Dialog>
   );

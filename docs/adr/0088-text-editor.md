@@ -1,6 +1,6 @@
 # 0088 — One text editor, with pictures in the text
 
-**Status:** Accepted (decided 2026-12-26; P3.28, part A built). Builds on ADR
+**Status:** Accepted (decided 2026-12-26; P3.28, parts A and B built). Builds on ADR
 0027 (web budgets), 0028 (the app), 0053 (the Markdown subset), 0055 (web
 forms), 0061 (pictures), 0077 (public pages) and 0078 (exercises).
 
@@ -75,3 +75,40 @@ own that must agree with the first.
   released.
 - The editor has no nested lists, tables or underlining, since the subset has
   none. Pasted ones become flat lists and paragraphs.
+
+## As built: part B, announcements and posts (2027-01-01)
+
+- **Announcements have a table of their own, `announcement_pictures`.** A
+  common one for all texts was considered. It would need one rule for who may
+  read a picture that knows every kind of text, or a picture's owner would be
+  a type and an ID without a foreign key. With a table per kind the picture
+  goes with its announcement (`ON DELETE CASCADE`), and the only thing that
+  hands out its links is the code that has just let somebody read the
+  announcement. Posts need none: they have `public_pictures`, with who is in
+  them. Part C decides again for documents, and for the same reasons.
+- **Which pictures a text may have** is checked when it is saved: the
+  announcement's own, or those its writer uploaded in the club and has not
+  used. Another announcement's, person's or club's picture is refused with the
+  same answer as one that does not exist.
+- **Posts' pictures are still added under "Pictures"**, where the writer
+  answers who can be recognised (ADR 0077); the editor's button puts one of
+  the post's pictures at the cursor. An image that is pasted there is not
+  uploaded past that question: the dialog says where pictures are added. A new
+  post is saved first, as before. An announcement that becomes a post leaves
+  its pictures behind, since nobody has said who is in them.
+- **A post's text holds a picture's ID and no description.** The description
+  is the picture's own and is checked with it. The API takes out the lines of
+  pictures that this reader is not shown, so withdrawing a consent reaches the
+  text with no change to it.
+- **Names after "@"** are suggested in the editor as in the plain field, from
+  the same list, and are stored as the same text.
+- **Changing an announcement** is done on the page where it is read, so the
+  editor is fetched there only when the field is used (`load="focus"`).
+- **No headings** in announcements and posts: short texts under a title of
+  their own. A heading that an older text has is kept and shown.
+- **Emails** have the description in the picture's place and the link to the
+  announcement; push has no text, as before.
+- **In the app** the pictures are shown where the text has them. Those of
+  announcements are kept on the phone as the training plans' are; a post's are
+  not, since who may see it can change. The app's plain field shows a
+  picture's line and says to leave it; saving there keeps the pictures.

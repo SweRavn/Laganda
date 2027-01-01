@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // A new match report or post of a team (P3.11 part B). A report starts with
 // its match; an announcement may be the start of a post, to be rewritten.
-import { isUuid, type PublicPostKind, uuidv7 } from "@laganda/shared";
+import { isUuid, type PublicPostKind, replacePictures, uuidv7 } from "@laganda/shared";
 import { formatDateTime } from "@laganda/ui";
 import { RowLink } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
@@ -66,7 +66,8 @@ export default async function NewGroupPostPage({ params, searchParams }: Props) 
           activityId={activityId}
           announcementId={from?.id ?? null}
           title={from?.title ?? ""}
-          body={from?.body ?? ""}
+          // Its pictures stay with the announcement: nobody has said who is in them.
+          body={replacePictures(from?.body ?? "", () => null)}
           roster={rosterOf(members?.items ?? [])}
           send="new"
           reach={{

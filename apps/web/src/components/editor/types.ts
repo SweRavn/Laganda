@@ -40,8 +40,13 @@ export interface EditorTexts {
   tooLong: string;
 }
 export interface EditorPictures {
-  /** Where an image is posted (`file`, `csrf`); answers `{ pictureId }` or `{ error }`. */
-  upload: string;
+  /**
+   * Where an image is posted (`file`, `csrf`); answers `{ pictureId }` or
+   * `{ error }`. Null: the text has only pictures that are added elsewhere on
+   * the page (a post's, with who is in them), and that say themselves what
+   * they show.
+   */
+  upload: string | null;
   types: readonly string[];
   maxBytes: number;
   /** Those the texts can have already. */

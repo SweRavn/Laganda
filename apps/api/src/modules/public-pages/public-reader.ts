@@ -25,6 +25,7 @@ import {
   type PublicSquad,
   themeColours,
   withNames,
+  withPicturesOf,
 } from "@laganda/shared";
 
 import type { PublicContentScope } from "../../platform/domain/public-content.ts";
@@ -260,8 +261,12 @@ export class PublicReader {
       slug: post.slug,
       kind: post.kind,
       title: post.title,
+      // Only the pictures that are shown now: the others are not in the text either.
       body: withNames(
-        post.body,
+        withPicturesOf(
+          post.body,
+          post.pictures.map((p) => p.id),
+        ),
         post.people.map((p) => (p === null ? null : this.people.name(p))),
         someone,
       ),

@@ -181,11 +181,23 @@ test("a leader writes a report with a picture, in the browser's own words", asyn
   await loginAs(page, PERSONAS.erik, { returnTo: `/groups/${GROUPS.svkF2017}/public-posts` });
   await page.getByTestId("new-blog").click();
   await page.getByTestId("post-title").fill("Träningen i tisdags");
-  const body = page.getByTestId("post-body");
-  await body.pressSequentially("Vi övade serve. @Els");
+  const editor = page.getByTestId("editor-body");
+  await expect(editor).toHaveAttribute("data-editor", "on");
+  await editor.getByRole("textbox").pressSequentially("Först uppvärmning.");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("Vi övade serve. @Els");
   await page.getByTestId("mention-suggestion").first().click();
-  await body.pressSequentially("var modig.");
-  await expect(body).toHaveValue("Vi övade serve. @Elsa Lindqvist var modig.");
+  await page.keyboard.type("var modig.");
+  const stored = page.locator('textarea[name="body"]');
+  await expect(stored).toHaveValue(
+    "Först uppvärmning.\n\nVi övade serve. @Elsa Lindqvist var modig.",
+  );
+  // Pictures come when it is saved: the button says so.
+  await page.getByTestId("editor-body-picture").click();
+  const dialog = page.getByTestId("editor-picture-dialog");
+  await expect(dialog).toContainText("Spara inlägget först");
+  await expect(dialog.getByTestId("editor-picture-file")).toHaveCount(0);
+  await page.keyboard.press("Escape");
   await page.getByTestId("post-save").click();
   await expect(page.getByTestId("post-state")).toHaveAttribute("data-status", "draft");
   await page.getByTestId("picture-file").setInputFiles(PICTURE);
@@ -206,6 +218,18 @@ test("a leader writes a report with a picture, in the browser's own words", asyn
   expect((await box.boundingBox())!.x).toBeGreaterThan(before);
   await page.getByTestId("face-save").click();
   await expect(page.getByTestId("notice")).toBeVisible();
+  // Put in the text, between its paragraphs: what it shows is said by the picture.
+  await expect(editor).toHaveAttribute("data-editor", "on");
+  await editor.getByRole("textbox").locator("p").first().click();
+  await page.keyboard.press("End");
+  await page.getByTestId("editor-body-picture").click();
+  await dialog.getByTestId("editor-picture-known").click();
+  await expect(dialog.getByTestId("editor-picture-alt")).toHaveCount(0);
+  await dialog.getByTestId("editor-picture-done").click();
+  await expect(editor.getByRole("img", { name: "Bollar i ett nät" })).toBeVisible();
+  await expect(stored).toHaveValue(
+    /^Först uppvärmning\.\n\n!\[\]\(picture:[0-9a-f-]{36}\)\n\nVi övade serve\. @Elsa Lindqvist/,
+  );
   await page.getByTestId("post-send").click();
   await expect(page.getByTestId("post-state")).toHaveAttribute("data-status", "published", {
     timeout: 45_000,
@@ -215,6 +239,13 @@ test("a leader writes a report with a picture, in the browser's own words", asyn
   expect((await outside.goto(path))?.status()).toBe(200);
   await expect(outside.getByTestId("public-post-page")).toContainText("Elsa var modig");
   expect(await outside.content()).not.toContain("Lindqvist");
+  // Where the text has it, once, and nothing of the editor for whoever reads.
+  await expect(outside.getByTestId("public-picture")).toHaveCount(1);
+  await expect(outside.locator("p:has-text('uppvärmning') + img")).toHaveAttribute(
+    "alt",
+    "Bollar i ett nät",
+  );
+  expect(await outside.content()).not.toMatch(/picture:|ca-editor/);
   // Taken away: gone at the next request.
   await page.getByTestId("post-withdraw-open").click();
   await page.getByTestId("post-withdraw").click();
@@ -247,7 +278,7 @@ test("what a member wrote waits for a leader, who publishes what they have read"
   await loginAs(johan, PERSONAS.johan, { returnTo: new URL(address).pathname });
   await johan.getByTestId("post-title").fill("Så laddar vi om");
   // Contact details: somebody else has to read it, though Johan may publish himself.
-  await johan.getByTestId("post-body").fill("Mejla lag@example.com om du vill vara med.");
+  await johan.locator('textarea[name="body"]').fill("Mejla lag@example.com om du vill vara med.");
   await johan.getByTestId("post-save").click();
   await expect(johan.getByTestId("post-state")).toHaveAttribute("data-status", "draft");
   await johan.getByTestId("post-send").click();

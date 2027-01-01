@@ -1809,6 +1809,32 @@ describe("announcements (P2.3)", () => {
     expect(pushed).not.toContain("Planen");
   });
 
+  it("has of a picture in the text what it shows, and never its address (P3.28)", async () => {
+    const x = await team();
+    const id = await announcement(x);
+    const [described, bare] = [uuidv7(), uuidv7()];
+    await t.query("admin", "UPDATE announcements SET body = $2 WHERE id = $1", [
+      id,
+      `Hit:\n\n![Kartan till hallen](picture:${described})\n\n![](picture:${bare})\n\nVälkomna!`,
+    ]);
+    const event = await publish(x.club, "announcement.sent", {
+      clubId: x.club,
+      announcementId: id,
+    });
+    await outbox.dispatch(t.db, event, [handler(noon())]);
+    const { deps, mail, push } = delivery();
+    const later = new Date(Math.max(Date.now(), noon().getTime()) + 1000);
+    await deliverEmails(deps, later);
+    await deliverPush(deps, later);
+    const { text } = mail.sent.find((m) => m.to.includes(x.mikael.slice(-12)))!;
+    expect(text).toContain(
+      "Hit:\n\n[Picture: Kartan till hallen]\n\n[A picture, see the announcement]\n\nVälkomna!",
+    );
+    expect(text).toContain(`/announcements/${id}`);
+    for (const sent of [text, JSON.stringify(push.sent)])
+      expect(sent).not.toMatch(new RegExp(`picture:|${described}|${bare}`));
+  });
+
   it("emails an important one whatever the category setting", async () => {
     const x = await team();
     await t.query(

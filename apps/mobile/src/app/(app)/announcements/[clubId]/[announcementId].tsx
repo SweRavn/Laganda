@@ -8,6 +8,7 @@ import { useEffect } from "react";
 import { View } from "react-native";
 import { useTranslations } from "use-intl";
 
+import { useKeptPictures } from "../../../../api/kept-pictures.ts";
 import {
   useAnnouncement,
   useMarkAnnouncementRead,
@@ -16,6 +17,7 @@ import {
 import { DataAge } from "../../../../components/data-age.tsx";
 import { ErrorView } from "../../../../components/error-view.tsx";
 import { FormError, formErrorsOf, useOnline } from "../../../../components/form.tsx";
+import { KeptPicture } from "../../../../components/kept-picture.tsx";
 import { Markdown } from "../../../../components/markdown.tsx";
 import { PersonName } from "../../../../components/person-name.tsx";
 import { useIdParam } from "../../../../components/route-id.ts";
@@ -39,6 +41,11 @@ function AnnouncementView({ clubId, announcementId }: { clubId: string; announce
   const { mutate } = useMarkAnnouncementRead();
   const withdraw = useWithdrawAnnouncement(clubId, announcementId);
   const online = useOnline();
+  // From before there were any (this phone's own copy, or an older server): none.
+  const pictures = detail.data?.pictures ?? [];
+  const kept = useKeptPictures(
+    pictures.flatMap((p) => (p.images ? [{ id: p.id, url: p.images.large }] : [])),
+  );
   const unread = detail.data?.announcement.status === "sent" && !detail.data.announcement.read;
   useEffect(() => {
     if (unread) mutate({ clubId, announcementId });
@@ -74,7 +81,14 @@ function AnnouncementView({ clubId, announcementId }: { clubId: string; announce
         {a.sender ? <PersonName avatar="xs" person={a.sender} /> : null}
         <Muted>{meta.join(" · ")}</Muted>
       </View>
-      <Markdown source={a.body} testID="announcement-body" />
+      <Markdown
+        source={a.body}
+        testID="announcement-body"
+        picture={(id, alt) => {
+          const picture = pictures.find((p) => p.id === id);
+          return picture ? <KeptPicture picture={{ ...picture, alt }} kept={kept} /> : null;
+        }}
+      />
       {a.canManage && a.status !== "withdrawn" ? (
         <View style={{ gap: theme.space(2) }}>
           {a.status !== "sent" ? <Muted>{t(`announcements.statuses.${a.status}`)}</Muted> : null}

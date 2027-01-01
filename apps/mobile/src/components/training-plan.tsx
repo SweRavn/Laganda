@@ -10,7 +10,6 @@ import {
   trainingVersionMinutes,
   videoHost,
 } from "@laganda/shared";
-import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Linking, Pressable, View } from "react-native";
@@ -23,6 +22,7 @@ import {
   useTrainingPlans,
 } from "../api/training.ts";
 import { useTheme } from "../theme.ts";
+import { KeptPicture } from "./kept-picture.tsx";
 import { Markdown } from "./markdown.tsx";
 import { Text } from "./text.tsx";
 import { Body, Button, Heading, Muted, Row, Section } from "./ui.tsx";
@@ -138,48 +138,6 @@ function useLargeText() {
   return theme.type.body + 3;
 }
 
-function PlanPicture({ picture, kept }: { picture: TrainingPicture; kept: Kept }) {
-  const t = useTranslations();
-  const theme = useTheme();
-  const uri = kept(picture.id);
-  if (!picture.images && !uri)
-    return (
-      <Muted testID={`picture-waiting-${picture.id}`}>
-        {t(picture.status === "failed" ? "training.pictureFailed" : "training.pictureProcessing")}
-      </Muted>
-    );
-  const ratio = picture.width && picture.height ? picture.width / picture.height : 4 / 3;
-  // The same room before and after it is here, so that the text does not move.
-  return (
-    <View
-      style={{
-        width: "100%",
-        aspectRatio: ratio,
-        borderRadius: 8,
-        overflow: "hidden",
-        backgroundColor: theme.colors.surface,
-        justifyContent: "center",
-      }}
-    >
-      {uri ? (
-        <Image
-          source={{ uri }}
-          contentFit="contain"
-          // Already a file on the phone: not stored once more.
-          cachePolicy="memory"
-          accessibilityLabel={picture.alt ?? t("training.altMissing")}
-          style={{ width: "100%", height: "100%" }}
-          testID={`training-picture-${picture.id}`}
-        />
-      ) : (
-        <Muted style={{ textAlign: "center" }} testID={`picture-missing-${picture.id}`}>
-          {t("training.plan.offlinePicture")}
-        </Muted>
-      )}
-    </View>
-  );
-}
-
 /** What it builds on; of what another club `shared`, also whose it is. */
 function Credits({ credits, shared }: { credits: Version["credits"]; shared: boolean }) {
   const t = useTranslations();
@@ -219,14 +177,14 @@ function ExerciseBody({
   const inText = (id: string, alt: string) => {
     const picture = pictures.find((p) => p.id === id);
     return picture ? (
-      <PlanPicture picture={{ ...picture, alt: alt || picture.alt }} kept={kept} />
+      <KeptPicture picture={{ ...picture, alt: alt || picture.alt }} kept={kept} />
     ) : null;
   };
   return (
     <View style={{ gap: theme.space(3) }}>
       {content.purpose ? <Markdown source={content.purpose} size={size} picture={inText} /> : null}
       {trainingPicturesBeside(content, pictures).map((p) => (
-        <PlanPicture key={p.id} picture={p} kept={kept} />
+        <KeptPicture key={p.id} picture={p} kept={kept} />
       ))}
       {texts.map((name) => (
         <View key={name} style={{ gap: theme.space(1) }}>

@@ -18,6 +18,7 @@ import {
   ApprovePostSchema,
   mentionedIds,
   mentionToken,
+  pictureReferences,
   POST_REACHES,
   type PostReach,
   PUBLIC_POST_PICTURE_SIZES,
@@ -38,9 +39,11 @@ import {
   ReturnPostSchema,
   type ReviewPictureInput,
   ReviewPictureSchema,
+  storedPostText,
   type SubmitPostInput,
   SubmitPostSchema,
   widensReach,
+  withPicturesOf,
 } from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
@@ -286,11 +289,12 @@ export class PublicPostsService {
         mentions.filter((m) => m.postId === post.id).map((m) => [m.token, m.personId]),
       );
       // As typed now: a merged person's old token becomes who they are.
+      const own = pictures.filter((p) => p.postId === post.id).map((p) => p.id);
       const text = (body: string) =>
         mentionedIds(body).reduce(
           (result, token) =>
             result.replaceAll(mentionToken(token), mentionToken(people.get(token) ?? "")),
-          body,
+          withPicturesOf(body, own),
         );
       const body = text(post.body);
       const pending = post.pending && { ...post.pending, body: text(post.pending.body) };
@@ -411,7 +415,16 @@ export class PublicPostsService {
       const reach = data.reach ?? post?.reach ?? "public";
       if (post?.kind === "match_report" && reach !== "public") throw new DomainError("not_allowed");
       const shown = post?.pending ?? post;
-      const same = shown?.title === data.title && shown.body === data.body;
+      // A picture's line names one of the post's own; the picture says itself what it shows.
+      const written = [data.body, shown?.body ?? "", post?.body ?? ""];
+      const own =
+        post && written.some((text) => pictureReferences(text).length > 0)
+          ? (await repo.picturesOf(tx, [postId])).map((p) => p.id)
+          : [];
+      const body = storedPostText(data.body, own);
+      const isNow = (now: { title: string; body: string } | null) =>
+        now?.title === data.title && storedPostText(now.body, own) === body;
+      const same = isNow(shown);
       if (post && same && post.activityId === data.activityId && post.reach === reach) {
         return this.view(tx, context, post, access);
       }
@@ -447,21 +460,36 @@ export class PublicPostsService {
         if ((await repo.postsSince(tx, me, since)) >= PUBLIC_POSTS_PER_DAY) {
           throw new DomainError("public_post_limit");
         }
-        const row = { ...data, reach, sectionId, id: postId, clubId, groupId, authorPersonId: me };
+        const row = {
+          ...data,
+          body,
+          reach,
+          sectionId,
+          id: postId,
+          clubId,
+          groupId,
+          authorPersonId: me,
+        };
         if (!(await repo.insertPost(tx, row))) throw new DomainError("not_found");
       } else if (post.status === "published") {
         // What is shown stays until the change has passed.
-        const back = post.title === data.title && post.body === data.body;
+        const back = isNow(post);
         await repo.setPending(
           tx,
           postId,
-          back ? null : { title: data.title, body: data.body, status: "draft" },
+          back ? null : { title: data.title, body, status: "draft" },
         );
       } else {
         if (widensReach(post.reach, reach)) await repo.forgetReviews(tx, postId);
         // A team that has moved since keeps the section the post was written for.
         const section = post.reach === reach ? post.sectionId : sectionId;
-        await repo.setText(tx, postId, { ...data, reach, sectionId: section, status: "draft" });
+        await repo.setText(tx, postId, {
+          ...data,
+          body,
+          reach,
+          sectionId: section,
+          status: "draft",
+        });
       }
       const next = (await repo.findPost(tx, clubId, postId))!;
       await repo.replaceMentions(tx, clubId, postId, [

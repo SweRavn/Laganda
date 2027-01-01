@@ -14,6 +14,7 @@ import {
   publicPictureKey,
   type ReportPostInput,
   ReportPostSchema,
+  withPicturesOf,
 } from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
@@ -158,15 +159,19 @@ export class InsidePostsService {
       const people = new Map(
         (await posts.mentionsOf(tx, [postId])).map((m) => [m.token, m.personId]),
       );
-      // A merged person's old token becomes who they are now.
-      const body = mentionedIds(post.body).reduce(
-        (text, token) =>
-          text.replaceAll(mentionToken(token), mentionToken(people.get(token) ?? "")),
-        post.body,
-      );
       const pictures = this.pictures(
         await inside.shownPictures(tx, clubId, [postId], false),
         LARGE,
+      );
+      // A merged person's old token becomes who they are now; a picture that is
+      // not shown (any more) is not in the text either.
+      const body = mentionedIds(post.body).reduce(
+        (text, token) =>
+          text.replaceAll(mentionToken(token), mentionToken(people.get(token) ?? "")),
+        withPicturesOf(
+          post.body,
+          pictures.map((p) => p.picture.id),
+        ),
       );
       return {
         ...post,

@@ -10,11 +10,12 @@ import { BackLink, openerClass } from "@laganda/ui/links";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { ActionForm, secondaryButtonClass } from "../../../../../../components/action-form.tsx";
-import { AnnouncementComposer } from "../../../../../../components/announcements.tsx";
+import { AnnouncementComposer } from "../../../../../../components/announcement-composer.tsx";
+import { AnnouncementText } from "../../../../../../components/announcements.tsx";
 import { AudienceText } from "../../../../../../components/documents.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
-import { Markdown } from "../../../../../../components/markdown.tsx";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
+import { RefreshWhile } from "../../../../../../components/refresh-while.tsx";
 import { ShowOnWebsiteLink } from "../../../../../../components/write-post-link.tsx";
 import {
   getAnnouncement,
@@ -99,7 +100,8 @@ export default async function AnnouncementPage({ params, searchParams }: Props) 
       <FormError code={query.error} />
       {query.saved ? <Notice>{t("announcements.saved")}</Notice> : null}
       <article className="max-w-prose">
-        <Markdown source={a.body} testId="announcement-body" />
+        {detail.pictures.some((p) => p.status === "processing") ? <RefreshWhile /> : null}
+        <AnnouncementText detail={detail} />
       </article>
       {manage && a.status === "sent" ? (
         <ShowOnWebsiteLink clubId={clubId} groupId={a.groupId} announcementId={a.id} />
@@ -171,6 +173,7 @@ export default async function AnnouncementPage({ params, searchParams }: Props) 
                   audience={detail.audience}
                   groups={groups}
                   roles={roles?.items ?? null}
+                  pictures={detail.pictures}
                 />
               </div>
             </details>

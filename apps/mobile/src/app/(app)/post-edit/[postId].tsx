@@ -9,6 +9,7 @@ import {
   matchScore,
   mentionLabels,
   personLabel,
+  pictureReferences,
   type PostReach,
   PUBLIC_POST_BODY_MAX,
   PUBLIC_POST_PICTURES_MAX,
@@ -318,7 +319,10 @@ function PostEdit({
         <View>
           <DraftTextField
             label={t("publicPosts.text")}
-            hint={t("publicPosts.textHint")}
+            hint={[
+              t("publicPosts.textHint"),
+              ...(pictureReferences(post.text).length > 0 ? [t("editor.pictureLines")] : []),
+            ].join(" ")}
             value={post.text}
             onChange={(value) => local.write(start, { text: value })}
             multiline

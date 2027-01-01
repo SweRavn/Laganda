@@ -20,6 +20,7 @@ import {
   useState,
 } from "react";
 
+import { MentionNames, type Mentions, namesAt } from "./mentions.tsx";
 import type * as Runtime from "./runtime.ts";
 import type { Shared, Words } from "./types.ts";
 
@@ -74,6 +75,8 @@ export function TextEditor({
   headings = false,
   pictures = false,
   settings = false,
+  mentions,
+  describedBy,
   load = "page",
   className,
 }: {
@@ -87,6 +90,10 @@ export function TextEditor({
   /** The text can have the form's pictures (EditorProvider's). */
   pictures?: boolean;
   settings?: boolean;
+  /** The names that are suggested after "@". */
+  mentions?: Mentions;
+  /** The ID of the page's own text on what to write. */
+  describedBy?: string;
   /** `page`: a page for writing. `focus`: only when the field is used. */
   load?: "page" | "focus";
   className: string;
@@ -101,6 +108,28 @@ export function TextEditor({
   const [Editor, setEditor] = useState(load === "page" ? runtime : null);
   const [textarea, setTextarea] = useState<HTMLTextAreaElement | null>(null);
 
+  const [found, setFound] = useState<{
+    typed: number;
+    names: string[];
+    put: (typed: number, text: string) => void;
+  } | null>(null);
+  /** What stands before the cursor; `put` writes instead of the last signs of it. */
+  const look = (before: string | null, put: (typed: number, text: string) => void) => {
+    const at = before !== null && mentions ? namesAt(before, mentions.names) : null;
+    setFound(at && { ...at, put });
+  };
+  const lookInField = () => {
+    const field = area.current;
+    if (!field || !mentions || state === "on") return;
+    look(field.value.slice(0, field.selectionStart), (typed, text) => {
+      const to = field.selectionStart;
+      field.focus();
+      field.setRangeText(text, to - typed, to, "end");
+      // The form's guard and draft hear of it as if it were typed.
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  };
+
   const start = async () => {
     try {
       setEditor(await fetchEditor(shared.locale));
@@ -110,12 +139,24 @@ export function TextEditor({
   };
   useEffect(() => {
     if (load === "page" || document.activeElement === area.current) void start();
+    // What was written before the script ran is suggested for too (a slow phone).
+    const frame = requestAnimationFrame(() => {
+      if (document.activeElement === area.current) lookInField();
+    });
+    return () => cancelAnimationFrame(frame);
   }, []);
   useLayoutEffect(() => setTextarea(area.current), []);
 
   const on = state === "on";
   return (
-    <div className="text-sm" data-testid={`editor-${name}`} data-editor={state}>
+    <div
+      className="text-sm"
+      data-testid={`editor-${name}`}
+      data-editor={state}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") setFound(null);
+      }}
+    >
       <label id={`${id}-label`} htmlFor={id}>
         {label}
       </label>
@@ -130,6 +171,7 @@ export function TextEditor({
             words={Editor.words}
             headings={headings}
             settings={settings}
+            {...(mentions ? { onCursor: look } : {})}
             onReady={() => setState("on")}
           />
         ) : load === "page" && state !== "failed" ? (
@@ -146,10 +188,25 @@ export function TextEditor({
           className={on ? "sr-only" : `${className} block border-0`}
           tabIndex={on ? -1 : undefined}
           aria-hidden={on || undefined}
-          aria-describedby={state === "failed" ? `${id}-hint` : undefined}
+          aria-describedby={
+            [describedBy, state === "failed" ? `${id}-hint` : null].filter(Boolean).join(" ") ||
+            undefined
+          }
           onFocus={on ? undefined : () => void start()}
+          onInput={mentions && !on ? lookInField : undefined}
+          onClick={mentions && !on ? lookInField : undefined}
         />
       </div>
+      {found && mentions ? (
+        <MentionNames
+          names={found.names}
+          label={mentions.label}
+          onChoose={(chosen) => {
+            found.put(found.typed, `${chosen} `);
+            setFound(null);
+          }}
+        />
+      ) : null}
       {state === "failed" ? (
         <p id={`${id}-hint`} className="text-xs text-muted">
           {shared.hint}

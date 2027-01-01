@@ -5,6 +5,7 @@ import type { PersonReference } from "../../platform/domain/person-references.ts
 export const ANNOUNCEMENT_PERSON_REFERENCES: readonly PersonReference[] = [
   { table: "public.announcements", column: "created_by_person_id", clubScoped: true },
   { table: "public.announcements", column: "withdrawn_by_person_id", clubScoped: true },
+  { table: "public.announcement_pictures", column: "uploaded_by_person_id", clubScoped: true },
   {
     table: "public.announcement_reads",
     column: "person_id",

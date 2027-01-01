@@ -153,9 +153,13 @@ test("emoji in an announcement's title and text, from the panel to the board", a
   await title.evaluate((el: HTMLInputElement) => el.setSelectionRange(3, 3));
   await pick("title", "tummen upp");
   await expect(title).toHaveValue("Hej👍 igen");
-  await composer.getByLabel("Text").fill("Vi ses");
-  await pick("body", "tummen upp");
-  await expect(composer.getByLabel("Text")).toHaveValue("Vi ses👍");
+  // The text has the editor, with the same panel in its toolbar.
+  await expect(composer.getByTestId("editor-body")).toHaveAttribute("data-editor", "on");
+  await composer.getByTestId("editor-body").getByRole("textbox").pressSequentially("Vi ses");
+  await composer.getByTestId("editor-body-emoji").click();
+  await page.getByTestId("emoji-search").fill("tummen upp");
+  await page.getByTestId("emoji-option").first().click();
+  await expect(composer.locator('textarea[name="body"]')).toHaveValue("Vi ses👍");
   // A draft: nobody else sees it.
   await composer.getByTestId("draft-announcement").click();
   await expect(page).toHaveURL(/\/announcements\/[0-9a-f-]{36}/);

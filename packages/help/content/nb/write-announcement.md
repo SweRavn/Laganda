@@ -7,7 +7,7 @@ permissions: group.announcements.send, club.announcements.send
 screens: /clubs/[clubId]/announcements, /clubs/[clubId]/announcements/new, /groups/[groupId]/announcements
 keywords: utsending, nyhetsbrev, e-post til alle, informasjon, planlegge, årsmøte
 related: news-and-notifications, chat, write-for-website
-updated: 2026-12-28
+updated: 2027-01-01
 ---
 
 En kunngjøring passer når mange skal vite det samme. Vil du snakke med laget, bruker du [chatten](help:chat).
@@ -23,6 +23,18 @@ En kunngjøring passer når mange skal vite det samme. Vil du snakke med laget, 
 ![Skjemaet for en kunngjøring. Her velger du hvem den er for.](shot:announcement)
 
 > Pushvarselet viser bare hvem kunngjøringen er fra, aldri overskriften eller teksten.
+
+Med knappene over teksten lager du **fet skrift**, lister og lenker. Teksten ser ut slik den blir for den som leser. Du kan også lime inn tekst fra et annet program.
+
+## Sett inn et bilde {#picture}
+
+1. Sett markøren der bildet skal stå, og velg «Bilde».
+2. Velg et bilde, og beskriv det for den som ikke ser det.
+3. Velg «Sett inn».
+
+Du kan også dra eller lime inn et bilde. Klikk på bildet i teksten og velg «Bilde» hvis du vil endre beskrivelsen eller fjerne det. Spør først hvis noen på bildet kan kjennes igjen.
+
+Bildet vises på nettet og i appen, bare for dem kunngjøringen er for. I e-posten står beskrivelsen og en lenke til kunngjøringen. I appen skriver du bare tekst. Endrer du en kunngjøring med bilder der, blir de værende.
 
 ## Viktige kunngjøringer {#important}
 

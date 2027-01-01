@@ -45,6 +45,7 @@ export function EditorSurface({
   words,
   headings,
   settings,
+  onCursor,
   onReady,
 }: {
   /** The textarea's; its label's is `<id>-label`. */
@@ -57,6 +58,8 @@ export function EditorSurface({
   words: Words;
   headings: boolean;
   settings: boolean;
+  /** What stands before the cursor in its paragraph, and what writes instead of the end of it. */
+  onCursor?: (before: string | null, put: (typed: number, text: string) => void) => void;
   onReady: () => void;
 }) {
   const { texts, emoji } = words;
@@ -74,6 +77,12 @@ export function EditorSurface({
   const busy = useRef(false);
   /** The toolbar is one stop for the Tab key: this button. */
   const [stop, setStop] = useState(0);
+
+  // What the editor, which is made once, asks of the page as it is now.
+  const now = useRef({ own, onCursor });
+  useLayoutEffect(() => {
+    now.current = { own, onCursor };
+  });
 
   const ask = (what: NonNullable<typeof asked>) => {
     busy.current = true;
@@ -101,7 +110,9 @@ export function EditorSurface({
       options: { headings, pictures: own !== null, settings },
       labelId: `${id}-label`,
       noAlt: texts.altMissing,
-      imageOf: (picture) => (own ? knownPicture(own, picture) : undefined),
+      imageOf: (picture) => now.current.own && knownPicture(now.current.own, picture),
+      onCursor: (before) =>
+        now.current.onCursor?.(before, (typed, text) => editor.current?.type(text, typed)),
       onStatus: setStatus,
       onWritten: () => setTooLong(false),
       onImage: (file) => ask({ what: "picture", chosen: null, file }),

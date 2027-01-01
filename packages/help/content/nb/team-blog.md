@@ -6,7 +6,7 @@ guides: leader 88, member 98
 screens: /groups/[groupId]/blog, /clubs/[clubId]/blog, /posts/[postId]
 keywords: blogg, innlegg, bilder, seksjon, klubb, lese, melde fra
 related: write-for-website, group-files
-updated: 2026-12-28
+updated: 2027-01-01
 ---
 
 I bloggen forteller dere hverandre ting. For hvert innlegg velger du hvem som kan lese det.
@@ -16,7 +16,7 @@ I bloggen forteller dere hverandre ting. For hvert innlegg velger du hvem som ka
 1. Åpne laget og velg fanen «Blogg».
 2. Velg «Skriv et innlegg».
 3. Skriv en overskrift og en tekst. Velg «Lagre og gå videre».
-4. Legg til bilder hvis du vil.
+4. Legg til bilder om du vil. De kan stå [midt i teksten](help:write-for-website#in-text).
 5. Velg hvem som skal kunne lese, og deretter «Publiser».
 
 Innlegget vises i løpet av et minutt, når teksten og bildene er kontrollert.

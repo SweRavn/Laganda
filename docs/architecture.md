@@ -752,6 +752,9 @@ shutdown with the API through `@laganda/server-kit`.
 | `development_plans:followup_days` | daily 06:21 UTC | Publishes `development_plan.followup_day` for every open plan whose next follow-up is today where the club is, and forgets the days that have passed. With `FEATURE_DEVELOPMENT_PLANS` off it publishes nothing (P3.41 part C) |
 | `films:daily` | daily 03:14 UTC | Deletes films past their day, the other clubs' answers and closed requests, and queues films that were never looked at again, club by club, only the clubs that have some |
 | `films:metrics` | every 15 minutes | Reads how many films should have been gone and how many wait, for two gauges with alarms |
+| `announcements:process_picture` | per uploaded picture for an announcement (outbox handler `announcement-pictures`) | Scans it and makes two images without metadata; the upload is deleted either way (P3.28 part B) |
+| `announcements:delete_picture_objects` | per deleted one (trigger on `announcement_pictures`) | Deletes its files from the files bucket |
+| `announcements:cleanup_pictures` | daily 03:21 UTC | Deletes announcements' pictures that no text has had for a day |
 | `forum:process_picture` | per uploaded picture in the forum (outbox handler `forum-pictures`) | Scans it and makes two images without metadata; the upload is deleted either way (P3.42 part B) |
 | `forum:delete_picture_objects` | per deleted one (trigger on `forum_pictures`) | Deletes its files from the files bucket |
 | `forum:retention` | daily 03:57 UTC | Deletes threads three years after their last post, but for those with a marked answer; messages in forums' chats after 12 months; reports and decisions 12 months after they were closed; pictures never sent, after a day; for forums on other subjects also unanswered requests, invitations and questions to moderate, forums that never opened, and closed ones that are empty |

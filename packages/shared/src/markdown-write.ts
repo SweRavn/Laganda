@@ -230,6 +230,9 @@ type Plain =
 /** What a picture's description may hold: one line without the signs that end it. */
 export const pictureAlt = (alt: string): string =>
   alt.replaceAll("[", "(").replaceAll("]", ")").replace(/\s+/g, " ").trim();
+/** A picture's line in a text that can have pictures. */
+export const pictureLine = (id: string, alt: string): string =>
+  `![${pictureAlt(alt)}](picture:${id})`;
 
 function plainOf(block: MarkdownBlock): Plain | null {
   switch (block.type) {
@@ -263,7 +266,7 @@ export function serialiseBlock(block: MarkdownBlock, options: WriteOptions = {})
     case undefined:
       return "";
     case "picture":
-      return `![${plain.alt}](picture:${plain.id})`;
+      return pictureLine(plain.id, plain.alt);
     case "heading":
       return `${"#".repeat(plain.level)} ${lineOf(plain.runs, options)}`;
     case "paragraph":

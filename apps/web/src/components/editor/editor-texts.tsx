@@ -13,7 +13,8 @@ export async function EditorTexts({
 }: {
   /** The texts can have pictures: where they are uploaded, those there are, and how many fit. */
   pictures?: {
-    upload: string;
+    /** Null: pictures are added elsewhere on the page. */
+    upload: string | null;
     max: number;
     /** A rule of its own for them, after the general help. */
     rule?: string;

@@ -2994,6 +2994,22 @@ describe("permission matrix", () => {
       // The manager deletes it; for everyone after that it no longer exists.
       expected: { ...ALL_NOT_FOUND, manager: 204 },
     },
+    // Pictures for their texts (P3.28 part B): whoever may write the text.
+    "POST /api/v1/clubs/:clubId/announcement-pictures": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/announcement-pictures`,
+      expected: { ...CLUB_FORBIDDEN, manager: 201 },
+      body: { contentType: "image/png", size: 10 },
+    },
+    "POST /api/v1/clubs/:clubId/groups/:groupId/announcement-pictures": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/groups/${m.team.id}/announcement-pictures`,
+      expected: TEAM_MANAGERS(201),
+      body: { contentType: "image/png", size: 10 },
+    },
+    "POST /api/v1/clubs/:clubId/announcements/:announcementId/pictures": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/announcements/${m.announcementId}/pictures`,
+      expected: FOLDER_MANAGERS(201),
+      body: { contentType: "image/png", size: 10 },
+    },
     // Governing documents (P2.4): club A's series is for the whole club; the
     // registrar holds the governing permissions in this scenario. Adopting
     // needs MFA, which no matrix token has (403 for everyone in the club).

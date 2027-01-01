@@ -37,7 +37,7 @@ export function AnnouncementRow({
   const format = useFormatter();
   const theme = useTheme();
   const unread = a.status === "sent" && !a.read;
-  const plain = markdownToPlain(a.body);
+  const plain = markdownToPlain(a.body, { pictures: true });
   const details = [
     a.groupName ?? a.clubName,
     a.sentAt ? format.dateTime(new Date(a.sentAt), { dateStyle: "medium" }) : null,

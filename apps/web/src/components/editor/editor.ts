@@ -58,8 +58,8 @@ export interface TextPicture {
 }
 export interface EditorHandle {
   run(tool: Tool): void;
-  /** Types the text at the cursor. */
-  type(text: string): void;
+  /** Types the text at the cursor, instead of as many signs before it. */
+  type(text: string, instead?: number): void;
   /** The link at the cursor, or the chosen words; null where there can be none. */
   link(): { href: string; text: string } | null;
   setLink(href: string | null, text: string): void;
@@ -80,7 +80,9 @@ export interface EditorSetup {
   /** Beside the pictures without a description. */
   noAlt: string;
   /** The image of a picture that the text may have; undefined: not one of its own. */
-  imageOf(id: string): { src: string | null } | undefined;
+  imageOf(id: string): { src: string | null; alt: string } | null | undefined;
+  /** What stands before the cursor in its paragraph; null: no cursor in a text. */
+  onCursor(before: string | null): void;
   onStatus(status: EditorStatus): void;
   /** The text was changed, and the textarea with it. */
   onWritten(): void;
@@ -195,8 +197,10 @@ function pictureView(node: Node, setup: EditorSetup): NodeView {
   const dom = document.createElement("figure");
   dom.className = "w-fit max-w-full rounded-lg";
   dom.dataset.testid = "editor-picture";
-  const src = setup.imageOf(String(node.attrs.id))?.src;
-  const alt = String(node.attrs.alt);
+  const known = setup.imageOf(String(node.attrs.id));
+  const src = known?.src;
+  // A post's text does not repeat what the picture itself says.
+  const alt = String(node.attrs.alt) || known?.alt;
   if (src) {
     const img = document.createElement("img");
     img.src = src;
@@ -321,6 +325,12 @@ export function createEditor(setup: EditorSetup): EditorHandle {
     return found;
   };
 
+  const before = (state: EditorState): string | null => {
+    const { $from, empty } = state.selection;
+    return empty && $from.parent.isTextblock
+      ? $from.parent.textBetween(0, $from.parentOffset, " ", " ")
+      : null;
+  };
   let writing = false;
   const status = (state: EditorState): EditorStatus => {
     const { from, to, empty, $from } = state.selection;
@@ -416,6 +426,7 @@ export function createEditor(setup: EditorSetup): EditorHandle {
         setup.onWritten();
       }
       setup.onStatus(status(state));
+      setup.onCursor(before(state));
     },
   });
 
@@ -445,7 +456,10 @@ export function createEditor(setup: EditorSetup): EditorHandle {
   textarea.addEventListener("focus", onFocus);
   const { form } = textarea;
   form?.addEventListener("reset", onReset);
-  if (document.activeElement === textarea) view.focus();
+  if (document.activeElement === textarea) {
+    view.focus();
+    setup.onCursor(before(view.state));
+  }
   setup.onStatus(status(view.state));
 
   return {
@@ -453,8 +467,9 @@ export function createEditor(setup: EditorSetup): EditorHandle {
       commands[tool](view.state, (tr) => view.dispatch(tr.scrollIntoView()), view);
       view.focus();
     },
-    type(text) {
-      view.dispatch(view.state.tr.insertText(text).scrollIntoView());
+    type(text, instead = 0) {
+      const { from, to } = view.state.selection;
+      view.dispatch(view.state.tr.insertText(text, from - instead, to).scrollIntoView());
       view.focus();
     },
     link() {

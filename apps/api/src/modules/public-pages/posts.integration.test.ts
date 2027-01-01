@@ -26,6 +26,7 @@ import {
   type PublicReportReceipt,
   type PublicSite,
   publicSiteVersionKey,
+  type ReadPost,
   uuidv7,
 } from "@laganda/shared";
 import type { InjectOptions } from "fastify";
@@ -952,6 +953,66 @@ describe("taking away", () => {
     expect(again.statusCode).toBe(404);
     await ok(player, "DELETE", yes("name_publication"));
     expect(await both()).toEqual(Array(2).fill([false, 0, false, 404]));
+  });
+});
+
+describe("pictures in the text (P3.28 part B)", () => {
+  const line = (id: string, alt = "") => `![${alt}](picture:${id})`;
+
+  it("are the post's own and say nothing in the text; one whose yes is taken back leaves the text", async () => {
+    const x = await setting();
+    const player = await x.join(30);
+    const yes = `/people/${player.id}/consents/photo_publication?clubId=${x.club.id}`;
+    await ok(player, "PUT", yes, { textVersion: "default:1" });
+    const post = await write(x, x.coach);
+    const other = await write(x, x.coach);
+    const foreign = await shown(x, other.id);
+    const picture = await shown(x, post.id, {
+      recognisable: "picked",
+      personIds: [player.id],
+      alt: "Elsa skjuter",
+    });
+    const body = `Före.\n\n${line(picture, "Elsa skjuter")}\n\nEfter.`;
+    const saved = await write(
+      x,
+      x.coach,
+      { body: `${body}\n\n${line(foreign, "Ett annat inläggs")}\n\n${line(uuidv7(), "Ingens")}` },
+      post.id,
+    );
+    expect(saved.body).toBe(`Före.\n\n${line(picture)}\n\nEfter.`);
+    const kept = (await admin("SELECT body FROM public_posts WHERE id = $1", [post.id]))[0]!.body;
+    expect(kept).not.toMatch(/Elsa|Ingens|annat/);
+    const slug = await publish(x.club.id, post.id);
+    // Saved again as the editor sends it, with the description: nothing waits.
+    expect((await write(x, x.coach, { body }, post.id)).pending).toBeNull();
+
+    const onSite = () => read<PublicPost>(x.club.slug, `posts/${slug}`);
+    const inside = () => ok<ReadPost>(player, "GET", `/posts/${post.id}`);
+    expect((await onSite()).body).toContain(line(picture));
+    expect((await onSite()).pictures).toMatchObject([{ id: picture, alt: "Elsa skjuter" }]);
+    expect((await inside()).body).toContain(line(picture));
+    await ok(player, "DELETE", yes);
+    const gone = await onSite();
+    expect(gone.pictures).toEqual([]);
+    expect(gone.body).toMatch(/^Före\.\s+Efter\.$/);
+    for (const answer of [gone, await inside()])
+      expect(JSON.stringify(answer)).not.toMatch(new RegExp(`${picture}|skjuter`));
+  });
+
+  it("a removed one is gone for the writer and the readers, also from a change that waits", async () => {
+    const x = await setting();
+    const { id, slug } = await published(x);
+    const picture = await shown(x, id);
+    await write(x, x.coach, { title: "Ny rubrik", body: `Text.\n\n${line(picture)}` }, id);
+    const removed = await ok<Post>(x.coach, "DELETE", pictureUrl(id, picture));
+    expect(removed.pending!.body.trim()).toBe("Text.");
+    expect((await read<PublicPost>(x.club.slug, `posts/${slug}`)).body).toBe(BLOG.body);
+  });
+
+  it("a new post has none: what an announcement's text had of its own is left out", async () => {
+    const x = await setting();
+    const post = await write(x, x.coach, { body: `Hej.\n\n${line(uuidv7(), "Kartan")}` });
+    expect(post.body).toBe("Hej.");
   });
 });
 

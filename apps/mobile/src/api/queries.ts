@@ -1226,6 +1226,10 @@ export function useAnnouncement(clubId: string, announcementId: string) {
         }),
       ),
     enabled: personId !== null,
+    // A picture just added is shown once the server has checked it. An older
+    // server, and this phone's copy from before, have no `pictures`.
+    refetchInterval: ({ state }) =>
+      (state.data?.pictures ?? []).some((p) => p.status === "processing") ? 5_000 : false,
   });
 }
 
