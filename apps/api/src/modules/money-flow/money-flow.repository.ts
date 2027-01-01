@@ -176,7 +176,8 @@ export async function clubHasMembers(
 /**
  * Minutes of activities that took place in a period, per group: eight hours
  * at most for one, so that a camp with a night does not count as a day and
- * a night of the hall. From the club's activities by their start.
+ * a night of the hall. From the calendar's rows, one per activity and group
+ * (kept with the activity), so a year reads one table and not two.
  */
 export async function activityMinutes(
   tx: Tx,
@@ -184,14 +185,13 @@ export async function activityMinutes(
   timeZone: string,
 ): Promise<Map<string, number>> {
   const { rows } = await tx.execute<{ group_id: string; minutes: string }>(sql`
-    SELECT ag.group_id,
-      sum(least(480, round(extract(epoch FROM a.ends_at - a.starts_at) / 60)))::bigint::text AS minutes
-    FROM public.activities a
+    SELECT se.group_id,
+      sum(least(480, round(extract(epoch FROM se.ends_at - se.starts_at) / 60)))::bigint::text AS minutes
+    FROM public.schedule_entries se
     -- A section's activity for some of its groups is theirs (ADR 0101).
-    JOIN public.activity_groups ag ON ag.activity_id = a.id AND ag.reach <> 'lead'
-    WHERE a.club_id = app.current_club_id() AND a.status <> 'cancelled'
-      AND a.starts_at >= (${p.startsOn}::date::timestamp AT TIME ZONE ${timeZone})
-      AND a.starts_at < ((${p.endsOn}::date + 1)::timestamp AT TIME ZONE ${timeZone})
+    WHERE se.club_id = app.current_club_id() AND se.status <> 'cancelled' AND se.reach <> 'lead'
+      AND se.starts_at >= (${p.startsOn}::date::timestamp AT TIME ZONE ${timeZone})
+      AND se.starts_at < ((${p.endsOn}::date + 1)::timestamp AT TIME ZONE ${timeZone})
     GROUP BY 1`);
   return new Map(rows.map((r) => [r.group_id, Number(r.minutes)]));
 }

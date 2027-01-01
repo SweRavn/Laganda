@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// accounting:retention (#28, #37) against a test database, today's date and
-// books dated years back: a Swedish club's fiscal years past seven years
+// accounting:retention (#28, #37) against a test database, a fixed day and
+// books dated years back from it: a Swedish club's fiscal years past seven years
 // after their calendar year are deleted whole (vouchers, lines, attachments,
 // series, opening balances, adoptions, reopenings with their signatures),
 // a later year's reversal and a payment request lose their reference, the
@@ -21,6 +21,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { notificationsHandler } from "../notifications/handler.ts";
 import { runAccountingRetention } from "./accounting.ts";
 import { runPaymentsRetention } from "./payments.ts";
+
+/** The day the jobs run: with the real one, other years are past from each 1 January. */
+const TODAY = new Date("2026-12-24T03:37:00Z");
 
 let t: TestDatabase;
 let retention: Database;
@@ -389,7 +392,7 @@ describe("accounting:retention", () => {
   });
 
   it("payments:retention waits for the cash desk's share", async () => {
-    await runPaymentsRetention(retention, new Date());
+    await runPaymentsRetention(retention, TODAY);
     expect(
       await count("SELECT count(*)::int AS n FROM payment_requests WHERE id = $1", [
         ids.shareRequest,
@@ -398,7 +401,7 @@ describe("accounting:retention", () => {
   });
 
   it("deletes past years and cash desk rows, tells about the next year once", async () => {
-    const result = await runAccountingRetention(retention, new Date());
+    const result = await runAccountingRetention(retention, TODAY);
     expect(result).toMatchObject({
       noticed: 1,
       fiscalYears: 3,
@@ -571,7 +574,7 @@ describe("accounting:retention", () => {
   });
 
   it("does nothing more on the next run; payments:retention then deletes the request", async () => {
-    const again = await runAccountingRetention(retention, new Date());
+    const again = await runAccountingRetention(retention, TODAY);
     expect(again).toEqual({
       noticed: 0,
       fiscalYears: 0,
@@ -588,7 +591,7 @@ describe("accounting:retention", () => {
         [],
       ),
     ).toBe(1);
-    await runPaymentsRetention(retention, new Date());
+    await runPaymentsRetention(retention, TODAY);
     expect(
       await count("SELECT count(*)::int AS n FROM payment_requests WHERE id = $1", [
         ids.shareRequest,
