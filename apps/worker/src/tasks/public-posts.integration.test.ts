@@ -407,6 +407,11 @@ describe("whether a post is published", () => {
     expect((await check(await sent({ body }))).post).toBe("published");
   });
 
+  it("the ID of a picture in the text is no phone number (P3.28)", async () => {
+    const body = "Bild:\n\n![](picture:01923456-7890-7123-8456-789012345678)";
+    expect((await check(await sent({ body }))).post).toBe("published");
+  });
+
   it("a report of a children's match waits until it is over, and one is shown for a match", async () => {
     const activity = uuidv7();
     const starts = new Date(Date.now() - 3_600_000);

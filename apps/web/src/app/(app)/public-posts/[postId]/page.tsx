@@ -24,7 +24,7 @@ import {
 } from "../../../../components/action-form.tsx";
 import { Copy } from "../../../../components/copy.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
-import { HideFaces } from "../../../../components/hide-faces.tsx";
+import { HideFaces } from "../../../../components/lazy-hide-faces.tsx";
 import { Markdown } from "../../../../components/markdown.tsx";
 import { PageHeading } from "../../../../components/page-heading.tsx";
 import {
@@ -216,7 +216,28 @@ export default async function PostPage({ params, searchParams }: Props) {
       ) : null}
 
       <article className={sectionClass} data-testid="post-preview">
-        <Markdown source={toEditable(text.body, roster, t("publicPosts.removedPerson")).text} ugc />
+        <Markdown
+          source={toEditable(text.body, roster, t("publicPosts.removedPerson")).text}
+          ugc
+          picture={(pictureId) => {
+            const picture = post.pictures.find((p) => p.id === pictureId);
+            return picture?.url ? (
+              <img
+                src={picture.url}
+                alt={picture.alt}
+                width={picture.width ?? undefined}
+                height={picture.height ?? undefined}
+                loading="lazy"
+                className="h-auto max-h-96 w-auto max-w-full"
+                data-testid="text-picture"
+              />
+            ) : picture ? (
+              <p className="text-sm text-muted" data-testid="text-picture">
+                {picture.alt}
+              </p>
+            ) : null;
+          }}
+        />
       </article>
 
       <Pictures post={post} roster={roster} />

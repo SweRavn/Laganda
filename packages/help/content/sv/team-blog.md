@@ -6,7 +6,7 @@ guides: leader 88, member 98
 screens: /groups/[groupId]/blog, /clubs/[clubId]/blog, /posts/[postId]
 keywords: blogg, inlägg, bilder, sektion, förening, läsa, anmäla
 related: write-for-website, group-files
-updated: 2026-12-28
+updated: 2027-01-01
 ---
 
 I bloggen berättar ni för varandra. Du väljer för varje inlägg vem som kan läsa det.
@@ -16,7 +16,7 @@ I bloggen berättar ni för varandra. Du väljer för varje inlägg vem som kan 
 1. Öppna laget och välj fliken ”Blogg”.
 2. Välj ”Skriv ett inlägg”.
 3. Skriv en rubrik och en text. Välj ”Spara och gå vidare”.
-4. Lägg till bilder om du vill.
+4. Lägg till bilder om du vill. De kan stå [mitt i texten](help:write-for-website#in-text).
 5. Välj vem som ska kunna läsa, och sedan ”Publicera”.
 
 Inlägget syns inom någon minut, när texten och bilderna har kontrollerats.

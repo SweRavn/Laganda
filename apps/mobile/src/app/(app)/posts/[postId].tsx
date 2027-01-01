@@ -3,6 +3,7 @@
 // API answers "not found" for everybody it is not for; then the screen says
 // so, also when the phone still has the post from before.
 import {
+  pictureReferences,
   PUBLIC_REPORT_MESSAGE_MAX,
   PUBLIC_REPORT_REASONS,
   type PublicReportReason,
@@ -52,7 +53,6 @@ export default function ReadPostScreen() {
 
 function OnePost({ postId }: { postId: string }) {
   const t = useTranslations();
-  const theme = useTheme();
   const online = useOnline();
   const client = useQueryClient();
   const { viewingAs } = useSession();
@@ -88,6 +88,8 @@ function OnePost({ postId }: { postId: string }) {
       <Loading label={t("common.loading")} />
     );
   }
+  const body = readableText(t, post.body, post.mentions).text;
+  const inText = new Set(pictureReferences(body).map((p) => p.id));
   return (
     <Screen
       testID="read-post"
@@ -101,23 +103,19 @@ function OnePost({ postId }: { postId: string }) {
         </Muted>
       </View>
       <DataAge updatedAt={query.dataUpdatedAt} />
-      <Markdown source={readableText(t, post.body, post.mentions).text} testID="post-body" />
-      {post.pictures.map((picture) => (
-        <Image
-          key={picture.id}
-          source={{ uri: picture.url, cacheKey: pictureKey(picture.url) }}
-          // In memory only: who may see it can change, and it is not public.
-          cachePolicy="memory"
-          accessibilityLabel={picture.alt}
-          style={{
-            width: "100%",
-            aspectRatio: picture.width / picture.height,
-            borderRadius: theme.space(2),
-          }}
-          contentFit="contain"
-          testID="post-picture"
-        />
-      ))}
+      <Markdown
+        source={body}
+        testID="post-body"
+        picture={(id) => {
+          const picture = post.pictures.find((p) => p.id === id);
+          return picture ? <Picture picture={picture} /> : null;
+        }}
+      />
+      {post.pictures
+        .filter((p) => !inText.has(p.id))
+        .map((picture) => (
+          <Picture key={picture.id} picture={picture} />
+        ))}
       {post.can.manage && viewingAs === null ? (
         <Button
           kind="secondary"
@@ -128,6 +126,25 @@ function OnePost({ postId }: { postId: string }) {
       ) : null}
       {viewingAs === null ? <Report post={post} online={online} /> : null}
     </Screen>
+  );
+}
+
+function Picture({ picture }: { picture: ReadPost["pictures"][number] }) {
+  const theme = useTheme();
+  return (
+    <Image
+      source={{ uri: picture.url, cacheKey: pictureKey(picture.url) }}
+      // In memory only: who may see it can change, and it is not public.
+      cachePolicy="memory"
+      accessibilityLabel={picture.alt}
+      style={{
+        width: "100%",
+        aspectRatio: picture.width / picture.height,
+        borderRadius: theme.space(2),
+      }}
+      contentFit="contain"
+      testID="post-picture"
+    />
   );
 }
 

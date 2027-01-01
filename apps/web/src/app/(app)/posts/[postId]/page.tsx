@@ -2,7 +2,12 @@
 // A post inside the club as its readers see it (P3.29 part B, ADR 0094). The
 // API answers "not found" for everybody it is not for; the pictures' links
 // are made for this visit and stop working soon after.
-import { PUBLIC_REPORT_MESSAGE_MAX, PUBLIC_REPORT_REASONS } from "@laganda/shared";
+import {
+  pictureReferences,
+  PUBLIC_REPORT_MESSAGE_MAX,
+  PUBLIC_REPORT_REASONS,
+  type ReadPost,
+} from "@laganda/shared";
 import { BackLink, LinkButton, openerClass } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
@@ -22,10 +27,34 @@ export async function generateMetadata() {
   return { title: (await getTranslations())("posts.title") };
 }
 
+function Picture({
+  picture,
+  eager,
+}: {
+  picture: ReadPost["pictures"][number];
+  /** The first on the page. */
+  eager: boolean;
+}) {
+  return (
+    <img
+      src={picture.url}
+      alt={picture.alt}
+      width={picture.width}
+      height={picture.height}
+      loading={eager ? "eager" : "lazy"}
+      className="h-auto max-w-full rounded-lg"
+      data-testid="post-picture"
+    />
+  );
+}
+
 export default async function ReadPostPage({ params, searchParams }: Props) {
   const [{ postId }, query] = await Promise.all([params, searchParams]);
   const [t, post] = await Promise.all([getTranslations(), getReadPost(postId)]);
   const [facts, body] = await Promise.all([postFacts(post), readableBody(post)]);
+  const inText = pictureReferences(body).map((p) => p.id);
+  const after = post.pictures.filter((p) => !inText.includes(p.id));
+  const top = post.pictures.find((p) => p.id === inText[0]) ?? after[0];
   const list = post.group ? `/groups/${post.group.id}/blog` : `/clubs/${post.clubId}/blog`;
   return (
     <div className="max-w-3xl space-y-6">
@@ -43,18 +72,16 @@ export default async function ReadPostPage({ params, searchParams }: Props) {
         {query.reported ? <Notice>{t("posts.report.sent")}</Notice> : null}
       </div>
       <article className="space-y-6" data-testid="post-body">
-        <Markdown source={body} ugc />
-        {post.pictures.map((picture, i) => (
-          <img
-            key={picture.id}
-            src={picture.url}
-            alt={picture.alt}
-            width={picture.width}
-            height={picture.height}
-            loading={i === 0 ? "eager" : "lazy"}
-            className="h-auto max-w-full rounded-lg"
-            data-testid="post-picture"
-          />
+        <Markdown
+          source={body}
+          ugc
+          picture={(id) => {
+            const picture = post.pictures.find((p) => p.id === id);
+            return picture ? <Picture picture={picture} eager={picture === top} /> : null;
+          }}
+        />
+        {after.map((picture) => (
+          <Picture key={picture.id} picture={picture} eager={picture === top} />
         ))}
       </article>
       {post.can.manage ? (

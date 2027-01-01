@@ -14,9 +14,11 @@ import {
   postVerdict,
   PUBLIC_HELD_REASONS,
   publishAfter,
+  storedPostText,
   typedNames,
   widensReach,
   withNames,
+  withPicturesOf,
 } from "./posts.ts";
 
 const ELSA = "0198c8a4-0000-7000-8000-000000000001";
@@ -274,6 +276,28 @@ it("does not read a mention's ID as a phone number", () => {
   const mention = mentionToken("01a2adba-b3b3-7b19-918a-095800841eba");
   expect(contactDetails(`${mention} gjorde mål`)).toEqual({ emails: [], phones: [] });
   expect(contactDetails(`${mention} 070-123 45 67`).phones).toEqual(["01234567"]);
+});
+
+describe("pictures in a post's text (P3.28)", () => {
+  const [own, other] = [
+    "01923456-7890-7123-8456-789012345678",
+    "01923456-7890-7123-8456-789012345679",
+  ];
+  const line = (id: string, alt = "") => `![${alt}](picture:${id})`;
+  const text = `Före\n\n${line(own, "Elsa skjuter")}\n\n${line(other, "Alva")}\n\nEfter`;
+
+  it("are only the post's own, and say nothing about who is in them", () => {
+    expect(withPicturesOf(text, [own])).toBe(`Före\n\n${line(own)}\n\n\n\nEfter`);
+    expect(withPicturesOf(text, [])).not.toMatch(/picture:|Elsa|Alva/);
+    expect(storedPostText(`${line(other, "Alva")}\n\nHej`, [own])).toBe("Hej");
+  });
+  it("leave a text that is never empty, and never a description", () => {
+    expect(storedPostText(line(other, "Alva"), [own])).toBe(line(other));
+  });
+  it("have no phone number in their IDs, and what they show is read", () => {
+    expect(contactDetails(text)).toEqual({ emails: [], phones: [] });
+    expect(contactDetails(line(own, "Ring 070-123 45 67")).phones).toEqual(["01234567"]);
+  });
 });
 
 it("finds contact details, not scores or dates", () => {

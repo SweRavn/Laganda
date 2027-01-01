@@ -1213,6 +1213,7 @@ export const DOMAIN_ERRORS = {
   forum_daily_limit: "rate-limited",
   /** Not the writer's own, or in another post already. */
   forum_picture_unknown: "validation",
+  announcement_picture_unknown: "validation",
   /** Hidden, deleted, or a thread without its question: nothing is added to it. */
   forum_post_gone: "conflict",
   /** Only wishes have votes. */

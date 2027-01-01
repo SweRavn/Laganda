@@ -1784,6 +1784,7 @@
     "forum_club_unknown": "Velg en klubb du er med i.",
     "forum_daily_limit": "Det ble mye på én dag. Fortsett i morgen.",
     "forum_picture_unknown": "Et av bildene kom ikke med. Fjern det og legg det til igjen.",
+    "announcement_picture_unknown": "Et av bildene kan ikke brukes. Fjern det og legg det til igjen.",
     "forum_post_gone": "Det du svarer på, finnes ikke lenger.",
     "forum_not_a_wish": "Du kan bare stemme på ønsker.",
     "forum_not_an_answer": "Du kan bare markere et svar på ditt eget spørsmål.",
@@ -3215,6 +3216,8 @@
       }
     },
     "announcementFrom": "Kunngjøring fra {from}",
+    "announcementPicture": "[Bilde: {alt}]",
+    "announcementPictureBare": "[Et bilde, se kunngjøringen]",
     "carpool": {
       "booking": {
         "title": "Noen har booket en plass i bilen din",
@@ -7304,6 +7307,8 @@
       "title": "Tittel",
       "body": "Tekst",
       "bodyHelp": "Du kan bruke **fet**, *kursiv*, lister (- eller 1.) og lenker [tekst](https://…). Ikke skriv noe du ikke vil at alle mottakere skal lese.",
+      "careful": "Ikke skriv noe du ikke vil at alle mottakere skal lese.",
+      "pictureRule": "Spør først hvis noen på bildet kan kjennes igjen.",
       "channels": "Hvordan kunngjøringen når frem",
       "pushHelp": "Pushvarselet viser bare hvem kunngjøringen er fra, aldri tittelen eller teksten.",
       "important": "Viktig (for eksempel innkalling til årsmøte)",
@@ -11645,6 +11650,7 @@
     "done": "Ferdig",
     "cancel": "Avbryt",
     "tooLong": "Det er ikke plass til teksten. Feltet rommer høyst {max} tegn.",
+    "pictureLines": "En linje som begynner med ![ er et bilde. La den stå som den er.",
     "hint": "Skriv **fet skrift** med to stjerner og *kursiv* med én. Begynn linjer med - eller 1. for en liste. En linje som begynner med ![ er et bilde; la den stå som den er."
   },
   "training": {
@@ -13571,7 +13577,10 @@
     "headingHint": "Ikke skriv barns navn i overskriften.",
     "text": "Tekst",
     "textHint": "Skriv @ foran navnet på noen i laget. På nettsiden vises navnet bare hvis personen har sagt ja, ellers står det «en spiller». **To stjerner** gjør teksten fet, og en strek først på linjen lager en liste.",
-    "textHintClub": "Ikke skriv navn på barn. **To stjerner** gjør teksten fet, og en strek først på linjen lager en liste.",
+    "mentionHint": "Skriv @ foran navnet på noen i laget. På nettsiden vises navnet bare hvis personen har sagt ja, ellers står det «en spiller».",
+    "childrenHint": "Ikke skriv navn på barn.",
+    "pictureInText": "Her velger du blant innleggets bilder. Nye legger du til under overskriften Bilder, der du også svarer på hvem som kan kjennes igjen. Fjern et bilde der, så forsvinner det også fra teksten.",
+    "pictureInTextFirst": "Lagre innlegget først. Da kan du legge til bilder og velge hvor i teksten de skal stå.",
     "mention": "Nevn noen",
     "removedPerson": "noen",
     "save": "Lagre",

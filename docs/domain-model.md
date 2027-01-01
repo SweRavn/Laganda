@@ -2038,6 +2038,15 @@ Club-owned tables (tenant RLS; migration 0044):
   by whom, `created_by_person_id`, and the counts when sent
   (`recipient_count`, `email_count`, `push_count`). Record history.
 - `announcement_reads`: who read which, and when (no record history).
+- `announcement_pictures` (P3.28 part B, migration 0241): the pictures that
+  an announcement's text shows, `![description](picture:<id>)`; `status`
+  (`uploading`, `processing`, `ready`, `failed`), `announcement_id` (null
+  until the text is saved), `uploaded_by_person_id`, `unused_since` (since no
+  text has it; deleted after a day by `announcements:cleanup_pictures`, and
+  its files by a trigger's event). A text can have its announcement's own
+  pictures and its writer's new ones, at most ten; anything else is refused.
+  Their links come with the announcement to whoever reads it, from no other
+  place. Record history.
 
 Status: a draft (nothing sent, no time), scheduled (`scheduled_at`), sent
 (`sent_at`), withdrawn. `app.announcement_readable(announcement, person)`
@@ -2696,6 +2705,11 @@ at `/c/<slug>`. All tables are the club's, with row-level security.
 - `public_post_mentions`: who a text mentions. The text holds `@{token}`; the
   name is written when somebody reads it. `public_picture_people`: who is in a
   picture.
+- Pictures in a post's text (P3.28 part B) are its `public_pictures`, by ID
+  and without a description: what a picture shows is said by the picture, so
+  nothing about it is left in the text when it goes. `withPicturesOf` takes
+  the line of every picture that this reader is not shown out of the text, at
+  every reading: one whose consent is withdrawn is gone at the next request.
 - `public_reports`: what visitors have reported, with nothing about them.
 - `public_posts:check` (worker) is the only code that publishes: submitted,
   the pictures ready, then `published`, or `waiting` with a reason. It is asked

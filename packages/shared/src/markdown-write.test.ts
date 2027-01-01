@@ -9,8 +9,9 @@ import {
   parseMarkdown,
   pictureReferences,
   remapPictures,
+  replacePictures,
 } from "./markdown.ts";
-import { pictureAlt, sameMarkdown, serialiseMarkdown } from "./markdown-write.ts";
+import { pictureAlt, pictureLine, sameMarkdown, serialiseMarkdown } from "./markdown-write.ts";
 
 const ALL = { settings: true, pictures: true } as const;
 const A = "0199a000-0000-7000-8000-0000000000aa";
@@ -177,6 +178,14 @@ describe("pictures in a text", () => {
     const to = "0199a000-0000-7000-8000-0000000000cc";
     expect(remapPictures(source, new Map([[A, to]]))).toBe(source.replace(A, to));
     expect(remapPictures(source, new Map([[B, to]]))).toBe(source.replace(B.toUpperCase(), to));
+  });
+  it("are written as somebody says, or taken out, and the rest is as it was", () => {
+    const text = `Före\r\n\r\n![ Karta ](picture:${A.toUpperCase()})\r\n\r\nEfter ![x](picture:${A})`;
+    expect(replacePictures(text, ({ id, alt }) => `[${alt} ${id}]`)).toBe(
+      `Före\r\n\r\n[Karta ${A}]\r\n\r\nEfter ![x](picture:${A})`,
+    );
+    expect(replacePictures(text, () => null)).toBe(`Före\r\n\r\n\r\n\r\nEfter ![x](picture:${A})`);
+    expect(pictureReferences(`${pictureLine(A, "a]b\nc")}`)).toMatchObject([{ id: A }]);
   });
   it("are their description in plain text", () => {
     expect(markdownToPlain(`Se:\n![Tre](picture:${A})\nBra`, { pictures: true })).toBe(

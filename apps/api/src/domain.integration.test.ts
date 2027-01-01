@@ -260,6 +260,10 @@ describe("tenant isolation of club-owned tables", () => {
                     FROM document_folders WHERE club_id = ${a.id} LIMIT 1 RETURNING id)
         INSERT INTO announcement_reads (club_id, announcement_id, person_id)
         SELECT ${a.id}, id, ${member.id} FROM an`);
+      // A picture of one (P3.28 part B).
+      await tx.execute(sql`
+        INSERT INTO announcement_pictures (club_id, announcement_id, content_type, size, unused_since)
+        SELECT club_id, id, 'image/png', 1, NULL FROM announcements WHERE club_id = ${a.id} LIMIT 1`);
       // Meetings and tasks (P2.4 part B): the event's agenda with a decision,
       // a paper and an action item, its minutes, and a template.
       await tx.execute(sql`

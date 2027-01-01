@@ -85,3 +85,32 @@ export const RemovePictureSchema = z
   .object({ reason: z.enum(PICTURE_REMOVAL_REASONS) })
   .openapi("RemovePicture");
 export type RemovePictureInput = z.infer<typeof RemovePictureSchema>;
+
+// --- Pictures in texts (P3.28, ADR 0088) -----------------------------------------
+
+/** The longest side of the images the worker makes for a text (never enlarged or cropped). */
+export const TEXT_PICTURE_SIZES = { small: 480, large: 1600 } as const;
+export type TextPictureSize = keyof typeof TEXT_PICTURE_SIZES;
+
+/** A new picture for a text that is being written. */
+export const StartTextPictureSchema = z
+  .object({
+    contentType: z.enum(PICTURE_CONTENT_TYPES),
+    size: z.int().min(1).max(PICTURE_MAX_BYTES),
+  })
+  .strict()
+  .openapi("StartTextPicture");
+export type StartTextPictureInput = z.input<typeof StartTextPictureSchema>;
+
+/** A picture that a text refers to; what it shows is said in the text. */
+export const TextPictureSchema = z
+  .object({
+    id: z.uuid(),
+    status: z.enum(["uploading", "processing", "ready", "failed"]),
+    width: z.int().nullable(),
+    height: z.int().nullable(),
+    /** Links to the images, the same all day; null until it is ready. */
+    images: z.object({ small: z.url(), large: z.url() }).nullable(),
+  })
+  .openapi("TextPicture");
+export type TextPicture = z.infer<typeof TextPictureSchema>;

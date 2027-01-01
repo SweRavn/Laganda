@@ -1784,6 +1784,7 @@
     "forum_club_unknown": "Choose a club that you are in.",
     "forum_daily_limit": "That was a lot in one day. Carry on tomorrow.",
     "forum_picture_unknown": "One of the pictures did not come along. Remove it and add it again.",
+    "announcement_picture_unknown": "One of the pictures cannot be used. Remove it and add it again.",
     "forum_post_gone": "What you are answering is no longer there.",
     "forum_not_a_wish": "You can only vote for wishes.",
     "forum_not_an_answer": "You can only mark an answer to your own question.",
@@ -3215,6 +3216,8 @@
       }
     },
     "announcementFrom": "Announcement from {from}",
+    "announcementPicture": "[Picture: {alt}]",
+    "announcementPictureBare": "[A picture, see the announcement]",
     "carpool": {
       "booking": {
         "title": "Someone booked a seat in your car",
@@ -7304,6 +7307,8 @@
       "title": "Title",
       "body": "Text",
       "bodyHelp": "You can use **bold**, *italics*, lists (- or 1.) and links [text](https://…). Write nothing you do not want every recipient to read.",
+      "careful": "Write nothing you do not want every recipient to read.",
+      "pictureRule": "Ask first if somebody in the picture can be recognised.",
       "channels": "How the announcement reaches people",
       "pushHelp": "The push notification only shows whom the announcement is from, never its title or text.",
       "important": "Important (for example the notice of the annual meeting)",
@@ -11645,6 +11650,7 @@
     "done": "Done",
     "cancel": "Cancel",
     "tooLong": "The text does not fit. The field holds at most {max} characters.",
+    "pictureLines": "A line that starts with ![ is a picture. Leave it as it is.",
     "hint": "Write **bold** with two asterisks and *italic* with one. Start lines with - or 1. for a list. A line that starts with ![ is a picture; leave it as it is."
   },
   "training": {
@@ -13571,7 +13577,10 @@
     "headingHint": "Do not write children's names in the title.",
     "text": "Text",
     "textHint": "Write @ before the name of somebody in the team. On the website the name is shown only if the person has said yes, otherwise it says “a player”. **Two stars** make the text bold, and a dash first on the line makes a list.",
-    "textHintClub": "Do not write children's names. **Two stars** make the text bold, and a dash first on the line makes a list.",
+    "mentionHint": "Write @ before the name of somebody in the team. On the website the name is shown only if the person has said yes, otherwise it says “a player”.",
+    "childrenHint": "Do not write children's names.",
+    "pictureInText": "Here you choose among the post's pictures. You add new ones under the heading Pictures, where you also answer who can be recognised. Remove a picture there and it goes from the text too.",
+    "pictureInTextFirst": "Save the post first. Then you can add pictures and choose where in the text they go.",
     "mention": "Mention somebody",
     "removedPerson": "somebody",
     "save": "Save",

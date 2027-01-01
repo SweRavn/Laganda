@@ -393,3 +393,28 @@ describe("changing who reads", () => {
     expect(screen.queryByTestId("post-review")).toBeNull();
   });
 });
+
+describe("pictures in the text (P3.28 part B)", () => {
+  it("stand where the text has them, once, and the others after it", () => {
+    const picture = (id: string, alt: string) => ({
+      id,
+      alt,
+      url: `https://files.example/${id}?signed`,
+      width: 800,
+      height: 400,
+    });
+    mockParams.postId = POST;
+    set(["blogPost", POST, ME, "self"], {
+      ...read,
+      body: `Före\n\n![](picture:${KID})\n\nEfter`,
+      pictures: [picture(SECTION, "Tältet"), picture(KID, "Maten")],
+    });
+    show(ReadPostScreen);
+    expect(
+      screen
+        .getAllByTestId("post-picture")
+        .map((p) => (p.props as { accessibilityLabel: string }).accessibilityLabel),
+    ).toEqual(["Maten", "Tältet"]);
+    expect(screen.queryByText(/picture:/)).toBeNull();
+  });
+});

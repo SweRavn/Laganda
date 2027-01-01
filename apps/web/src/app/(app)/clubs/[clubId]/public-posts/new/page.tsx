@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // News from the club (P3.11 part B), perhaps from an announcement.
-import { isUuid, uuidv7 } from "@laganda/shared";
+import { isUuid, replacePictures, uuidv7 } from "@laganda/shared";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -44,7 +44,8 @@ export default async function NewClubPostPage({ params, searchParams }: Props) {
         activityId={null}
         announcementId={from?.id ?? null}
         title={from?.title ?? ""}
-        body={from?.body ?? ""}
+        // Its pictures stay with the announcement: nobody has said who is in them.
+        body={replacePictures(from?.body ?? "", () => null)}
         roster={[]}
         send="new"
         reach={{

@@ -6,7 +6,7 @@ guides: leader 85, administrator 62, member 95
 screens: /groups/[groupId]/public-posts, /groups/[groupId]/public-posts/new, /clubs/[clubId]/public-posts, /clubs/[clubId]/public-posts/new, /public-posts/[postId]
 keywords: match report, blog, news, post, picture, photo, blur a face, publish, approve
 related: public-website, protected-identity
-updated: 2026-12-27
+updated: 2027-01-01
 ---
 
 You can tell about matches and other things that happen in the team on the club's public website. Everyone on the internet can read what is published.
@@ -52,6 +52,18 @@ Do not write family names, phone numbers or addresses. If {product} finds a name
 4. Choose “Upload”.
 
 The picture is shown only when everyone who can be recognised has said yes to pictures. Otherwise it says that the picture cannot be shown. We never say because of whom.
+
+## Pictures in the text {#in-text}
+
+The picture is shown above or below the text, unless you choose a place for it.
+
+1. Place the cursor in the text where the picture should be and choose “Picture” above the text.
+2. Choose one of the post's pictures and then “Insert”.
+3. Save.
+
+If someone withdraws their yes, the picture is gone from the text too. So it is if you remove it under “Pictures”. You choose the place in the text on the web.
+
+## Hide a face {#face}
 
 Is there someone who should not be seen? Choose “Hide a face”. Drag the box over the face and save. The face is removed from the picture for good, not only on the screen.
 

@@ -350,6 +350,14 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
     status: "implemented",
   },
   {
+    // Pictures in announcements (P3.28 part B, ADR 0088) that no text has;
+    // the others follow their announcement.
+    key: "announcement_pictures_unused",
+    period: { value: 1, unit: "days" },
+    task: "announcements:cleanup_pictures",
+    status: "implemented",
+  },
+  {
     // "Min träning" (P3.25, ADR 0082): until the person takes the consent
     // back, removes a workout or is erased. No club decides about it.
     key: "workouts",

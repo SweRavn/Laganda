@@ -38,6 +38,11 @@ import {
 import { mailNow } from "../smtp.ts";
 import { accountingRetentionTask, expireReopeningsTask, yearEndsTask } from "./accounting.ts";
 import { administratorsTask } from "./administrators.ts";
+import {
+  cleanupAnnouncementPicturesTask,
+  deleteAnnouncementPictureObjectsTask,
+  processAnnouncementPictureTask,
+} from "./announcement-pictures.ts";
 import { dueAnnouncementsTask } from "./announcements.ts";
 import { attendanceRetentionTask } from "./attendance.ts";
 import { auditStreamTask } from "./audit-stream.ts";
@@ -392,6 +397,16 @@ export function createTaskList(deps: TaskDependencies): TaskList {
       isSwitchedOn(deps.developmentPlans ?? false),
     ),
     "announcements:due": dueAnnouncementsTask(deps.db),
+    // Pictures in announcements (P3.28 part B).
+    "announcements:process_picture": processAnnouncementPictureTask({
+      db: deps.db,
+      storage: deps.storage ?? null,
+      scanner: deps.scanner ?? null,
+    }),
+    "announcements:delete_picture_objects": deleteAnnouncementPictureObjectsTask(
+      deps.storage ?? null,
+    ),
+    "announcements:cleanup_pictures": cleanupAnnouncementPicturesTask(deps.db),
     "sizes:retention": sizesRetentionTask(deps.db),
     "test_server:retention": testServerRetentionTask(deps.db),
     "support_cases:retention": supportCasesRetentionTask(deps.db),
@@ -501,7 +516,8 @@ function notificationTasks(deps: TaskDependencies): TaskList {
  * 05:19 UTC (P1.12); administrators (P1.15 A3: expired suspension requests,
  * grace period reminders) hourly at :11; abandoned document uploads (P2.2)
  * hourly at :29 and abandoned picture uploads (P3.3) at :31; documents' deletion dates daily at 03:23 UTC; scheduled
- * announcements (P2.3) every minute; the operators' messages to the clubs
+ * announcements (P2.3) every minute, and pictures that no announcement has
+ * had for a day (P3.28) daily at 03:21 UTC; the operators' messages to the clubs
  * (P3.26): the reminder after a day, hourly, and deletion after 24 months; duty shift reminders (P2.6) every 15
  * minutes, the day before; the clothing sizes' question (P2.11) daily at
  * 08:13 UTC in the clubs' check months, and the sizes of people who left
@@ -583,6 +599,7 @@ export const crontab = [
   "31 * * * * pictures:cleanup ?max=1",
   "33 * * * * public_pages:cleanup ?max=1",
   "19 3 * * * training:cleanup_pictures ?fill=2d",
+  "21 3 * * * announcements:cleanup_pictures ?fill=2d",
   "57 3 * * * forum:retention ?fill=2d",
   "23 * * * * forum:waiting ?fill=1h",
   "52 3 * * * forum:memberships ?fill=2d",

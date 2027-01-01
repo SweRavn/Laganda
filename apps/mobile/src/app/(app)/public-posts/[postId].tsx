@@ -125,7 +125,14 @@ function PostView({ postId }: { postId: string }) {
       {post.pending ? (
         <Muted>{t(readBy ? "publicPosts.pendingInside" : "publicPosts.pending")}</Muted>
       ) : null}
-      <Markdown source={readableText(t, text.body, post.mentions).text} testID="post-body" />
+      <Markdown
+        source={readableText(t, text.body, post.mentions).text}
+        testID="post-body"
+        picture={(pictureId) => {
+          const picture = post.pictures.find((p) => p.id === pictureId);
+          return picture ? <TextPicture picture={picture} /> : null;
+        }}
+      />
       {post.pictures.length > 0 ? (
         <Section title={t("publicPosts.pictures.title")} testID="post-pictures">
           {post.pictures.map((picture) => (
@@ -254,6 +261,22 @@ function Decide({ post, online }: { post: Post; online: boolean }) {
         />
       </View>
     </Section>
+  );
+}
+
+/** Where the text has it; what it waits for and what one can do about it stand below. */
+function TextPicture({ picture: { url, width, height, alt } }: { picture: PostPicture }) {
+  return url && width && height ? (
+    <Image
+      source={{ uri: url }}
+      cachePolicy="memory"
+      accessibilityLabel={alt}
+      contentFit="contain"
+      style={{ width: "100%", aspectRatio: width / height }}
+      testID="text-picture"
+    />
+  ) : (
+    <Muted testID="text-picture">{alt}</Muted>
   );
 }
 

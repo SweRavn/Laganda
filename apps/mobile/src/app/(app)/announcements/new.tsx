@@ -5,7 +5,7 @@
 // With `announcementId`, changing one's own (as on the web). Needs a
 // connection; the announcement opens when it is sent.
 
-import { isUuid } from "@laganda/shared";
+import { isUuid, pictureReferences } from "@laganda/shared";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { AccessibilityInfo, View } from "react-native";
@@ -218,7 +218,12 @@ function Composer({
         />
       </View>
       {preview ? (
-        <Markdown source={body} testID="announcement-preview-body" />
+        // Its pictures are shown where it is read; here stands what they show.
+        <Markdown
+          source={body}
+          testID="announcement-preview-body"
+          picture={(_, alt) => <Muted>{alt || t("training.altMissing")}</Muted>}
+        />
       ) : (
         <TextField
           label={t("announcements.form.body")}
@@ -227,7 +232,10 @@ function Composer({
           value={body}
           onChange={setBody}
           maxLength={10_000}
-          hint={t("announcements.form.bodyHelp")}
+          hint={[
+            t("announcements.form.bodyHelp"),
+            ...(pictureReferences(body).length > 0 ? [t("editor.pictureLines")] : []),
+          ].join(" ")}
           error={errors.fields.body}
         />
       )}

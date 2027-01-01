@@ -6,7 +6,7 @@ guides: leader 85, administrator 62, member 95
 screens: /groups/[groupId]/public-posts, /groups/[groupId]/public-posts/new, /clubs/[clubId]/public-posts, /clubs/[clubId]/public-posts/new, /public-posts/[postId]
 keywords: kampreferat, blogg, nyhet, innlegg, bilde, foto, sladde ansikt, publisere, godkjenne
 related: public-website, protected-identity
-updated: 2026-12-27
+updated: 2027-01-01
 ---
 
 Du kan fortelle om kamper og annet som skjer i laget, på klubbens åpne nettside. Alle på internett kan lese det som er publisert.
@@ -52,6 +52,18 @@ Ikke skriv etternavn, telefonnumre eller adresser. Finner {product} et navn som 
 4. Velg «Last opp».
 
 Bildet vises bare når alle som kan kjennes igjen, har sagt ja til bilder. Ellers står det at bildet ikke kan vises. Vi sier aldri hvem det skyldes. I Norge vises ikke bilder der barn kan kjennes igjen.
+
+## Bilder i teksten {#in-text}
+
+Bildet vises over eller under teksten, hvis du ikke velger en plass til det.
+
+1. Sett markøren i teksten der bildet skal stå, og velg «Bilde» over teksten.
+2. Velg et av innleggets bilder og så «Sett inn».
+3. Lagre.
+
+Trekker noen tilbake ja-et sitt, forsvinner bildet fra teksten også. Det gjør det også hvis du fjerner det under «Bilder». Plassen i teksten velger du på nettet.
+
+## Skjul et ansikt {#face}
 
 Er det noen som ikke skal være synlig? Velg «Skjul et ansikt». Dra ruten over ansiktet og lagre. Ansiktet fjernes fra bildet for alltid, ikke bare på skjermen.
 

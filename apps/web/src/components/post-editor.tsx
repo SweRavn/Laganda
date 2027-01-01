@@ -8,6 +8,7 @@ import {
   type PostReach,
   PUBLIC_PICTURE_ALT_MAX,
   PUBLIC_POST_BODY_MAX,
+  PUBLIC_POST_PICTURES_MAX,
   PUBLIC_POST_TITLE_MAX,
   PUBLIC_RECOGNISABLE,
   type PublicPostKind,
@@ -17,8 +18,9 @@ import { getTranslations } from "next-intl/server";
 
 import { mentionLabels, toEditable } from "../server/post-mentions.ts";
 import { ActionForm, buttonClass, inputClass, secondaryButtonClass } from "./action-form.tsx";
+import { EditorTexts } from "./editor/editor-texts.tsx";
+import { TextEditor } from "./editor/text-editor.tsx";
 import { EmojiField } from "./emoji-field.tsx";
-import { MentionArea } from "./mention-area.tsx";
 import { ReachField } from "./post-reach.tsx";
 import { SeenPictures } from "./seen-post.tsx";
 
@@ -106,23 +108,37 @@ export async function PostEditor({
           />
         </label>
       </EmojiField>
-      <EmojiField field="body">
-        <label className="block space-y-1">
-          <span className="font-medium">{t("text")}</span>
-          <span className="block text-sm text-muted">
-            {t(inTeam ? "textHint" : "textHintClub")}
-          </span>
-          <MentionArea
+      <div>
+        <EditorTexts
+          pictures={{
+            // They are added under "Pictures", with who can be recognised (ADR 0077).
+            upload: null,
+            max: PUBLIC_POST_PICTURES_MAX,
+            rule: t(send === "new" ? "pictureInTextFirst" : "pictureInText"),
+            known: pictures
+              .filter((p) => p.status !== "failed")
+              .map((p) => ({ id: p.id, alt: p.alt, src: p.url })),
+          }}
+        >
+          <TextEditor
             name="body"
+            label={t("text")}
             rows={12}
             maxLength={PUBLIC_POST_BODY_MAX}
             defaultValue={text}
+            required
+            pictures
+            describedBy="post-body-help"
+            {...(inTeam
+              ? { mentions: { names: roster.map((p) => p.label), label: t("mention") } }
+              : {})}
             className={inputClass}
-            names={inTeam ? roster.map((p) => p.label) : []}
-            suggestLabel={t("mention")}
           />
-        </label>
-      </EmojiField>
+        </EditorTexts>
+        <p id="post-body-help" className="mt-1 text-sm text-muted">
+          {t(inTeam ? "mentionHint" : "childrenHint")}
+        </p>
+      </div>
       {reach && kind !== "match_report" ? (
         <ReachField choices={reach.choices} chosen={reach.chosen} names={reach} />
       ) : null}

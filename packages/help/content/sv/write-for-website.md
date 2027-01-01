@@ -6,7 +6,7 @@ guides: leader 85, administrator 62, member 95
 screens: /groups/[groupId]/public-posts, /groups/[groupId]/public-posts/new, /clubs/[clubId]/public-posts, /clubs/[clubId]/public-posts/new, /public-posts/[postId]
 keywords: matchreferat, blogg, nyhet, inlägg, bild, foto, sudda ansikte, publicera, godkänna
 related: public-website, protected-identity
-updated: 2026-12-27
+updated: 2027-01-01
 ---
 
 Du kan berätta om matcher och annat som händer i laget på föreningens öppna webbplats. Alla på internet kan läsa det som är publicerat.
@@ -52,6 +52,18 @@ Skriv inte efternamn, telefonnummer eller adresser. Hittar {product} ett namn so
 4. Välj ”Ladda upp”.
 
 Bilden visas bara när alla som går att känna igen har sagt ja till bilder. Annars står det att bilden inte kan visas. Vi säger aldrig vem det beror på.
+
+## Bilder i texten {#in-text}
+
+Bilden visas över eller under texten, om du inte väljer en plats för den.
+
+1. Ställ markören i texten där bilden ska stå och välj ”Bild” ovanför texten.
+2. Välj någon av inläggets bilder och sedan ”Lägg in”.
+3. Spara.
+
+Tar någon tillbaka sitt ja försvinner bilden ur texten också. Det gör den även om du tar bort den under ”Bilder”. Platsen i texten väljer du på webben.
+
+## Dölj ett ansikte {#face}
 
 Syns någon som inte ska synas? Välj ”Dölj ett ansikte”. Dra rutan över ansiktet och spara. Ansiktet tas bort ur bilden för alltid, inte bara på skärmen.
 

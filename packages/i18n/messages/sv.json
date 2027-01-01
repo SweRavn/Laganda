@@ -1784,6 +1784,7 @@
     "forum_club_unknown": "Välj en förening som du är med i.",
     "forum_daily_limit": "Det blev mycket på en dag. Fortsätt i morgon.",
     "forum_picture_unknown": "Någon av bilderna kom inte med. Ta bort den och lägg till den igen.",
+    "announcement_picture_unknown": "Någon av bilderna går inte att använda. Ta bort den och lägg till den igen.",
     "forum_post_gone": "Det du svarar på finns inte kvar.",
     "forum_not_a_wish": "Det går bara att rösta på önskemål.",
     "forum_not_an_answer": "Det går bara att markera ett svar på din egen fråga.",
@@ -3215,6 +3216,8 @@
       }
     },
     "announcementFrom": "Anslag från {from}",
+    "announcementPicture": "[Bild: {alt}]",
+    "announcementPictureBare": "[En bild, se anslaget]",
     "carpool": {
       "booking": {
         "title": "Någon har bokat en plats i din bil",
@@ -7304,6 +7307,8 @@
       "title": "Rubrik",
       "body": "Text",
       "bodyHelp": "Du kan använda **fetstil**, *kursiv*, listor (- eller 1.) och länkar [text](https://…). Skriv inget du inte vill att alla mottagare ska läsa.",
+      "careful": "Skriv inget du inte vill att alla mottagare ska läsa.",
+      "pictureRule": "Fråga först om någon på bilden går att känna igen.",
       "channels": "Hur anslaget når fram",
       "pushHelp": "Pushnotisen visar bara vem anslaget är från, aldrig rubriken eller texten.",
       "important": "Viktigt (till exempel kallelse till årsmöte)",
@@ -11645,6 +11650,7 @@
     "done": "Klar",
     "cancel": "Avbryt",
     "tooLong": "Texten får inte plats. Fältet rymmer högst {max} tecken.",
+    "pictureLines": "En rad som börjar med ![ är en bild. Låt den stå som den är.",
     "hint": "Skriv **fetstil** med två stjärnor och *kursivt* med en. Börja rader med - eller 1. för en lista. En rad som börjar med ![ är en bild; låt den stå som den är."
   },
   "training": {
@@ -13571,7 +13577,10 @@
     "headingHint": "Skriv inga barns namn i rubriken.",
     "text": "Text",
     "textHint": "Skriv @ före namnet på någon i laget. På webbplatsen syns namnet bara om personen har sagt ja, annars står det ”en spelare”. **Två stjärnor** gör texten fet, och ett streck först på raden gör en lista.",
-    "textHintClub": "Skriv inga namn på barn. **Två stjärnor** gör texten fet, och ett streck först på raden gör en lista.",
+    "mentionHint": "Skriv @ före namnet på någon i laget. På webbplatsen syns namnet bara om personen har sagt ja, annars står det ”en spelare”.",
+    "childrenHint": "Skriv inga namn på barn.",
+    "pictureInText": "Här väljer du bland inläggets bilder. Nya lägger du till under rubriken Bilder, där du också svarar på vem som går att känna igen. Ta bort en bild där, så försvinner den även ur texten.",
+    "pictureInTextFirst": "Spara inlägget först. Då kan du lägga till bilder och välja var i texten de ska stå.",
     "mention": "Nämn någon",
     "removedPerson": "någon",
     "save": "Spara",

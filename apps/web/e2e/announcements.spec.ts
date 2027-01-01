@@ -17,7 +17,7 @@ test("a club announcement on the board, read by a parent", async ({ page, contex
   const composer = page.getByTestId("announcement-composer");
   await composer.getByLabel("Rubrik").fill("Städdag i klubbstugan");
   await composer
-    .getByLabel("Text")
+    .locator('textarea[name="body"]')
     .fill("Vi städar **lördag** kl. 10.\n\n- Ta med handskar\n- Fika finns");
   // Only the board: no push or email from the test.
   await composer.locator('input[name="channel"][value="push"]').uncheck();

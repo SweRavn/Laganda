@@ -4,7 +4,7 @@
 import { isUuid } from "@laganda/shared";
 import { getTranslations } from "next-intl/server";
 
-import { AnnouncementComposer } from "../../../../../../components/announcements.tsx";
+import { AnnouncementComposer } from "../../../../../../components/announcement-composer.tsx";
 import { FormError } from "../../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import {

@@ -13,7 +13,8 @@ export interface KnownPicture {
 
 /** By where they are uploaded: a club has its own. */
 const uploads = new Map<string, Map<string, KnownPicture>>();
-const uploadsTo = (address: string): Map<string, KnownPicture> => {
+const uploadsTo = (address: string | null): Map<string, KnownPicture> => {
+  if (address === null) return new Map();
   let mine = uploads.get(address);
   if (!mine) uploads.set(address, (mine = new Map<string, KnownPicture>()));
   return mine;
@@ -55,6 +56,7 @@ export async function uploadPicture(
   csrf: string,
   file: File,
 ): Promise<{ id: string } | { error: string }> {
+  if (config.upload === null) return { error: "picture_upload_failed" };
   if (!config.types.includes(file.type)) return { error: "picture_type_not_allowed" };
   if (file.size > config.maxBytes) return { error: "picture_too_large" };
   const body = new FormData();

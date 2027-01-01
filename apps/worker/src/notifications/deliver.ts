@@ -29,6 +29,7 @@ import {
   notificationTypeInfo,
   platformMessageText,
   type PlatformMessageTexts,
+  replacePictures,
 } from "@laganda/shared";
 import type { Task } from "graphile-worker";
 
@@ -351,7 +352,8 @@ function listHeaders(deps: DeliveryDependencies, row: DueRow): Record<string, st
 
 /**
  * An announcement's email (P2.3, ADR 0053): its title and Markdown body as
- * written (the email is plain text), from the group or club, with a link;
+ * written (the email is plain text, and has of a picture what it shows and no
+ * address, ADR 0088), from the group or club, with a link;
  * nothing once it is withdrawn or deleted. Its text is the sender's: no
  * names are added.
  */
@@ -379,7 +381,11 @@ async function announcementEmail(
   const lines = [
     message(locale, "notify.announcementFrom", { from }),
     announcement.title,
-    announcement.body,
+    replacePictures(announcement.body, ({ alt }) =>
+      alt
+        ? message(locale, "notify.announcementPicture", { alt })
+        : message(locale, "notify.announcementPictureBare", {}),
+    ),
     new URL(text.link, deps.webUrl).toString(),
   ];
   return {

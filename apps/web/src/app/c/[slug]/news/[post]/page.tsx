@@ -2,7 +2,7 @@
 // A match report, a post or news (P3.11 part B, ADR 0077): the text with the
 // names of those who said yes, and the pictures where everybody has.
 import { enumKey } from "@laganda/i18n";
-import { isIndexable } from "@laganda/shared";
+import { isIndexable, pictureReferences } from "@laganda/shared";
 import { formatDateTime } from "@laganda/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -39,8 +39,10 @@ export default async function PublicPostPage({ params }: Props) {
     getLocale(),
   ]);
   const { match } = post;
-  const [first, ...pictures] = post.pictures;
-  const inText = "(min-width: 48rem) 44rem, 100vw";
+  // Where the text has them; the others around it, as before there were any in texts.
+  const placed = pictureReferences(post.body).map((p) => p.id);
+  const [first, ...pictures] = post.pictures.filter((p) => !placed.includes(p.id));
+  const sizes = "(min-width: 48rem) 44rem, 100vw";
   return (
     <article className="max-w-3xl space-y-5" data-testid="public-post-page">
       <div className="space-y-1">
@@ -83,10 +85,24 @@ export default async function PublicPostPage({ params }: Props) {
           ) : null}
         </p>
       ) : null}
-      {first ? <PublicPicture picture={first} links={links} sizes={inText} eager /> : null}
-      <Markdown source={post.body} ugc />
+      {first ? <PublicPicture picture={first} links={links} sizes={sizes} eager /> : null}
+      <Markdown
+        source={post.body}
+        ugc
+        picture={(id) => {
+          const picture = post.pictures.find((p) => p.id === id);
+          return picture ? (
+            <PublicPicture
+              picture={picture}
+              links={links}
+              sizes={sizes}
+              eager={!first && id === placed[0]}
+            />
+          ) : null;
+        }}
+      />
       {pictures.map((p) => (
-        <PublicPicture key={p.id} picture={p} links={links} sizes={inText} />
+        <PublicPicture key={p.id} picture={p} links={links} sizes={sizes} />
       ))}
       <p className="text-sm print:hidden">
         <a

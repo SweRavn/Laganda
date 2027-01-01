@@ -27,6 +27,7 @@ import type { ReactNode } from "react";
 import { inputClass, secondaryButtonClass } from "./action-form.tsx";
 import { DragRows } from "./drag-rows.tsx";
 import { Markdown } from "./markdown.tsx";
+import { TextPicture } from "./text-picture.tsx";
 
 type T = Awaited<ReturnType<typeof getTranslations<never>>>;
 
@@ -75,42 +76,13 @@ export async function trainingProfiles(): Promise<{ value: string; label: string
 
 // --- Reading ------------------------------------------------------------------
 
-function Picture({ picture: p, t }: { picture: TrainingPicture; t: T }) {
-  if (!p.images)
-    return (
-      <p className="text-sm text-muted">
-        {t(p.status === "failed" ? "training.pictureFailed" : "training.pictureProcessing")}
-      </p>
-    );
-  return (
-    <a
-      href={p.images.large}
-      target="_blank"
-      rel="noopener noreferrer"
-      title={t("training.openPicture")}
-      className="inline-block"
-    >
-      <img
-        src={p.images.large}
-        srcSet={`${p.images.small} 480w, ${p.images.large} 1600w`}
-        sizes="(min-width: 640px) 28rem, 100vw"
-        width={p.width ?? undefined}
-        height={p.height ?? undefined}
-        alt={p.alt || t("training.altMissing")}
-        loading="lazy"
-        className="h-auto max-h-96 w-auto max-w-full rounded-lg border border-border bg-raised"
-      />
-    </a>
-  );
-}
-
 function Pictures({ pictures, t }: { pictures: readonly TrainingPicture[]; t: T }) {
   if (pictures.length === 0) return null;
   return (
     <ul className="flex flex-wrap gap-3">
       {pictures.map((p) => (
         <li key={p.id} data-testid="training-picture">
-          <Picture picture={p} t={t} />
+          <TextPicture picture={p} alt={p.alt} t={t} />
         </li>
       ))}
     </ul>
@@ -185,7 +157,7 @@ function ExerciseBody({
     const picture = pictures.find((p) => p.id === id);
     return picture ? (
       <div data-testid="text-picture">
-        <Picture picture={{ ...picture, alt: alt || picture.alt }} t={t} />
+        <TextPicture picture={picture} alt={alt || picture.alt} t={t} />
       </div>
     ) : null;
   };

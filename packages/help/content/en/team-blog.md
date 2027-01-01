@@ -6,7 +6,7 @@ guides: leader 88, member 98
 screens: /groups/[groupId]/blog, /clubs/[clubId]/blog, /posts/[postId]
 keywords: blog, post, pictures, section, club, read, report
 related: write-for-website, group-files
-updated: 2026-12-28
+updated: 2027-01-01
 ---
 
 In the blog you tell each other things. For each post you choose who can read it.
@@ -16,7 +16,7 @@ In the blog you tell each other things. For each post you choose who can read it
 1. Open the team and choose the tab “Blog”.
 2. Choose “Write a post”.
 3. Write a heading and a text. Choose “Save and go on”.
-4. Add pictures if you like.
+4. Add pictures if you like. They can stand [in the text](help:write-for-website#in-text).
 5. Choose who should be able to read it, and then “Publish”.
 
 The post appears within a minute, when the text and the pictures have been checked.

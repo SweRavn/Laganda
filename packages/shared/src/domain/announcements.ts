@@ -2,16 +2,19 @@
 // Announcements (P2.3, ADR 0053): one message from the club or a group to an
 // audience (ADR 0049), on the board, by push and/or by email. Push carries
 // no free text; the body is Markdown limited to what the shared renderer
-// shows (paragraphs, emphasis, lists, links). People appear only as
-// PersonSummary from the presenter (ADR 0022).
+// shows (paragraphs, emphasis, lists, links, and the announcement's own
+// pictures, ADR 0088). People appear only as PersonSummary from the
+// presenter (ADR 0022).
 
 import { PersonSummarySchema } from "../auth/schemas.ts";
+import { pictureReferences } from "../markdown.ts";
 import { z } from "../zod.ts";
 import {
   AUDIENCE_MAX_ENTRIES,
   AudienceEntryInputSchema,
   AudienceEntrySchema,
 } from "./documents.ts";
+import { TEXT_PICTURE_SIZES, TextPictureSchema, type TextPictureSize } from "./pictures.ts";
 
 export const ANNOUNCEMENT_CHANNELS = ["board", "push", "email"] as const;
 export type AnnouncementChannel = (typeof ANNOUNCEMENT_CHANNELS)[number];
@@ -23,9 +26,19 @@ export const ANNOUNCEMENT_TITLE_MAX = 150;
 export const ANNOUNCEMENT_BODY_MAX = 10_000;
 /** Pinned ones on the board at most (the newest first). */
 export const ANNOUNCEMENT_PINNED_MAX = 10;
+/** Pictures in the text. */
+export const ANNOUNCEMENT_PICTURES_MAX = 10;
+export const announcementPictureObjectKey = (pictureId: string, size: TextPictureSize): string =>
+  `announcement-pictures/${pictureId}/${TEXT_PICTURE_SIZES[size]}.webp`;
+export const announcementPictureUploadKey = (pictureId: string): string =>
+  `uploads/announcement-pictures/${pictureId}`;
 
 export const AnnouncementParamsSchema = z.object({ clubId: z.uuid(), announcementId: z.uuid() });
 export const GroupAnnouncementsParamsSchema = z.object({ clubId: z.uuid(), groupId: z.uuid() });
+export const AnnouncementPictureParamsSchema = z.object({
+  clubId: z.uuid(),
+  pictureId: z.uuid(),
+});
 
 /** An audience for an announcement: as ADR 0049, but never public (Phase 3). */
 export const AnnouncementAudienceSchema = z
@@ -45,7 +58,15 @@ const channels = z
   .refine((list) => new Set(list).size === list.length, { message: "duplicate_channel" });
 
 const title = z.string().trim().min(1).max(ANNOUNCEMENT_TITLE_MAX);
-const body = z.string().trim().min(1).max(ANNOUNCEMENT_BODY_MAX);
+/** Which pictures the text may have is checked by the service: the announcement's own. */
+const body = z
+  .string()
+  .trim()
+  .min(1)
+  .max(ANNOUNCEMENT_BODY_MAX)
+  .refine((text) => pictureReferences(text).length <= ANNOUNCEMENT_PICTURES_MAX, {
+    message: "too_many_pictures",
+  });
 
 /**
  * A new announcement: a draft (`send` false), sent now (`send` true without
@@ -98,7 +119,7 @@ export const AnnouncementSchema = z
     groupId: z.uuid().nullable(),
     groupName: z.string().nullable(),
     title: z.string(),
-    /** Markdown (paragraphs, emphasis, lists, links). */
+    /** Markdown (paragraphs, emphasis, lists, links, `![what it shows](picture:<id>)`). */
     body: z.string(),
     channels: z.array(z.enum(ANNOUNCEMENT_CHANNELS)),
     important: z.boolean(),
@@ -121,7 +142,12 @@ export type Announcement = z.infer<typeof AnnouncementSchema>;
 
 /** One announcement with its audience (who it goes to, groups and roles by name). */
 export const AnnouncementDetailSchema = z
-  .object({ announcement: AnnouncementSchema, audience: z.array(AudienceEntrySchema) })
+  .object({
+    announcement: AnnouncementSchema,
+    audience: z.array(AudienceEntrySchema),
+    /** Those the text refers to. */
+    pictures: z.array(TextPictureSchema),
+  })
   .openapi("AnnouncementDetail");
 export type AnnouncementDetail = z.infer<typeof AnnouncementDetailSchema>;
 

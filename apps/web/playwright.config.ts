@@ -230,10 +230,11 @@ const PROJECTS: Suite[] = [
     testMatch: /training-library\.spec\.ts/,
     dependencies: ["bookings"],
   },
-  // The text editor (P3.28), on an exercise of Erik's own that he takes away again.
+  // The text editor (P3.28), on an exercise of Erik's own that he takes away again, and
+  // on an announcement of his (part B), deleted at the end.
   {
     name: "text-editor",
-    testMatch: /text-editor\.spec\.ts/,
+    testMatch: /(text-editor|announcement-editor)\.spec\.ts/,
     dependencies: ["training-library"],
   },
   // Training plans (P3.13): Erik on F2017's series and one training of it.

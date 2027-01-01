@@ -85,7 +85,7 @@ test("an announcement to the section reaches the teams below it", async ({ page,
   const composer = page.getByTestId("announcement-composer");
   await expect(composer.locator('input[name="audience"][value="reach"]')).toBeChecked();
   await composer.getByLabel("Rubrik").fill(title);
-  await composer.getByLabel("Text").fill("Alla lag i sektionen träffas på torsdag.");
+  await composer.locator('textarea[name="body"]').fill("Alla lag i sektionen träffas på torsdag.");
   // Only the board: no push or email from the test.
   await composer.locator('input[name="channel"][value="push"]').uncheck();
   await composer.getByTestId("send-announcement").click();

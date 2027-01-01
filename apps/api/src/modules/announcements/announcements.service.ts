@@ -11,6 +11,9 @@
 // - Withdrawing hides it from the board (and stops what is not delivered);
 //   deleting removes it. Every change is audited.
 // - Emails per club and day are limited by the operator (0: no limit).
+// - The text can have pictures (P3.28, ADR 0088): the announcement's own, or
+//   uploads of the writer's that no announcement has yet. Any other is
+//   refused. Their links come with the announcement and no other way.
 // Controllers pass what the caller may do; the policies decided it.
 
 import {
@@ -21,11 +24,20 @@ import {
   type TenantContext,
   type Tx,
 } from "@laganda/db";
-import type {
-  AnnouncementAudienceInput,
-  AnnouncementChannel,
-  CreateAnnouncementInput,
-  UpdateAnnouncementInput,
+import type { ObjectStorage } from "@laganda/server-kit/object-storage";
+import {
+  type AnnouncementAudienceInput,
+  type AnnouncementChannel,
+  announcementPictureObjectKey,
+  announcementPictureUploadKey,
+  type CreateAnnouncementInput,
+  pictureReferences,
+  type PictureUploadStarted,
+  type StartTextPictureInput,
+  type TextPicture,
+  type TextPictureSize,
+  type UpdateAnnouncementInput,
+  uuidv7,
 } from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
@@ -43,6 +55,12 @@ export interface BoardPage {
 }
 
 const PINNED_MAX = 10;
+const DAY_SECONDS = 86_400;
+const UPLOAD_SECONDS = 15 * 60;
+/** Uploads of a person in 24 hours, saved in an announcement or not. */
+export const ANNOUNCEMENT_PICTURES_PER_DAY = 60;
+
+const picturesIn = (body: string): string[] => pictureReferences(body).map((p) => p.id);
 
 /** Newest first by sending time (ties by ID, both descending). */
 const newestFirst = (a: repo.AnnouncementRow, b: repo.AnnouncementRow) =>
@@ -52,10 +70,12 @@ const newestFirst = (a: repo.AnnouncementRow, b: repo.AnnouncementRow) =>
 export class AnnouncementsService {
   private readonly db: Database;
   private readonly emailsPerClubDay: number;
+  private readonly storage: ObjectStorage | null;
 
-  constructor(db: Database, deps: { emailsPerClubDay: number }) {
+  constructor(db: Database, deps: { emailsPerClubDay: number; storage?: ObjectStorage | null }) {
     this.db = db;
     this.emailsPerClubDay = deps.emailsPerClubDay;
+    this.storage = deps.storage ?? null;
   }
 
   /** A new announcement of the club (groupId null) or a group: a draft, sent or scheduled. */
@@ -95,6 +115,7 @@ export class AnnouncementsService {
       scheduledAt: input.send ? (input.scheduledAt ?? null) : null,
       createdBy: personId,
     });
+    await this.usePictures(tx, context.clubId, id, personId, null, input.body);
     await audit.record(tx, {
       action: "announcement.created",
       resourceType: "announcement",
@@ -108,7 +129,11 @@ export class AnnouncementsService {
   get(
     context: TenantContext,
     id: string,
-  ): Promise<{ row: repo.AnnouncementRow; audience: audiences.AudienceEntryRow[] }> {
+  ): Promise<{
+    row: repo.AnnouncementRow;
+    audience: audiences.AudienceEntryRow[];
+    pictures: TextPicture[];
+  }> {
     const personId = actorPersonId(context);
     return this.db.withTenant(context, async (tx) => {
       const row = await repo.findAnnouncement(tx, id, personId);
@@ -116,7 +141,13 @@ export class AnnouncementsService {
       const entries = row.audienceId
         ? ((await audiences.audienceEntries(tx, [row.audienceId])).get(row.audienceId) ?? [])
         : [];
-      return { row, audience: entries };
+      const shown = picturesIn(row.body);
+      const pictures = shown.length > 0 ? await repo.picturesOf(tx, id, shown) : [];
+      return {
+        row,
+        audience: entries,
+        pictures: pictures.map((p) => ({ ...p, images: this.images(p) })),
+      };
     });
   }
 
@@ -132,6 +163,9 @@ export class AnnouncementsService {
       if (input.body !== undefined) changes.body = input.body;
       if (input.pinnedUntil !== undefined) changes.pinnedUntil = input.pinnedUntil;
       if (input.expiresAt !== undefined) changes.expiresAt = input.expiresAt;
+      if (input.body !== undefined) {
+        await this.usePictures(tx, context.clubId, id, personId, row.body, input.body);
+      }
       if (row.sentAt) {
         if (
           input.audience !== undefined ||
@@ -328,6 +362,83 @@ export class AnnouncementsService {
     return this.db.withTenant(context, async (tx) =>
       repo.reach(tx, context.clubId, await this.audienceFor(tx, input.groupId, input.audience)),
     );
+  }
+
+  // --- Pictures in the text -----------------------------------------------------
+
+  /** A new picture: its upload link. It is the writer's until an announcement has it. */
+  startPicture(
+    context: TenantContext,
+    { contentType, size }: StartTextPictureInput,
+  ): Promise<PictureUploadStarted> {
+    const { storage } = this;
+    if (!storage) throw new DomainError("pictures_storage_unavailable");
+    const me = actorPersonId(context);
+    return this.db.withTenant(context, async (tx) => {
+      const since = new Date(Date.now() - DAY_SECONDS * 1000);
+      if ((await repo.uploadsSince(tx, me, since)) >= ANNOUNCEMENT_PICTURES_PER_DAY) {
+        throw new DomainError("picture_upload_limit");
+      }
+      const pictureId = uuidv7();
+      const row = { id: pictureId, clubId: context.clubId, contentType, size, uploadedBy: me };
+      await repo.insertPicture(tx, row);
+      return {
+        pictureId,
+        uploadUrl: storage.presignUpload(announcementPictureUploadKey(pictureId), {
+          expiresSeconds: UPLOAD_SECONDS,
+          size,
+          contentType,
+        }),
+        headers: { "content-type": contentType, "content-length": String(size) },
+        uploadExpiresAt: new Date(Date.now() + UPLOAD_SECONDS * 1000).toISOString(),
+      };
+    });
+  }
+
+  /** The picture is uploaded: the worker checks it and makes its images. */
+  completePicture(context: TenantContext, pictureId: string): Promise<void> {
+    const me = actorPersonId(context);
+    const { clubId } = context;
+    return this.db.withTenant(context, async (tx) => {
+      const status = await repo.lockUpload(tx, clubId, me, pictureId);
+      if (!status) throw new DomainError("not_found");
+      if (status === "processing" || status === "ready") return;
+      if (status !== "uploading") throw new DomainError("picture_upload_not_open");
+      await repo.markProcessing(tx, pictureId);
+      await outbox.publish(tx, "announcement.picture.uploaded", { clubId, pictureId });
+    });
+  }
+
+  /** Links signed at the start of the day, so that a browser keeps the image all day. */
+  private images(picture: repo.PictureRow): TextPicture["images"] {
+    const { storage } = this;
+    if (!storage || picture.status !== "ready") return null;
+    const signedAt = new Date(`${new Date().toISOString().slice(0, 10)}T00:00:00Z`);
+    const url = (size: TextPictureSize) =>
+      storage.presignView(announcementPictureObjectKey(picture.id, size), {
+        expiresSeconds: 2 * DAY_SECONDS,
+        signedAt,
+      });
+    return { small: url("small"), large: url("large") };
+  }
+
+  /** The text's pictures are the announcement's from now on; those it no longer has are let go. */
+  private async usePictures(
+    tx: Tx,
+    clubId: string,
+    announcementId: string,
+    me: string,
+    before: string | null,
+    body: string,
+  ): Promise<void> {
+    const pictureIds = picturesIn(body);
+    if (pictureIds.length > 0) {
+      const found = await repo.usePictures(tx, { clubId, announcementId, me, pictureIds });
+      if (found < pictureIds.length) throw new DomainError("announcement_picture_unknown");
+    }
+    if (before !== null && picturesIn(before).some((id) => !pictureIds.includes(id))) {
+      await repo.dropOtherPictures(tx, announcementId, pictureIds);
+    }
   }
 
   // --- Helpers ----------------------------------------------------------------

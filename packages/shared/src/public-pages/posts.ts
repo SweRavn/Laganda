@@ -2,6 +2,8 @@
 // Posts and pictures on the public pages (P3.11 part B, ADR 0077, decisions
 // 8 to 18), as pure functions: whether a post is published or waits, whether
 // a picture is shown or held back, and names and contact details in free text.
+import { replacePictures } from "../markdown.ts";
+import { pictureLine } from "../markdown-write.ts";
 import { MENTION_TOKEN, mentionToken } from "../mentions.ts";
 
 export const PUBLIC_POST_KINDS = ["match_report", "blog", "news"] as const;
@@ -311,6 +313,19 @@ export function typedNames(
   return { hold, body, linked };
 }
 
+/**
+ * A post's text with only these pictures in it (P3.28, ADR 0088). What a
+ * picture shows is said by the picture, never by the text: so nothing about
+ * it is left there when the picture is taken away or its consent is.
+ */
+export const withPicturesOf = (body: string, pictureIds: readonly string[]): string =>
+  replacePictures(body, ({ id }) => (pictureIds.includes(id) ? pictureLine(id, "") : null));
+
+/** What is kept of a text that was written for the post with these pictures. */
+export const storedPostText = (body: string, pictureIds: readonly string[]): string =>
+  // A text is never empty: one with nothing but others' pictures shows nothing instead.
+  withPicturesOf(body, pictureIds).trim() || replacePictures(body, ({ id }) => pictureLine(id, ""));
+
 const EMAIL = /[^\s@<>()[\]{},;:]+@[^\s@<>()[\]{},;:]+\.[\p{L}]{2,}/gu;
 const PHONE = /(?:\+|\b0)[\d][\d\s()/-]{5,}\d/g;
 
@@ -319,8 +334,11 @@ export const phoneKey = (phone: string): string => phone.replace(/\D/g, "").slic
 
 /** Email addresses (lower case) and phone numbers (phoneKey) in a text. */
 export function contactDetails(written: string): { emails: string[]; phones: string[] } {
-  // The digits of a mention's ID are no phone number.
-  const text = written.replace(new RegExp(MENTION_TOKEN, "gi"), "@{}");
+  // The digits of a mention's or a picture's ID are no phone number.
+  const text = replacePictures(written, ({ alt }) => alt).replace(
+    new RegExp(MENTION_TOKEN, "gi"),
+    "@{}",
+  );
   const emails = [...text.matchAll(EMAIL)].map((m) => m[0].toLowerCase().replace(/[.!?]+$/, ""));
   const phones = [...text.matchAll(PHONE)]
     .map((m) => m[0].replace(/\D/g, ""))

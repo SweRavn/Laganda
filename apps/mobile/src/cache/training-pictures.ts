@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The pictures of training plans on the phone (P3.13 part B, ADR 0078): a
+// The pictures of training plans and of announcements (P3.28 part B) on the
+// phone (P3.13 part B, ADR 0078): a
 // drawing is fetched when its plan is near or opened, and shown from the
 // phone after that, in a hall without coverage too. They are in the app's
 // cache directory (never in a backup), a directory per account; a picture

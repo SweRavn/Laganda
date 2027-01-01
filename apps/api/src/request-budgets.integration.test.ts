@@ -67,6 +67,7 @@ const key = (k: string) => {
 };
 const LOAD_CLUBS = 40;
 /** What the operator has written down (D.1): a cost that repeats, and one that does not. */
+const PICTURED_ANNOUNCEMENT_ID = uuidv7();
 const COST_SERIES_ID = uuidv7();
 const COST_ENTRY_ID = uuidv7();
 const COST_MONTH = new Date().toISOString().slice(0, 7);
@@ -4032,6 +4033,15 @@ const CASES: Case[] = [
     url: () => `/api/v1/clubs/${key("ikn")}/announcements/${ids.announcement}`,
     statements: 5,
     pages: 80,
+  },
+  {
+    // With pictures in the text (P3.28 part B): one question more, by the announcement.
+    route: "GET /api/v1/clubs/{clubId}/announcements/{announcementId}",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("ikn")}/announcements/${PICTURED_ANNOUNCEMENT_ID}`,
+    statements: 6,
+    pages: 85,
   },
   {
     route: "POST /api/v1/clubs/{clubId}/announcements/{announcementId}/read",
@@ -10051,6 +10061,27 @@ beforeAll(async () => {
      SELECT f.month + n * interval '1 month', 'cost', 'servers', 10000, 'SEK', 'confirmed', f.id
      FROM first f CROSS JOIN generate_series(1, 34) n WHERE f.repeat_minor IS NOT NULL`,
     [COST_SERIES_ID, COST_ENTRY_ID],
+  );
+  // An announcement of Erik's with two pictures in its text (P3.28 part B), not sent.
+  const [firstPicture, secondPicture] = [uuidv7(), uuidv7()];
+  await t.query(
+    "admin",
+    `WITH a AS (
+       INSERT INTO announcements (id, club_id, group_id, audience_id, title, body, channels,
+         created_by_person_id)
+       SELECT $1, club_id, group_id, audience_id, 'Med bilder', $4, '{board}', $5
+       FROM announcements WHERE title = 'Planen är stängd den här veckan' RETURNING id, club_id)
+     INSERT INTO announcement_pictures (id, club_id, announcement_id, content_type, size, status,
+       width, height, unused_since)
+     SELECT p, a.club_id, a.id, 'image/png', 1000, 'ready', 800, 600, NULL
+     FROM a, unnest(ARRAY[$2, $3]::uuid[]) p`,
+    [
+      PICTURED_ANNOUNCEMENT_ID,
+      firstPicture,
+      secondPicture,
+      [firstPicture, secondPicture].map((id) => `![Kartan](picture:${id})`).join("\n\n"),
+      key("erik"),
+    ],
   );
   await t.query("admin", "ANALYZE");
   const { rows } = await t.query<{
