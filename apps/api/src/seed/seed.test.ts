@@ -152,7 +152,8 @@ describe("Strandvikens sporthall", () => {
       }
     }
     expect(problems).toEqual([]);
-  });
+    // 731 days: 2.5 s here, 5.5 s on CI's machine with everything else.
+  }, 30_000);
 });
 
 describe("Generator", () => {

@@ -7,6 +7,7 @@
 
 import type { OperatorAppointment } from "@laganda/db/admin";
 import { addOperator, createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import { OPERATOR_CAPABILITIES } from "@laganda/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { devToken, TEST_DEV_AUTH_KEY } from "../testing/oidc.ts";
@@ -105,7 +106,7 @@ describe("demo scenario", () => {
          WHERE c.person_id = o.person_id) AS n FROM platform_operators o ORDER BY o.label`,
     );
     expect(operators.rows).toEqual([
-      { label: "Drift", volunteer: false, n: 9 },
+      { label: "Drift", volunteer: false, n: OPERATOR_CAPABILITIES.length },
       { label: "Support (ideell)", volunteer: true, n: 1 },
     ]);
     const failed = await first.query(

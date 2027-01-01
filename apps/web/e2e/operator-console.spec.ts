@@ -151,15 +151,17 @@ test("a function is turned off and on for the whole server, without a restart", 
   const forum = page.getByTestId("feature-forum");
   const state = page.getByTestId("feature-forum-state");
   const nav = page.getByTestId("ops-nav");
+  // By its address: the tab also holds the friends' pages, which stay.
+  const forumLink = nav.locator('a[href="/ops/forum"]');
   const forums = () => member.evaluate(async () => (await fetch("/forums")).status);
   await expect(nav.locator("[aria-current]")).toHaveText("Funktioner");
   await expect(state).toHaveText("På");
-  await expect(nav.getByRole("link", { name: "Forum", exact: true })).toBeVisible();
+  await expect(forumLink).toBeVisible();
   expect(await seriousOrWorse(page)).toEqual([]);
 
   await forum.getByTestId("feature-forum-off").click();
   await expect(state).toHaveText("Av");
-  await expect(nav.getByRole("link", { name: "Forum", exact: true })).toHaveCount(0);
+  await expect(forumLink).toHaveCount(0);
   await expect.poll(forums).toBe(404);
 
   // It has conditions: they are read and confirmed first.
@@ -168,7 +170,7 @@ test("a function is turned off and on for the whole server, without a restart", 
   await forum.getByLabel(/^Jag har läst det här/).check();
   await forum.getByTestId("feature-forum-on").click();
   await expect(state).toHaveText("På");
-  await expect(nav.getByRole("link", { name: "Forum", exact: true })).toBeVisible();
+  await expect(forumLink).toBeVisible();
   await expect.poll(forums).toBe(200);
   // It is on already: letting `.env` decide again asks for nothing.
   await forum.getByTestId("feature-forum-env").click();

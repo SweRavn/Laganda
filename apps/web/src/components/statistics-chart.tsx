@@ -148,7 +148,8 @@ export function LineChart({
               width="100%"
               height="150"
               preserveAspectRatio="none"
-              className="block min-w-0 overflow-visible"
+              overflow="visible"
+              className="block min-w-0"
             >
               {[0, CHART.height / 2, CHART.height].map((y) => (
                 <path
