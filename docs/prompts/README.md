@@ -161,6 +161,9 @@ roles that get a new permission, and every club can change its roles.
 | [S.3 Laganda against the NCSC's recommendations](S.3-ncsc-recommendations.md) | S.2 |
 | [S.4 The app against the test server](S.4-app-against-the-test-server.md) | S.2, P3.17 |
 | [S.5 Laganda as a registered trademark](S.5-trademark.md) | P3.21, P3.32 |
+| [S.6 The Android app from laganda.eu](S.6-android-app-from-our-own-site.md) | S.2, P3.17 |
+| [S.7 Approving a version with a passkey](S.7-approving-versions.md) | P3.26 |
+| [S.8 Known vulnerabilities](S.8-known-vulnerabilities.md) | S.7 |
 
 ## Fas D — Democratic club governance
 
