@@ -5,7 +5,7 @@
 // Samordningsnummer add 60 to the day. C is a Luhn check digit over the
 // 10-digit form.
 
-import { isCalendarDate, isoDate, type ParsedPersonalId } from "../types.ts";
+import { dayIn, isCalendarDate, isoDate, type ParsedPersonalId } from "../types.ts";
 
 export function luhnValid(digits: string): boolean {
   let sum = 0;
@@ -28,6 +28,7 @@ export function parsePersonnummer(
   const [, century, yy, mm, dd, separator, serial, check] = match as unknown as string[];
   if (century !== undefined && separator === "+") return null;
 
+  const todayIso = dayIn(today, "Europe/Stockholm");
   const shortYear = Number(yy);
   const month = Number(mm);
   const rawDay = Number(dd);
@@ -40,7 +41,7 @@ export function parsePersonnummer(
   } else {
     // Century from the reference date: the latest year ending in yy that is
     // not in the future, minus 100 more if the "+" separator is used.
-    const currentYear = today.getUTCFullYear();
+    const currentYear = Number(todayIso.slice(0, 4));
     year = currentYear - ((((currentYear - shortYear) % 100) + 100) % 100);
     if (separator === "+") year -= 100;
   }
@@ -49,7 +50,7 @@ export function parsePersonnummer(
   const ten = `${yy}${mm}${dd}${serial}${check}`;
   if (!luhnValid(ten)) return null;
   const birthDate = isoDate(year, month, day);
-  if (birthDate > today.toISOString().slice(0, 10)) return null;
+  if (birthDate > todayIso) return null;
 
   return {
     normalized: `${String(year).padStart(4, "0")}${mm}${dd}${serial}${check}`,

@@ -51,7 +51,7 @@ export type {
   PersonalIdFormat,
   WatchSourceEntry,
 } from "./types.ts";
-export { mileageRatePerKm } from "./types.ts";
+export { dayIn, mileageRatePerKm } from "./types.ts";
 export { NO, SE };
 
 export const COUNTRY_PACKS: Readonly<Record<string, CountryPack>> = { SE, NO };
@@ -73,11 +73,18 @@ export function getCountryPack(code: string): CountryPack {
 
 export const isSupportedCountry = (code: string): boolean => code.toUpperCase() in COUNTRY_PACKS;
 
-/** Age in whole years on `on` for an ISO birth date (yyyy-mm-dd). */
-export function ageOn(birthDate: string, on: Date = new Date()): number {
+/**
+ * Age in whole years on a day (both yyyy-mm-dd). The day is the local one
+ * where the person's club or country is (`localDate(now, timeZone)`), never
+ * the UTC date of an instant: between midnight and 01:00 or 02:00 in Sweden
+ * that is still yesterday, and the birthday would come an hour or two late.
+ */
+export function ageOn(birthDate: string, on: string): number {
   const [y, m, d] = birthDate.split("-").map(Number) as [number, number, number];
-  const today = { y: on.getUTCFullYear(), m: on.getUTCMonth() + 1, d: on.getUTCDate() };
-  let age = today.y - y;
-  if (today.m < m || (today.m === m && today.d < d)) age--;
-  return age;
+  const [ty, tm, td] = on.split("-").map(Number) as [number, number, number];
+  return ty - y - (tm < m || (tm === m && td < d) ? 1 : 0);
 }
+
+/** The time zone days are counted in for a country: its pack's, Sweden's without a pack. */
+export const countryTimeZone = (country: string): string =>
+  (COUNTRY_PACKS[country.toUpperCase()] ?? SE).localeDefaults.timeZone;

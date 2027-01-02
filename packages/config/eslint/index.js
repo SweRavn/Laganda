@@ -18,6 +18,7 @@ import { personNamesInPresenters } from "./person-names.js";
 import { noProfileKeys } from "./profile-keys.js";
 import { noRoleNames } from "./role-names.js";
 import { spdxHeader } from "./spdx-header.js";
+import { noUtcToday } from "./utc-today.js";
 
 export const lagandaPlugin = {
   meta: { name: "eslint-plugin-laganda" },
@@ -30,6 +31,7 @@ export const lagandaPlugin = {
     "no-feature-env": noFeatureEnv,
     "navigation-look": navigationLook,
     "no-page-styles": noPageStyles,
+    "no-utc-today": noUtcToday,
   },
 };
 
@@ -192,6 +194,28 @@ export function createConfig({ tsconfigRootDir }) {
         "**/*.test.{ts,tsx}",
       ],
       rules: { "laganda/no-feature-env": "error" },
+    },
+    {
+      // "Today" and this year are the club's (CLAUDE.md rule 8), never the
+      // date of the clock in UTC. Allowed: what counts in UTC days on purpose
+      // (the statistics, the request counts), the phone's own day in the app,
+      // the week the agenda fetches (with a day to spare), the dates drawn in
+      // the help's pictures, the operators' map tool, and the seed and tests.
+      // One-off places say why in an eslint-disable comment.
+      files: ["apps/*/src/**/*.{ts,tsx}", "packages/*/src/**/*.{ts,tsx}"],
+      ignores: [
+        "apps/api/src/modules/statistics/use-counts.ts",
+        "apps/api/src/platform/http/request-counts.ts",
+        "apps/worker/src/tasks/statistics.ts",
+        "apps/mobile/src/components/today.ts",
+        "apps/web/src/components/agenda.tsx",
+        "packages/help/src/picture-dates.ts",
+        "packages/ops/src/maps/cli.ts",
+        "apps/api/src/seed/**",
+        "**/testing/**",
+        "**/*.test.{ts,tsx}",
+      ],
+      rules: { "laganda/no-utc-today": "error" },
     },
     {
       // The apps show names only through PersonName/personLabel (personLabel

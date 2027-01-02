@@ -30,7 +30,11 @@ const NOTHING: TrainingRights = { read: false, manage: false, consent: false, pe
  * here (`birthDateMissing`); what a yes from before holds stays the person's own.
  */
 export const trainingAge = (birthDate: string | null, now: Date = new Date()): number | null =>
-  birthDate === null ? null : ageOn(birthDate, now);
+  // The UTC day, as app.training_age() and app.training_people() in the database
+  // count it: the row-level policies and this must give the same age (a test
+  // compares them). Both move to the person's own day together, in a migration.
+  // eslint-disable-next-line laganda/no-utc-today -- UTC as the database functions count this age, see above
+  birthDate === null ? null : ageOn(birthDate, now.toISOString().slice(0, 10));
 
 export const guardiansSeeTraining = (age: number | null): boolean =>
   age !== null && age < TRAINING_AGES.adult;

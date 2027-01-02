@@ -579,9 +579,9 @@ export class DutiesService {
   /** The minimum age, and (P2.8) the background check the type's contact with children needs. */
   private async requireEligible(tx: Tx, shift: repo.ShiftRow, personId: string): Promise<void> {
     if (shift.minAge !== null) {
-      const facts = (await repo.ages(tx, [personId])).get(personId);
+      const facts = (await repo.ages(tx, [personId], shift)).get(personId);
       const tooYoung = facts?.birthDate
-        ? ageOn(facts.birthDate, shift.startsAt) < shift.minAge
+        ? ageOn(facts.birthDate, facts.startsOn) < shift.minAge
         : facts?.hasGuardian === true;
       if (tooYoung) throw new DomainError("duty_too_young");
     }

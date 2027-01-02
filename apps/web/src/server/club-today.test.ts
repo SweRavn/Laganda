@@ -6,7 +6,7 @@ const resolveTimeZone = vi.fn();
 vi.mock("./data.ts", () => ({ getMyClubs }));
 vi.mock("./context.ts", () => ({ resolveTimeZone }));
 
-const { clubToday } = await import("./club-today.ts");
+const { clubToday, clubZone, myToday } = await import("./club-today.ts");
 
 const CLUB = "0199a000-0000-7000-8001-000000000001";
 
@@ -28,5 +28,23 @@ describe("clubToday", () => {
   it("goes by the viewer's zone for a club that is not theirs", async () => {
     const other = "0199a000-0000-7000-8001-000000000002";
     expect(await clubToday(other, new Date("2026-12-31T23:10:00Z"))).toBe("2026-12-31");
+  });
+});
+
+describe("myToday", () => {
+  it("is the viewer's day, for an age on a page that has no club", async () => {
+    resolveTimeZone.mockResolvedValue("Europe/Stockholm");
+    // 23:30 and 00:30 around a birthday, New Year and 29 February, Swedish time.
+    expect(await myToday(new Date("2026-03-13T22:30:00Z"))).toBe("2026-03-13");
+    expect(await myToday(new Date("2026-03-13T23:30:00Z"))).toBe("2026-03-14");
+    expect(await myToday(new Date("2026-12-31T23:30:00Z"))).toBe("2027-01-01");
+    expect(await myToday(new Date("2028-02-28T23:30:00Z"))).toBe("2028-02-29");
+  });
+});
+
+describe("clubZone", () => {
+  it("is the club's own zone, else the viewer's", async () => {
+    expect(await clubZone(CLUB)).toBe("Europe/Stockholm");
+    expect(await clubZone("0199a000-0000-7000-8001-000000000002")).toBe("UTC");
   });
 });

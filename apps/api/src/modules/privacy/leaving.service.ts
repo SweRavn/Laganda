@@ -12,6 +12,7 @@
 import { ageOn } from "@laganda/country-packs";
 import { type Database, outbox, sql, type TenantContext, type Tx } from "@laganda/db";
 import type { Assignment, ClubRole, GroupFunction } from "@laganda/shared";
+import { localDate } from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import type { ClubsService } from "../clubs/index.ts";
@@ -206,7 +207,9 @@ export class LeavingService {
         sql`SELECT birth_date::text AS birth_date FROM public.people WHERE id = ${personId}`,
       );
       const birthDate = rows[0]?.birth_date;
-      return birthDate ? ageOn(birthDate) < ageRulesOf(club.country).adultAge : false;
+      return birthDate
+        ? ageOn(birthDate, localDate(new Date(), club.timeZone)) < ageRulesOf(club.country).adultAge
+        : false;
     });
   }
 

@@ -649,7 +649,7 @@ export class FeesService {
     if (chosen && guardians.includes(chosen)) return chosen;
     const birthDate = facts.birthDates.get(personId) ?? null;
     const adultAge = isSupportedCountry(country) ? getCountryPack(country).ageRules.adultAge : 18;
-    const child = birthDate !== null && ageOn(birthDate, new Date(`${on}T12:00:00Z`)) < adultAge;
+    const child = birthDate !== null && ageOn(birthDate, on) < adultAge;
     if (guardians.length > 0 && (child || birthDate === null)) return guardians[0]!;
     return child ? null : personId;
   }

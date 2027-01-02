@@ -24,6 +24,7 @@ export interface ActivityFacts {
   /** The place's distance (km), when at a club place that has one. */
   distanceKm: number | null;
   country: string;
+  timeZone: string;
   /** Minutes after the end the way home leaves (P2.7f): the activity's and the club's. */
   returnMinutes: number | null;
   clubReturnMinutes: number | null;
@@ -50,11 +51,12 @@ export async function activitiesFacts(
     transport_mode: TransportMode | null;
     distance_km: string | null;
     country: string;
+    time_zone: string;
     return_minutes: number | null;
     club_return_minutes: number | null;
   }>(sql`
     SELECT a.id, a.club_id, a.title, a.starts_at, a.ends_at, a.status, a.transport_mode,
-      l.distance_km, c.country, a.carpool_return_minutes AS return_minutes,
+      l.distance_km, c.country, c.time_zone, a.carpool_return_minutes AS return_minutes,
       c.carpool_return_minutes AS club_return_minutes
     FROM public.activities a
     JOIN public.clubs c ON c.id = a.club_id
@@ -70,6 +72,7 @@ export async function activitiesFacts(
     transportMode: r.transport_mode,
     distanceKm: num(r.distance_km),
     country: r.country,
+    timeZone: r.time_zone,
     returnMinutes: r.return_minutes,
     clubReturnMinutes: r.club_return_minutes,
   }));

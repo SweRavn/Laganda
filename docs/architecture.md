@@ -882,6 +882,23 @@ pack's exempt VAT code).
   viewer's own time added, and the zone named, only when it differs
   (`DateTime` in `packages/ui`). One date style and one time style:
   `docs/word-list.md`.
+- "Today", this year and somebody's age are counted on the day where the
+  club is, never on the clock's UTC date (between midnight and 01:00 in
+  Sweden, 02:00 in summer, that is still yesterday, and on New Year's night
+  last year): `localDate(now, club.timeZone)` (`packages/shared`), in the web
+  `clubToday(clubId)`. Without a club: a person's age by the earliest day
+  among their clubs (`AccountsService.ageRulesInTx(...).today`, in step with
+  the strictest age rules), anything else by the default country's day
+  (`defaultToday()`, `countryTimeZone()`), in the web by the viewer's
+  (`myToday()`), in the app by the phone's (`todayDate()`). `ageOn(birthDate,
+  day)` takes a day, not an instant. The lint rule `laganda/no-utc-today`
+  refuses `new Date().toISOString().slice(0, 10)`, `now.getUTCFullYear()` and
+  their like; what counts in UTC days on purpose is listed in
+  `packages/config/eslint/index.js` or says why where it stands. Still in
+  UTC, until a migration moves both sides together: the ages in the database
+  functions of My training, development plans, the forum and the chat
+  (`app.training_age()` and their like), and `trainingAge()` in the API,
+  which must agree with them.
 - Catalogues: `packages/i18n/messages/{sv,en,nb}.json`, ICU message format,
   nested by namespace. A unit test (part of `pnpm test`) fails if `sv` and
   `en` do not have the same keys, if a message is not valid ICU or uses other

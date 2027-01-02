@@ -4,7 +4,13 @@
 // forms of the pages they belong to, and links to the rest. Everything is by
 // permission: whoever may not do something sees which permission it takes.
 import { enumKey } from "@laganda/i18n";
-import { type ClubDetail, type ClubSetupStep, type SeriesKind, UI_LOCALES } from "@laganda/shared";
+import {
+  type ClubDetail,
+  type ClubSetupStep,
+  localDate,
+  type SeriesKind,
+  UI_LOCALES,
+} from "@laganda/shared";
 import { BrandMark, formatDateTime } from "@laganda/ui";
 import { LinkButton, TextLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -155,9 +161,9 @@ async function YearStep({ club, permissions }: StepProps) {
   ]);
   const day = (iso: string) =>
     formatDateTime(iso, { locale, dateStyle: "medium", timeZone: "UTC" });
-  // The year most clubs begin with: this one, from November the next.
-  const now = new Date();
-  const year = now.getUTCFullYear() + (now.getUTCMonth() >= 10 ? 1 : 0);
+  // The year most clubs begin with: this one, from November the next (by the club's day).
+  const today = localDate(new Date(), club.timeZone);
+  const year = Number(today.slice(0, 4)) + (Number(today.slice(5, 7)) >= 11 ? 1 : 0);
   return (
     <div className="space-y-4">
       <Text>{t("clubSetup.steps.year.intro")}</Text>

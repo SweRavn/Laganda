@@ -31,6 +31,8 @@ export interface PictureRules {
   hideMinors: boolean;
   /** The country's adult age (children are younger). */
   adultAge: number;
+  /** The club's time zone, for its day (missing in rules cached before it was kept). */
+  timeZone?: string;
   /** Person ID → the club's own picture. */
   clubPictures: Record<string, string>;
   /** Person ID → the common picture taken away in this club. */

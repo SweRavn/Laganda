@@ -220,6 +220,7 @@ export class ForumService {
   /** Links signed at the start of the day, so that a browser keeps the image all day. */
   private pictures(rows: readonly repo.PictureRow[]): ForumPicture[] {
     const { storage } = this.deps;
+    // eslint-disable-next-line laganda/no-utc-today -- a day-long bucket that keeps a signed address the same, nobody's date
     const signedAt = new Date(`${new Date().toISOString().slice(0, 10)}T00:00:00Z`);
     return rows.flatMap(({ status, ...p }) => {
       if (status === "uploading") return [];

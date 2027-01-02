@@ -32,8 +32,9 @@ export function missingConsentsOf(clubId: string, row: "e" | "p"): SQL {
         SELECT c.purpose FROM public.consents c
         WHERE c.club_id = ${clubId} AND c.person_id = ${r}.person_id AND c.revoked_at IS NULL))
       AND NOT (${r}.is_protected AND a.purpose = ANY (${textArray(PROTECTED_INAPPLICABLE_PURPOSES)}))
-      AND (a.purpose <> 'contact_publication' OR ${r}.birth_date <= current_date - make_interval(
-        years => app.adult_age((SELECT c.country FROM public.clubs c WHERE c.id = ${clubId}))))
+      AND (a.purpose <> 'contact_publication' OR ${r}.birth_date <= (
+        SELECT (now() AT TIME ZONE c.time_zone)::date - make_interval(years => app.adult_age(c.country))
+        FROM public.clubs c WHERE c.id = ${clubId}))
     ORDER BY a.position)`;
 }
 

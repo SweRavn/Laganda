@@ -14,6 +14,7 @@ import type {
   MyDuties,
   SchedulePage,
 } from "@laganda/shared";
+import { zonedTime } from "@laganda/shared";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -610,5 +611,40 @@ describe("part B: visibility, swaps, Mitt schema, marking and statistics", () =>
         "duty.assignment.completed",
       ]),
     );
+  });
+});
+
+describe("the minimum age on the day the shift starts where the club is", () => {
+  it("is reached from midnight on the birthday, not an hour or two later", async () => {
+    // Thirteen on a day ahead: 23:30 the evening before and 00:30 on the day, Swedish time.
+    const birthday = day(40);
+    const eve = day(39);
+    const born = `${Number(birthday.slice(0, 4)) - 13}${birthday.slice(4)}`;
+    // 29 February has no birthday in most years: the test is about midnight, not that day.
+    if (birthday.endsWith("-02-29")) return;
+    const family = await buildFamily(s, { club, childBirthDate: born });
+    const shift = async (date: string, time: string) => {
+      const startsAt = zonedTime(date, time, "Europe/Stockholm")!;
+      const created = await api(
+        club.manager.id,
+        "POST",
+        `/clubs/${club.id}/groups/${otherTeamId}/duty-shifts`,
+        {
+          dutyTypeId: kioskId,
+          startsAt: startsAt.toISOString(),
+          endsAt: new Date(startsAt.getTime() + 3_600_000).toISOString(),
+        },
+      );
+      expect(created.statusCode, created.body).toBe(201);
+      return created.json<{ id: string }>().id;
+    };
+    const signUp = async (shiftId: string) =>
+      detail(
+        await api(family.guardian.id, "POST", `/clubs/${club.id}/duty-shifts/${shiftId}/signups`, {
+          personId: family.child.id,
+        }),
+      );
+    expect(await signUp(await shift(eve, "23:30"))).toBe("duty_too_young");
+    expect(await signUp(await shift(birthday, "00:30"))).not.toBe("duty_too_young");
   });
 });

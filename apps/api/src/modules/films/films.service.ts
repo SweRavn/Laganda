@@ -52,6 +52,7 @@ import {
   type KeepFilmLongerInput,
   KeepFilmLongerSchema,
   KeepFilmSchema,
+  localDate,
   type ReportFilmInput,
   ReportFilmSchema,
   type UpdateClubFilmSettingsInput,
@@ -310,7 +311,7 @@ export class FilmsService {
       const rows = await repo.objections(tx, personId);
       return rows.map((r) => ({
         ...r,
-        canChange: this.mayChange(caller, person, r.country, !r.objected),
+        canChange: this.mayChange(caller, person, r, !r.objected),
       }));
     });
   }
@@ -325,14 +326,14 @@ export class FilmsService {
   private mayChange(
     caller: "self" | "guardian",
     { birthDate, hasGuardian }: repo.DecidingRow,
-    country: string,
+    { country, timeZone }: Pick<repo.ObjectionRow, "country" | "timeZone">,
     objecting: boolean,
   ): boolean {
     const rules = isSupportedCountry(country)
       ? getCountryPack(country).ageRules
       : { consentAge: 13, adultAge: 18 };
     if (birthDate === null) return caller === "guardian" || objecting || !hasGuardian;
-    const age = yearsOld(birthDate, this.now().toISOString().slice(0, 10));
+    const age = yearsOld(birthDate, localDate(this.now(), timeZone));
     return caller === "self"
       ? age >= rules.consentAge
       : age < (objecting ? rules.adultAge : rules.consentAge);
@@ -350,7 +351,7 @@ export class FilmsService {
       const person = await repo.whoDecides(tx, personId);
       const club = (await repo.objections(tx, personId)).find((o) => o.clubId === input.clubId);
       if (!person || !club) throw new DomainError("not_found");
-      if (!this.mayChange(caller, person, club.country, input.objected)) {
+      if (!this.mayChange(caller, person, club, input.objected)) {
         throw new DomainError("not_allowed");
       }
       if (!(await repo.setObjection(tx, input.clubId, personId, input.objected))) return;

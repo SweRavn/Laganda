@@ -13,6 +13,7 @@ import {
   type GroupFunction,
   type GuardianshipKind,
   type GuardianshipRight,
+  localDate,
   type MembershipStatus,
   type MembershipType,
   type OperatorCapability,
@@ -62,7 +63,8 @@ export interface RelationshipSet {
    * in a set cached before it was read.
    */
   occasions?: string[];
-  employments: { clubId: string; startsOn: string; endsOn: string | null }[];
+  /** `timeZone`: the club's, for its days (missing in a set cached before it was kept). */
+  employments: { clubId: string; startsOn: string; endsOn: string | null; timeZone?: string }[];
   /** Active guardianships where the person is the guardian. */
   wards: { personId: string; kind: GuardianshipKind; rights: GuardianshipRight[] }[];
   /** Active guardianships where the person is the ward. */
@@ -113,8 +115,6 @@ export interface GroupRef {
 const NOT_LED_DOWN: ReadonlySet<RolePermission> = new Set<RolePermission>(["group.participate"]);
 
 const MEMBER_STATUSES: readonly MembershipStatus[] = ["active", "paused"];
-
-const today = (now: Date) => now.toISOString().slice(0, 10);
 
 export interface ActorOptions {
   /** The logged-in person (the guardian when acting on behalf of a ward). */
@@ -304,10 +304,13 @@ export class Actor {
   }
 
   isEmployee(clubId: string): boolean {
-    const day = today(this.now());
-    return this.relationships.employments.some(
-      (e) => e.clubId === clubId && e.startsOn <= day && (e.endsOn === null || e.endsOn >= day),
-    );
+    const now = this.now();
+    return this.relationships.employments.some((e) => {
+      if (e.clubId !== clubId) return false;
+      // The first and last day are the club's days, not UTC's.
+      const day = localDate(now, e.timeZone ?? "UTC");
+      return e.startsOn <= day && (e.endsOn === null || e.endsOn >= day);
+    });
   }
 
   /** Guardian of the person, with the right if given (relatives hold only some rights). */

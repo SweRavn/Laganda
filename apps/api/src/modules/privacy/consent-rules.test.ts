@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { localDate } from "@laganda/shared";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -10,7 +11,7 @@ import {
 } from "./consent-rules.ts";
 
 const ageRules = { consentAge: 13, ownAccountMinAge: 13, adultAge: 18, publicationAge: 16 };
-const now = new Date("2026-11-01T12:00:00Z");
+const now = "2026-11-01";
 const born = (age: number) => `${2026 - age}-06-01`;
 const facts = (age: number | null, extra: Partial<Parameters<typeof consentRights>[1]> = {}) => ({
   purpose: "photo_publication" as const,
@@ -109,6 +110,23 @@ describe("publication on the club's page (ADR 0077, decision 5)", () => {
     expect(giveRefusal("admin", f(17), now)).toBe("consent_age_required");
     expect(giveRefusal("self", f(null), now)).toBe("consent_age_required");
     expect(giveRefusal("self", f(18), now)).toBeNull();
+  });
+
+  it("a birthday counts from midnight where the club is", () => {
+    // Thirteen on 1 November 2026: 23:30 the evening before and 00:30 on the day, Swedish time.
+    const f = { ...facts(13), birthDate: "2013-11-01" };
+    const before = localDate(new Date("2026-10-31T22:30:00Z"), "Europe/Stockholm");
+    const after = localDate(new Date("2026-10-31T23:30:00Z"), "Europe/Stockholm");
+    expect(consentRights("self", f, before).mayGive).toBe(false);
+    expect(consentRights("guardian", f, before).mayGive).toBe(true);
+    expect(consentRights("self", f, after).mayGive).toBe(true);
+    expect(consentRights("guardian", f, after).mayGive).toBe(false);
+    // Eighteen on New Year's Day: a function in the public contacts from midnight.
+    const adult = { ...facts(18, { purpose: "contact_publication" }), birthDate: "2009-01-01" };
+    const eve = localDate(new Date("2026-12-31T22:30:00Z"), "Europe/Stockholm");
+    const newYear = localDate(new Date("2026-12-31T23:30:00Z"), "Europe/Stockholm");
+    expect(giveRefusal("self", adult, eve)).toBe("consent_age_required");
+    expect(giveRefusal("self", adult, newYear)).toBeNull();
   });
 
   it("the other purposes know no second yes", () => {
