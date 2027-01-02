@@ -53,7 +53,7 @@ export default {
         "Only packages/db talks to PostgreSQL directly. Everything else uses withTenant/withActor/withSystem (CLAUDE.md rule 1).",
       severity: "error",
       from: { pathNot: "^packages/db/" },
-      to: { path: "node_modules/(pg|pg-pool|drizzle-orm/node-postgres)/" },
+      to: { path: "(^|node_modules/)(pg|pg-pool|drizzle-orm/node-postgres)(/|$)" },
     },
     {
       name: "db-internals",
@@ -83,7 +83,10 @@ export default {
   ],
   options: {
     doNotFollow: { path: "node_modules" },
-    exclude: { path: "(^|/)(node_modules|dist|coverage|\\.next|\\.turbo|fixtures)/" },
+    // The database drivers are kept in what is looked at: raw-database-access is about them.
+    exclude: {
+      path: "(^|/)(node_modules(?!/(\\.pnpm/)?(pg|drizzle-orm))|dist|coverage|\\.next|\\.turbo|fixtures)/",
+    },
     tsPreCompilationDeps: true,
     combinedDependencies: true,
     enhancedResolveOptions: {
