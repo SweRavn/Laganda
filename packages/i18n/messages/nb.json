@@ -91,6 +91,7 @@
     "possibleDuplicate": "mulig duplikat"
   },
   "footer": {
+    "smallApps": "Småapper",
     "source": "Kildekode",
     "version": "Versjon {version}",
     "licence": "Fri programvare under AGPL-3.0",

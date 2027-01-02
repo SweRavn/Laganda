@@ -6,6 +6,7 @@
 // (server/installation.ts), so it adds no request to a page view.
 
 import { helpHome } from "@laganda/help";
+import { SMALL_APPS_URL } from "@laganda/shared";
 import { TextLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -37,6 +38,9 @@ export async function Footer() {
           </TextLink>
           <TextLink href={helpHome(locale)} data-testid="help-link">
             {t("footer.help")}
+          </TextLink>
+          <TextLink href={SMALL_APPS_URL} data-testid="small-apps-link" rel="noopener">
+            {t("footer.smallApps")}
           </TextLink>
           <TextLink href="/privacy" data-testid="privacy-link">
             {t("footer.privacy")}

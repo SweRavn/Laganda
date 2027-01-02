@@ -20,6 +20,10 @@ test("About, without a login: version, source, licences and the manifesto", asyn
     "Laganda: säkert, demokratiskt och transparent föreningsliv för alla.",
   );
   await expect(footer.getByTestId("source-link")).toHaveAttribute("href", /^https:/);
+  await expect(footer.getByTestId("small-apps-link")).toHaveAttribute(
+    "href",
+    "https://turnering.laganda.eu",
+  );
   await expect(footer.getByTestId("version")).toHaveCount(0);
 
   await footer.getByTestId("about-link").click();

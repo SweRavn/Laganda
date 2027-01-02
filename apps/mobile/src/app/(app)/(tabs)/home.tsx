@@ -29,7 +29,7 @@ import { isLeaderFunction } from "../../../components/attendance-logic.ts";
 import { ClubMark } from "../../../components/club-mark.tsx";
 import { DataAge } from "../../../components/data-age.tsx";
 import { ErrorView } from "../../../components/error-view.tsx";
-import { HelpAndSupportLink } from "../../../components/help.tsx";
+import { HelpAndSupportLink, SmallAppsLink } from "../../../components/help.tsx";
 import { RoleBadge } from "../../../components/role-badge.tsx";
 import { todayDate } from "../../../components/today.ts";
 import {
@@ -336,6 +336,7 @@ export default function Home() {
         );
       })}
       <HelpAndSupportLink />
+      <SmallAppsLink />
     </Screen>
   );
 }

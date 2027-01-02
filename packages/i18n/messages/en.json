@@ -91,6 +91,7 @@
     "possibleDuplicate": "possible duplicate"
   },
   "footer": {
+    "smallApps": "Small apps",
     "source": "Source code",
     "version": "Version {version}",
     "licence": "Free software under AGPL-3.0",

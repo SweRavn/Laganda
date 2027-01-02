@@ -91,6 +91,7 @@
     "possibleDuplicate": "möjlig dubblett"
   },
   "footer": {
+    "smallApps": "Småappar",
     "source": "Källkod",
     "version": "Version {version}",
     "licence": "Fri programvara under AGPL-3.0",
