@@ -1,0 +1,250 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Laganda Poängräknare</title>
+    <link rel="icon" href="/look/icon.svg" type="image/svg+xml" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <link rel="apple-touch-icon" href="/look/icon-full-180.png" />
+    <link rel="manifest" href="/poang/app.webmanifest" />
+    <link rel="stylesheet" href="/look/laganda.css" />
+    <link rel="stylesheet" href="/poang/style.css" />
+  </head>
+  <body class="start">
+    <div class="brand noprint">
+      <div>
+        <a href="/" class="mark" aria-label="Alla småappar"><img src="/look/icon.svg" alt="" /></a>
+        <a href="/poang">Laganda Poängräknare</a>
+      </div>
+    </div>
+    <main>
+      <p><a href="/">Alla småappar</a></p>
+      <h1>Poängräknare</h1>
+      <p>
+        Räkna poäng i telefonen eller på en surfplatta vid planen. Ställningen visas med två stora
+        siffror, en på var sin halva av skärmen. Ingen inloggning.
+      </p>
+      <p>Allt stannar i den här telefonen: inget om matchen eller lagen skickas någonstans.</p>
+      <section class="box" id="going-box" hidden>
+        <h2>Pågående match</h2>
+        <p id="going"></p>
+        <a class="button primary" href="/poang/match">Fortsätt matchen</a>
+      </section>
+      <section class="box">
+        <h2>Välj spel</h2>
+        <p class="muted">Ett tryck startar matchen. Med ”Ändra” ställer du in den först.</p>
+        <ul id="presets" class="games"></ul>
+      </section>
+      <section class="box">
+        <h2>Ställ in själv</h2>
+        <p class="muted">
+          Välj antal set och poäng per set, eller perioder där poängen räknas vidare. Det du ställer
+          in sparas här som ”Din egen”.
+        </p>
+        <ul id="own" class="games"></ul>
+        <button type="button" id="by-hand">Ställ in själv</button>
+      </section>
+      <section class="box">
+        <h2>Så fungerar den</h2>
+        <ul class="help">
+          <li>
+            <strong>Poäng:</strong> tryck var som helst på lagets halva. Knappen med minus tar bort
+            en poäng. I basket trycker du på +1, +2 eller +3.
+          </li>
+          <li>
+            <strong>Ångra</strong> tar tillbaka det senaste, också ett set eller en match som tog
+            slut av misstag.
+          </li>
+          <li>
+            <strong>Sidbyte:</strong> när reglerna säger att lagen byter sida står det ”Dags att
+            byta sida”. Tryck på ”Byt sida”, så byter halvorna plats på skärmen. Det går bra att
+            spela vidare utan att trycka. I menyn väljer du om räknaren ska påminna, byta av sig
+            själv eller låta bli. ”Byt sida” finns alltid bland knapparna.
+          </li>
+          <li>
+            <strong>Serve:</strong> en prick och ordet ”Serve” visar vem som servar. Stämmer det
+            inte: välj ”Byt vem som servar” i menyn.
+          </li>
+          <li>
+            <strong>Namn:</strong> tryck på lagets namn för att ändra det. Namnen sparas bara i den
+            här telefonen.
+          </li>
+          <li>
+            <strong>Handboll, fotboll och basket</strong> har ingen klocka här. Tryck på knappen för
+            nästa period när den börjar, och på ”Avsluta matchen” när den är slut.
+          </li>
+          <li>
+            <strong>Skärmen</strong> hålls tänd medan ställningen visas, om telefonen tillåter det.
+            Matchen finns kvar om du stänger webbläsaren.
+          </li>
+          <li>
+            <strong>Utan täckning:</strong> när sidan har öppnats en gång fungerar den utan nät.
+            Lägg den gärna på hemskärmen.
+          </li>
+          <li>
+            <strong>Tangentbord:</strong> vänsterpil eller A ger poäng till första halvan, högerpil
+            eller L till den andra. Med skift tas en poäng bort. Backsteg ångrar. I basket ger 1, 2
+            och 3 poäng till första halvan och 8, 9 och 0 till den andra.
+          </li>
+        </ul>
+      </section>
+    </main>
+    <dialog id="setup" aria-labelledby="setup-title">
+      <form id="form" class="fields" method="dialog">
+        <h2 id="setup-title">Ställ in matchen</h2>
+        <label>
+          Hur räknas matchen?
+          <select id="kind">
+            <option value="sets">Set och poäng</option>
+            <option value="tennis">Game och set, som i tennis och padel</option>
+            <option value="periods">Perioder där poängen räknas vidare</option>
+          </select>
+        </label>
+
+        <div class="fields" data-kind="sets">
+          <label>
+            Antal set
+            <select id="bestOf">
+              <option>1</option>
+              <option>3</option>
+              <option>5</option>
+              <option>7</option>
+            </select>
+          </label>
+          <fieldset id="all-box">
+            <legend>När är matchen slut?</legend>
+            <label class="check">
+              <input type="radio" name="all" value="" /> När någon har vunnit flest set (bäst av)
+            </label>
+            <label class="check">
+              <input type="radio" name="all" value="1" /> När alla set är spelade
+            </label>
+          </fieldset>
+          <label>
+            Poäng per set
+            <input id="points" type="number" inputmode="numeric" min="1" max="99" required />
+          </label>
+          <label id="lastPoints-box">
+            Poäng i sista setet
+            <span class="muted">Tomt: som i de andra seten.</span>
+            <input id="lastPoints" type="number" inputmode="numeric" min="1" max="99" />
+          </label>
+          <label class="check">
+            <input type="checkbox" id="winBy" /> Setet måste vinnas med två poäng
+          </label>
+          <label id="cap-box">
+            Högsta poäng
+            <span class="muted">
+              Den som först når hit vinner setet, även med en poäng. Tomt: ingen gräns.
+            </span>
+            <input id="cap" type="number" inputmode="numeric" min="2" max="199" />
+          </label>
+          <label>
+            Vem servar?
+            <select id="serve">
+              <option value="winner">Den som vann bollen. Setets vinnare börjar nästa set</option>
+              <option value="alternate">Den som vann bollen. Lagen turas om att börja seten</option>
+              <option value="turns">Byte efter ett antal poäng</option>
+              <option value="none">Visa inte vem som servar</option>
+            </select>
+          </label>
+          <label id="serveEvery-box">
+            Byt serve efter så här många poäng
+            <span class="muted"
+              >När båda har en poäng kvar till setet byter serven efter varje.</span
+            >
+            <input id="serveEvery" type="number" inputmode="numeric" min="1" max="20" />
+          </label>
+          <fieldset>
+            <legend>Sidbyte</legend>
+            <label class="check" id="endsBetween-box">
+              <input type="checkbox" id="endsBetween" /> Mellan seten
+            </label>
+            <label id="endsLastAt-box">
+              I sista setet, när någon når
+              <span class="muted">Tomt: inget sådant byte.</span>
+              <input id="endsLastAt" type="number" inputmode="numeric" min="1" max="98" />
+            </label>
+            <label>
+              Efter så här många spelade poäng, varje gång
+              <span class="muted"
+                >Som var sjunde poäng i beachvolleyboll. Tomt: inget sådant byte.</span
+              >
+              <input id="endsEvery" type="number" inputmode="numeric" min="1" max="99" />
+            </label>
+            <label id="endsLastEvery-box">
+              Samma sak i sista setet
+              <span class="muted">Tomt: som i de andra seten.</span>
+              <input id="endsLastEvery" type="number" inputmode="numeric" min="1" max="99" />
+            </label>
+          </fieldset>
+        </div>
+
+        <div class="fields" data-kind="tennis">
+          <label>
+            Antal set (bäst av)
+            <select id="tennisBestOf">
+              <option>1</option>
+              <option>3</option>
+              <option>5</option>
+            </select>
+          </label>
+          <fieldset>
+            <legend>Vid lika (40–40)</legend>
+            <label class="check">
+              <input type="radio" name="noAd" value="" /> Fördel: gamet vinns med två bollar i rad
+            </label>
+            <label class="check">
+              <input type="radio" name="noAd" value="1" />
+              <span id="noAd-text"></span>
+            </label>
+          </fieldset>
+          <label class="check" id="matchTiebreak-box">
+            <input type="checkbox" id="matchTiebreak" /> Matchtiebreak till 10 i stället för sista
+            setet
+          </label>
+          <p class="muted">
+            Ett set går till 6 game med två games marginal, och vid 6–6 spelas ett tiebreak till 7.
+          </p>
+        </div>
+
+        <div class="fields" data-kind="periods">
+          <label>
+            Antal perioder
+            <span class="muted">2 är halvlekar. Förlängning läggs till under matchen.</span>
+            <input id="periods" type="number" inputmode="numeric" min="1" max="9" required />
+          </label>
+          <label class="check">
+            <input type="checkbox" id="steps" /> Knappar för +1, +2 och +3, som i basket
+          </label>
+          <label>
+            Sidbyte efter period nummer
+            <span class="muted">1 för halvlekar, 2 för fyra perioder. Tomt: inget sidbyte.</span>
+            <input id="endsAfter" type="number" inputmode="numeric" min="1" max="8" />
+          </label>
+          <label class="check">
+            <input type="checkbox" id="extraEnds" /> Sidbyte inför varje förlängning
+          </label>
+        </div>
+
+        <p id="summary" class="summary" aria-live="polite"></p>
+        <div class="row">
+          <button class="primary" id="start">Starta matchen</button>
+          <button type="button" id="cancel">Avbryt</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="replace" aria-labelledby="replace-title">
+      <h2 id="replace-title">Starta en ny match?</h2>
+      <p>Matchen som pågår tas bort från telefonen.</p>
+      <div class="row">
+        <button type="button" class="primary" id="replace-yes">Starta ny</button>
+        <button type="button" id="replace-no">Avbryt</button>
+      </div>
+    </dialog>
+    <script type="module" src="/poang/start.js"></script>
+  </body>
+</html>

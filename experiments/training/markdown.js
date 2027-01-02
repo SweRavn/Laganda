@@ -370,3 +370,22 @@ export function remapPictures(source        , ids                             ) 
     })
     .join("");
 }
+
+/**
+ * The text with every picture's line written as `to` says: another line, or
+ * an empty one (null), so that what stands around it stays apart. Everything
+ * else is as it was, to the byte.
+ */
+export function replacePictures(
+  source        ,
+  to                                                         ,
+)         {
+  if (!source.includes("](picture:")) return source;
+  return source
+    .split(/(\r\n?|\n)/)
+    .map((line) => {
+      const found = PICTURE.exec(line);
+      return found ? (to({ alt: found[1] .trim(), id: found[2] .toLowerCase() }) ?? "") : line;
+    })
+    .join("");
+}
