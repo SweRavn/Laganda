@@ -66,6 +66,7 @@ export async function friendProgrammeNotices(tx: Tx, id: string): Promise<Notice
   const { rows } = await tx.execute<{ person_id: string | null }>(
     sql`SELECT app.friend_programme_notice(${id}::uuid) AS person_id`,
   );
+  // eslint-disable-next-line laganda/no-utc-today -- a key for "once a day", nobody's date
   const day = new Date().toISOString().slice(0, 10);
   return rows.flatMap((r) =>
     r.person_id === null

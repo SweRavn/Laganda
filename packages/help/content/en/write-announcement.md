@@ -7,7 +7,7 @@ permissions: group.announcements.send, club.announcements.send
 screens: /clubs/[clubId]/announcements, /clubs/[clubId]/announcements/new, /groups/[groupId]/announcements
 keywords: mailing, newsletter, email everyone, information, schedule, annual meeting
 related: news-and-notifications, chat, write-for-website
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 
 An announcement is right when many people need to know the same thing. To talk with the team, use [the chat](help:chat).
@@ -34,7 +34,7 @@ The buttons above the text make **bold text**, lists and links. The text looks t
 
 You can also drag or paste a picture. Click the picture in the text and choose “Picture” to change its description or remove it. Ask first if somebody in the picture can be recognised.
 
-The picture is shown on the web and in the app, only to those the announcement is for. The email has the description and a link to the announcement. In the app you write text only. If you change an announcement with pictures there, they stay.
+The picture is shown on the web and in the app, only to those the announcement is for. The email has the description and a link to the announcement. In the app you write in the same way, with the buttons above the text. You can also take a photo there. What you write stays on the phone until you have sent it, even if the app is closed.
 
 ## Important announcements {#important}
 

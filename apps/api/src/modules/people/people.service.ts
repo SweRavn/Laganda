@@ -24,6 +24,7 @@ import {
 } from "@laganda/shared";
 
 import type { FieldEncryption } from "../../platform/crypto/field-encryption.ts";
+import { defaultToday } from "../../platform/domain/default-day.ts";
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import {
   actorPersonId,
@@ -595,7 +596,7 @@ export class PeopleService {
   ): Promise<void> {
     return runAs(this.db, context, async (tx) => {
       const { birthDate } = parseInput(AddBirthDateSchema, input);
-      if (birthDate < "1900-01-01" || birthDate > now.toISOString().slice(0, 10)) {
+      if (birthDate < "1900-01-01" || birthDate > defaultToday(now)) {
         throw new DomainError("birth_date_impossible");
       }
       const current = await repo.lockPerson(tx, personId);

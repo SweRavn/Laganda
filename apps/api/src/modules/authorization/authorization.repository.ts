@@ -101,7 +101,8 @@ export function relationshipSetQuery(personId: string) {
           WHERE o.person_id = ${personId} AND o.valid_to IS NULL) x) c),
       'employments', coalesce((
         SELECT jsonb_agg(jsonb_build_object('clubId', e.club_id, 'startsOn', e.starts_on, 'endsOn', e.ends_on))
-        FROM public.employments e WHERE e.person_id = ${personId} AND (e.ends_on IS NULL OR e.ends_on >= current_date)
+        -- A day's margin: the last day ends at midnight where the clubs are, which the reader counts.
+        FROM public.employments e WHERE e.person_id = ${personId} AND (e.ends_on IS NULL OR e.ends_on >= current_date - 1)
       ), '[]'),
       'wards', coalesce((
         SELECT jsonb_agg(jsonb_build_object('personId', w.person_id, 'kind', w.kind, 'rights', w.rights)) FROM wards w
@@ -383,10 +384,15 @@ export async function loadPictureRules(
 ): Promise<{
   hideMinors: boolean;
   country: string;
+  timeZone: string;
   rows: { personId: string; pictureId: string | null; hiddenPictureId: string | null }[];
 }> {
-  const { rows: clubs } = await tx.execute<{ hide_minor_pictures: boolean; country: string }>(sql`
-    SELECT hide_minor_pictures, country FROM public.clubs WHERE id = ${clubId}`);
+  const { rows: clubs } = await tx.execute<{
+    hide_minor_pictures: boolean;
+    country: string;
+    time_zone: string;
+  }>(sql`
+    SELECT hide_minor_pictures, country, time_zone FROM public.clubs WHERE id = ${clubId}`);
   const { rows } = await tx.execute<{
     person_id: string;
     picture_id: string | null;
@@ -397,6 +403,7 @@ export async function loadPictureRules(
   return {
     hideMinors: clubs[0]?.hide_minor_pictures === true,
     country: clubs[0]?.country ?? "",
+    timeZone: clubs[0]?.time_zone ?? "UTC",
     rows: rows.map((r) => ({
       personId: r.person_id,
       pictureId: r.picture_id,

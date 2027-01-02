@@ -7,7 +7,7 @@ permissions: group.activities.manage
 screens: /activities/[activityId]/training-plan, /activity-series/[seriesId]/training-plan
 keywords: training plan, session plan, practice, planning, without network, offline
 related: write-training-sessions, take-attendance
-updated: 2026-12-25
+updated: 2027-01-02
 ---
 
 The plan is for the leaders. Players, members and parents do not see it: not on the activity, in notifications or in the calendar.
@@ -44,4 +44,4 @@ Open the activity in the app and choose “Open the plan”. Tap an exercise to 
 
 Plans for the next seven days are kept on the phone, with the pictures for today and tomorrow. Open the app with a connection before you leave, and you can read the plan in a hall without coverage. Everything is removed from the phone when you log out.
 
-With “Write an exercise” you write a simple exercise with a photo in the app. Do not show anyone who can be recognised.
+With “Write an exercise” you write a simple exercise with a photo in the app. With the buttons above the text you make headings, lists and links, and put pictures where they belong in the text. What you write stays on the phone until you have saved it. Do not show anyone who can be recognised.

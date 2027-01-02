@@ -18,6 +18,28 @@ describe("Actor", () => {
     expect(actor.ownsGroup({ clubId: club, groupId: team, ancestorIds: [] })).toBe(false);
   });
 
+  it("counts an employment's first and last day in the default country", () => {
+    const employed = (now: string) =>
+      actorOf(
+        relationships({
+          employments: [
+            {
+              clubId: club,
+              startsOn: "2026-01-01",
+              endsOn: "2026-12-31",
+            },
+          ],
+        }),
+        { now: new Date(now) },
+      ).isEmployee(club);
+    // 23:30 on the last day and 00:30 on the day after, Swedish time.
+    expect(employed("2026-12-31T22:30:00Z")).toBe(true);
+    expect(employed("2026-12-31T23:30:00Z")).toBe(false);
+    // 23:30 the evening before the first day, and 00:30 on it.
+    expect(employed("2025-12-31T22:30:00Z")).toBe(false);
+    expect(employed("2025-12-31T23:30:00Z")).toBe(true);
+  });
+
   it("holds the permissions of its roles: group roles in their group, club roles everywhere", () => {
     const actor = actorOf(
       relationships({

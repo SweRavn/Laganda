@@ -936,10 +936,10 @@ the texts and the images it imports.
 `expo-video` (P4.1) plays the teams' films. It came after the first builds, so
 the app needs a new native build before anyone can watch a film in it.
 
-`react-native-webview` is in the native layer although no screen uses it yet:
-the text editor (ADR 0088, P3.28 part D) will run in it, and with the native
-code already in the first store build it can reach everyone as an update over
-the air. Do not remove it as unused.
+`react-native-webview` shows the text editor (ADR 0088, P3.28 part D). It was
+in the native layer before any screen used it, and the editor's page is a text
+in the JavaScript layer (`packages/editor/built/page.json`), so the editor
+reaches installed apps as an update over the air.
 
 An over-the-air update replaces only the JavaScript layer. The
 app's runtime version is a fingerprint of the native layer

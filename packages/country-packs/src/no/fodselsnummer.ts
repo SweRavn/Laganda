@@ -4,7 +4,7 @@
 // numbers from Skatteetaten's Tenor test data add 80 to the month. The
 // individual number III gives the century; CC are two mod-11 check digits.
 
-import { isCalendarDate, isoDate, type ParsedPersonalId } from "../types.ts";
+import { dayIn, isCalendarDate, isoDate, type ParsedPersonalId } from "../types.ts";
 
 const W1 = [3, 7, 6, 1, 8, 9, 4, 5, 2];
 const W2 = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2];
@@ -59,6 +59,6 @@ export function parseFodselsnummer(
   const year = base + yy;
   if (!isCalendarDate(year, month, day)) return null;
   const birthDate = isoDate(year, month, day);
-  if (birthDate > today.toISOString().slice(0, 10)) return null;
+  if (birthDate > dayIn(today, "Europe/Oslo")) return null;
   return { normalized: value, birthDate, kind };
 }

@@ -16,6 +16,7 @@ import {
   type BillingPeriod,
   daysBetween,
   type DraftLine,
+  localDate,
   ocrReference,
   periodAt,
   priceLines,
@@ -440,6 +441,11 @@ async function settleIfPaid(tx: Tx, invoice: Invoice, now: Date): Promise<boolea
   });
   await restoreIfSettled(tx, invoice.clubId, now);
   return true;
+}
+
+/** The day where the club is: the date of a card payment, never the UTC date. */
+async function clubDay(tx: Tx, clubId: string, now: Date): Promise<string> {
+  return localDate(now, (await clubFacts(tx, clubId)).timeZone);
 }
 
 /**
@@ -1056,7 +1062,7 @@ export async function recordCardAttempt(
       provider: "card",
       reference: input.reference,
       amountMinor: input.amountMinor,
-      receivedOn: input.now.toISOString().slice(0, 10),
+      receivedOn: await clubDay(tx, invoice.clubId, input.now),
       status: "succeeded",
       now: input.now,
     });
@@ -1113,6 +1119,7 @@ export const ledger = {
   issueInvoice,
   issueCreditNote,
   recordPayment,
+  clubDay,
   restoreIfSettled,
   runClub,
   dueClubs,

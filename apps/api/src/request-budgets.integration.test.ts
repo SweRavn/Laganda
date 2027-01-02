@@ -8529,6 +8529,16 @@ async function resetDevelopmentPlan(): Promise<void> {
 }
 
 const NOT_HERE: Record<string, string> = {
+  // Pictures that are put in an announcement's text in the app (P3.28 part D): when it is
+  // sent, at most ten.
+  "POST /api/v1/clubs/{clubId}/announcement-pictures":
+    "seldom: one picture by key or one row (announcement-pictures tests)",
+  "POST /api/v1/clubs/{clubId}/groups/{groupId}/announcement-pictures":
+    "seldom: one picture by key or one row (announcement-pictures tests)",
+  "POST /api/v1/clubs/{clubId}/announcements/{announcementId}/pictures":
+    "seldom: one picture by key or one row (announcement-pictures tests)",
+  "POST /api/v1/clubs/{clubId}/announcement-pictures/{pictureId}/uploaded":
+    "seldom: one picture by key or one row (announcement-pictures tests)",
   // Programmes that a leader gives (P3.38 part B): seldom, by key, or as one measured above.
   "PUT /api/v1/given-programmes/{givenProgrammeId}":
     "seldom: reading it and what giving one does (both measured above)",

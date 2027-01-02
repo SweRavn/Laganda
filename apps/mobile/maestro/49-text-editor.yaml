@@ -1,0 +1,94 @@
+# An announcement with formatting (P3.28 part D): Sara writes bold words and
+# a list with the editor's buttons, the app is closed in the middle and has
+# the text again, and it is sent and read with its formatting, no signs.
+appId: ${APP_ID}
+name: Write an announcement with the text editor, through a restart
+---
+- runFlow:
+    file: subflows/login-as.yaml
+    env:
+      PERSONA: 0199a000-0000-7000-8000-000000000007
+- scrollUntilVisible:
+    element:
+      id: "group-0199a000-0000-7000-8002-000000000001"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "group-0199a000-0000-7000-8002-000000000001"
+- extendedWaitUntil:
+    visible:
+      id: "group-new-announcement"
+    timeout: 20000
+- tapOn:
+    id: "group-new-announcement"
+- extendedWaitUntil:
+    visible:
+      id: "announcement-composer"
+    timeout: 20000
+- tapOn:
+    id: "field-announcement-title"
+- inputText: "Ta med till hallen"
+- runFlow: subflows/hide-keyboard.yaml
+# The editor takes the plain field's place when its page is there.
+- scrollUntilVisible:
+    element:
+      id: "editor-announcement-body-strong"
+    direction: DOWN
+    timeout: 30000
+    visibilityPercentage: 100
+    centerElement: true
+- waitForAnimationToEnd
+- tapOn:
+    id: "field-announcement-body"
+- extendedWaitUntil:
+    visible:
+      id: "editor-announcement-body-strong"
+    timeout: 10000
+- tapOn:
+    id: "editor-announcement-body-strong"
+- inputText: "Viktigt"
+- tapOn:
+    id: "editor-announcement-body-strong"
+- pressKey: Enter
+- tapOn:
+    id: "editor-announcement-body-bullets"
+- inputText: "Skor"
+- pressKey: Enter
+- inputText: "Vattenflaska"
+- takeScreenshot: text-editor-written
+- runFlow: subflows/hide-keyboard.yaml
+# Closed in the middle: the text is on the phone already.
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "schedule-screen"
+    timeout: 60000
+- openLink: ${APP_SCHEME}://groups/0199a000-0000-7000-8002-000000000001
+- extendedWaitUntil:
+    visible:
+      id: "group-new-announcement"
+    timeout: 30000
+- tapOn:
+    id: "group-new-announcement"
+- extendedWaitUntil:
+    visible:
+      id: "draft-restored"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "announcement-send"
+    direction: DOWN
+    timeout: 20000
+    visibilityPercentage: 100
+    centerElement: true
+- tapOn:
+    id: "announcement-send"
+- extendedWaitUntil:
+    visible:
+      id: "announcement-screen"
+    timeout: 20000
+- assertVisible: "Viktigt"
+- assertVisible: "• Skor"
+- assertVisible: "• Vattenflaska"
+- takeScreenshot: text-editor-sent

@@ -104,6 +104,7 @@ export class SponsorsService {
    */
   private logo(row: repo.LogoRow | null): SponsorLogo | null {
     if (!row || !this.deps.storage) return null;
+    // eslint-disable-next-line laganda/no-utc-today -- a day-long bucket that keeps a signed address the same, nobody's date
     const signedAt = new Date(`${new Date().toISOString().slice(0, 10)}T00:00:00Z`);
     const url = (size: number) =>
       this.deps.storage!.presignView(publicPictureKey(row.id, size), {

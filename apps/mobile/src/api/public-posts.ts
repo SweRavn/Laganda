@@ -14,13 +14,10 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { File, Paths } from "expo-file-system";
-import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import { useEffect, useMemo } from "react";
 
 import { dropPicture, keepPicture } from "../cache/account-cache.ts";
 import { useSession } from "../state/session.tsx";
-import { receiptSize } from "./cash-desk-receipts.ts";
 import { messageId } from "./chat-ids.ts";
 import {
   EMPTY_POSTS,
@@ -36,6 +33,7 @@ import {
   updatePosts,
 } from "./public-posts-outbox.ts";
 import { data, type Schemas, useEntitlements } from "./queries.ts";
+import { jpegOf } from "./text-pictures.ts";
 
 export type { UnsentPicture, UnsentPost } from "./public-posts-outbox.ts";
 export { postState } from "./public-posts-outbox.ts";
@@ -152,22 +150,9 @@ export async function preparePicture(
   width: number,
   height: number,
 ): Promise<Pick<UnsentPicture, "id" | "width" | "height" | "size"> | null> {
-  const context = ImageManipulator.manipulate(uri);
-  const size = receiptSize(width, height);
-  if (size.width !== width || size.height !== height) context.resize(size);
-  const image = await context.renderAsync();
-  const saved = await image.saveAsync({ format: SaveFormat.JPEG, compress: 0.8 });
-  const file = new File(saved.uri);
-  try {
-    const bytes = await file.arrayBuffer();
-    const id = messageId();
-    return keepPicture(id, bytes) ? { id, ...size, size: bytes.byteLength } : null;
-  } finally {
-    // Only the encrypted copy is kept: not this one, nor the picker's.
-    for (const left of [file, new File(uri)]) {
-      if (left.uri.startsWith(Paths.cache.uri) && left.exists) left.delete();
-    }
-  }
+  const { bytes, ...size } = await jpegOf({ uri, width, height });
+  const id = messageId();
+  return keepPicture(id, bytes) ? { id, ...size, size: bytes.byteLength } : null;
 }
 
 /** What a new post is about. */

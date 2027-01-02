@@ -743,11 +743,12 @@ export class CashDesksService {
         : 18;
       const recipients: ContributionPreview["recipients"] = [];
       const withoutPayer: string[] = [];
+      const today = localDate(this.now(), club.timeZone);
       for (const p of people) {
         const chosen = facts.chosen.get(p) ?? null;
         const guardians = facts.guardians.get(p) ?? [];
         const birth = facts.birthDates.get(p) ?? null;
-        const adult = birth === null || ageOn(birth, this.now()) >= adultAge;
+        const adult = birth === null || ageOn(birth, today) >= adultAge;
         if (!chosen && guardians.length === 0 && !adult) withoutPayer.push(p);
         else recipients.push({ personId: p, payerPersonId: chosen });
       }

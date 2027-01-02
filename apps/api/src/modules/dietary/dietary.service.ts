@@ -48,11 +48,13 @@ const aadOf = (rowId: string) => `person_dietary_needs:${rowId}`;
 /** What the caller may do with the person's needs (P3.4, decision 3). */
 export function dietaryRights(
   relation: Pick<repo.Relation, "self" | "acts" | "birthDate">,
-  rules: { consentAge: number; adultAge: number },
-  now: Date = new Date(),
+  /** `today`: the day where the person's clubs are (`AccountsService.ageRulesInTx`). */
+  rules: { consentAge: number; adultAge: number; today: string },
 ): { canEdit: boolean; canWithdraw: boolean } {
   // An unknown birth date counts as an adult (as consents do).
-  const age = relation.birthDate ? ageOn(relation.birthDate, now) : Number.POSITIVE_INFINITY;
+  const age = relation.birthDate
+    ? ageOn(relation.birthDate, rules.today)
+    : Number.POSITIVE_INFINITY;
   if (relation.self) {
     const may = age >= rules.consentAge;
     return { canEdit: may, canWithdraw: may };
@@ -69,7 +71,6 @@ export class DietaryService {
   private readonly accounts: AccountsService;
   private readonly memberships: MembershipsService;
   private readonly events: EventsService;
-  private readonly now: () => Date;
 
   constructor(
     db: Database,
@@ -79,14 +80,12 @@ export class DietaryService {
       memberships: MembershipsService;
       events: EventsService;
     },
-    now?: () => Date,
   ) {
     this.db = db;
     this.encryption = deps.encryption;
     this.accounts = deps.accounts;
     this.memberships = deps.memberships;
     this.events = deps.events;
-    this.now = now ?? (() => new Date());
   }
 
   /** Mine and my wards' needs, and whether the caller may change them. */
@@ -111,11 +110,11 @@ export class DietaryService {
       const items = [];
       for (const relation of relations) {
         const row = sealed.get(relation.personId);
-        const rules = rulesOf.get(relation.personId) ?? this.accounts.ageRulesFor([]);
+        const rules = rulesOf.get(relation.personId) ?? this.accounts.ageRulesOfClubs([]);
         items.push({
           personId: relation.personId,
           needs: row ? await this.unseal(tx, row) : null,
-          ...dietaryRights(relation, rules, this.now()),
+          ...dietaryRights(relation, rules),
         });
       }
       return { items };
@@ -129,7 +128,7 @@ export class DietaryService {
       const me = actorPersonId(context);
       const relation = await this.relation(tx, me, personId);
       const rules = await this.accounts.ageRulesInTx(tx, personId);
-      if (!dietaryRights(relation, rules, this.now()).canEdit) {
+      if (!dietaryRights(relation, rules).canEdit) {
         throw new DomainError("dietary_consent_age");
       }
       if (!data.consent) throw new DomainError("dietary_consent_required");
@@ -156,7 +155,7 @@ export class DietaryService {
     return this.db.withActor(context, async (tx) => {
       const relation = await this.relation(tx, actorPersonId(context), personId);
       const rules = await this.accounts.ageRulesInTx(tx, personId);
-      if (!dietaryRights(relation, rules, this.now()).canWithdraw) {
+      if (!dietaryRights(relation, rules).canWithdraw) {
         throw new DomainError("dietary_consent_age");
       }
       if (await repo.remove(tx, personId)) {

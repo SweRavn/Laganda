@@ -91,6 +91,7 @@
     "possibleDuplicate": "mulig duplikat"
   },
   "footer": {
+    "smallApps": "Småapper",
     "source": "Kildekode",
     "version": "Versjon {version}",
     "licence": "Fri programvare under AGPL-3.0",
@@ -19304,6 +19305,10 @@
         "left": "Du har forlatt chatten."
       }
     }
+  },
+  "appEditor": {
+    "addPicture": "Sett inn et bilde",
+    "outdated": "Dette er det du holdt på med. Det er ikke lagret ennå, og teksten er endret av noen siden du begynte."
   },
   "appMatchMoves": {
     "title": "Flytt kampen",

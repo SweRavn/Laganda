@@ -41,8 +41,8 @@ export interface PicturePeople {
 
 const CHUNK = 0x8000;
 /** A kept picture to show: decrypted in memory only, never as a file. */
-export function keptPictureUri(id: string): string | null {
-  const buffer = keptPicture(id);
+export const keptPictureUri = (id: string): string | null => pictureDataUri(keptPicture(id));
+export function pictureDataUri(buffer: ArrayBuffer | null): string | null {
   if (!buffer) return null;
   const bytes = new Uint8Array(buffer);
   let text = "";

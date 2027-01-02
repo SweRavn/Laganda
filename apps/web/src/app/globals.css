@@ -8,6 +8,7 @@
 
 /* Class names used by the shared components. */
 @source "../../../../packages/ui/src";
+@source "../../../../packages/editor/src/*.ts";
 
 /*
  * What large text or the narrowest phone needs so that a page never scrolls

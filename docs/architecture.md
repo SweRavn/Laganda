@@ -383,6 +383,14 @@ file clones it (`createTestDatabase()`, about 0.1 s). Helpers:
   `clubToday(clubId)` in `src/server/club-today.ts`, never the server's UTC
   date: the API goes by the club's day, and the two differ for an hour or
   two after midnight.
+- **Text editor** (`packages/editor`, P3.28, ADR 0088): the document
+  (`document.ts`), the editor over a textarea (`editor.ts`) and the links it
+  accepts, without React or Next.js. The web draws its toolbar and dialogs
+  around it (`src/components/editor`). The app shows the same editor in a web
+  view, from one HTML document that `pnpm --filter @laganda/editor page`
+  writes to `built/page.json` and that is in the repository; a test fails when
+  it is not what the source gives. The app and the page speak with the
+  messages in `messages.ts`, checked on both sides.
 - **Shared UI** (`packages/ui`): design tokens as Tailwind CSS v4 theme
   variables (`tokens.css`, light and dark theme: the browser's preference or
   the account's), `PersonName` (the only way to show a name; it takes a
@@ -682,7 +690,9 @@ health, OpenAPI, database/Valkey clients); business modules go in
   bundled by the web/mobile toolchains. They may only use erasable TypeScript
   syntax (no enums, namespaces or parameter properties; `erasableSyntaxOnly`).
   The exception is `packages/help`: its Markdown is built to `dist/help.json`,
-  also by the web app itself when it starts in development or is built.
+  also by the web app itself when it starts in development or is built. So is
+  the page of `packages/editor`, whose result is committed: run
+  `pnpm --filter @laganda/editor page` after a change there.
 - Import Zod as `import { z } from "@laganda/shared"` (it is extended for
   OpenAPI metadata).
 
@@ -882,6 +892,23 @@ pack's exempt VAT code).
   viewer's own time added, and the zone named, only when it differs
   (`DateTime` in `packages/ui`). One date style and one time style:
   `docs/word-list.md`.
+- "Today", this year and somebody's age are counted on the day where the
+  club is, never on the clock's UTC date (between midnight and 01:00 in
+  Sweden, 02:00 in summer, that is still yesterday, and on New Year's night
+  last year): `localDate(now, club.timeZone)` (`packages/shared`), in the web
+  `clubToday(clubId)`. Without a club: a person's age by the earliest day
+  among their clubs (`AccountsService.ageRulesInTx(...).today`, in step with
+  the strictest age rules), anything else by the default country's day
+  (`defaultToday()`, `countryTimeZone()`), in the web by the viewer's
+  (`myToday()`), in the app by the phone's (`todayDate()`). `ageOn(birthDate,
+  day)` takes a day, not an instant. The lint rule `laganda/no-utc-today`
+  refuses `new Date().toISOString().slice(0, 10)`, `now.getUTCFullYear()` and
+  their like; what counts in UTC days on purpose is listed in
+  `packages/config/eslint/index.js` or says why where it stands. Still in
+  UTC, until a migration moves both sides together: the ages in the database
+  functions of My training, development plans, the forum and the chat
+  (`app.training_age()` and their like), and `trainingAge()` in the API,
+  which must agree with them.
 - Catalogues: `packages/i18n/messages/{sv,en,nb}.json`, ICU message format,
   nested by namespace. A unit test (part of `pnpm test`) fails if `sv` and
   `en` do not have the same keys, if a message is not valid ICU or uses other

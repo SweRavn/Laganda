@@ -7,6 +7,12 @@
 export const PRODUCT_NAME = "Laganda";
 
 /**
+ * The small apps that need no login (a tournament, a score counter;
+ * experiments/): one address for every installation.
+ */
+export const SMALL_APPS_URL = "https://turnering.laganda.eu";
+
+/**
  * Names an installation may choose: letters, digits, spaces and . & -,
  * at most 40 characters. The characters that mean something in ICU
  * messages, email headers or iCalendar are not among them.

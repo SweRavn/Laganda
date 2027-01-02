@@ -68,6 +68,33 @@ test("a tournament: leaders, teams and watchers", async () => {
     assert.match(html, new RegExp(`<a href="/${name.toLowerCase()}">Laganda ${name}</a>`), file);
   }
   assert.match(page.headers.get("content-security-policy"), /default-src 'self'/);
+
+  // The score counter (../score): pages and their files only, under the same strict headers.
+  assert.match(await (await fetch(base + "/")).text(), /href="\/poang"/);
+  for (const file of ["start.html", "match.html"]) {
+    const html = readFileSync(new URL("../../score/" + file, import.meta.url), "utf8");
+    assert.match(html, /<title>Laganda Poängräknare<\/title>/, file);
+    assert.match(html, /<a href="\/" class="mark"/, file);
+    assert.match(html, /<a href="\/poang">Laganda Poängräknare<\/a>/, file);
+    assert.match(html, /look\/laganda\.css/, file);
+    assert.doesNotMatch(html, /https?:|<script(?![^>]* src="\/poang\/)|\son\w+=/, file);
+  }
+  const worker = await fetch(base + "/poang/sw.js");
+  assert.equal(worker.headers.get("service-worker-allowed"), "/poang");
+  const kept = JSON.parse(/const FILES = (\[.*\]);/.exec(await worker.text())[1]);
+  assert.ok(kept.includes("/poang") && kept.includes("/poang/match"));
+  for (const path of kept) {
+    const res = await fetch(base + path);
+    assert.equal(res.status, 200, path);
+    assert.match(res.headers.get("content-security-policy"), /script-src 'self';/, path);
+    await res.arrayBuffer();
+  }
+  const manifest = await (await fetch(base + "/poang/app.webmanifest")).json();
+  assert.deepEqual([manifest.start_url, manifest.scope], ["/poang", "/poang"]);
+  // Nothing can be sent to it.
+  assert.equal((await fetch(base + "/poang", { method: "POST", body: "{}" })).status, 405);
+  assert.equal((await fetch(base + "/poang/score.test.mjs")).status, 404);
+  assert.equal((await fetch(base + "/api/poang")).status, 404);
   assert.equal((await fetch(base + "/qrcode.js")).status, 200);
 
   const created = await fetch(base + "/api/tournaments", { method: "POST" });

@@ -14,6 +14,7 @@ import {
   CSRF_COOKIE,
   csrfCookieOptions,
   FLOW_COOKIE,
+  LOGIN_AGAIN_COOKIE,
   SESSION_COOKIE,
   sessionCookieOptions,
 } from "./cookies.ts";
@@ -47,7 +48,8 @@ export function setSessionCookies(
 ): void {
   response.cookies.set(SESSION_COOKIE, session.id, sessionCookieOptions);
   response.cookies.set(CSRF_COOKIE, session.csrf, csrfCookieOptions);
-  response.cookies.delete({ name: FLOW_COOKIE, path: "/", secure: true });
+  for (const name of [FLOW_COOKIE, LOGIN_AGAIN_COOKIE])
+    response.cookies.delete({ name, path: "/", secure: true });
 }
 
 export function clearSessionCookies(response: NextResponse): void {

@@ -62,6 +62,7 @@ import {
   WEEKLY_RULE,
 } from "@laganda/shared";
 
+import { defaultToday } from "../../platform/domain/default-day.ts";
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, definedOnly, parseInput } from "../../platform/domain/run.ts";
 import type { ActivityProfilesService } from "../activity-profiles/index.ts";
@@ -1517,7 +1518,7 @@ export class ActivitiesService {
 
   /** Series whose sessions should reach further ahead (P1.14; the daily job, all clubs). */
   seriesToExtend(limit: number): Promise<{ id: string; clubId: string }[]> {
-    const until = addDays(this.now().toISOString().slice(0, 10), SERIES_HORIZON_DAYS - 1);
+    const until = addDays(defaultToday(this.now()), SERIES_HORIZON_DAYS - 1);
     return this.db.withSystem("activities:extend_series", {}, (tx) =>
       repo.seriesToExtend(tx, until, limit),
     );

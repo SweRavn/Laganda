@@ -18,7 +18,7 @@ const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 export const USE_NAMES_PATH = join(ROOT, "apps/api/src/modules/statistics/use-names.ts");
 
 /** Where pages, screens and their parts are written. */
-const SOURCES = ["apps/web/src", "apps/mobile/src", "packages/ui/src"];
+const SOURCES = ["apps/web/src", "apps/mobile/src", "packages/ui/src", "packages/editor/src"];
 const CONTROL_NAMES = new Set(["data-testid", "testID", "testId", "tabBarButtonTestID"]);
 const TOPIC_NAMES = new Set(["helpTopic"]);
 /** A file without any of them need not be parsed. */

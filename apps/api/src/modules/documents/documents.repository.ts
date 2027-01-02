@@ -593,6 +593,8 @@ export async function lockDocument(
   kind: DocumentKind;
   governingStatus: GoverningStatus | null;
   name: string;
+  /** Today's date where the club is. */
+  today: string;
 } | null> {
   const { rows } = await tx.execute<{
     id: string;
@@ -602,8 +604,12 @@ export async function lockDocument(
     kind: DocumentKind;
     governing_status: GoverningStatus | null;
     name: string;
+    today: string;
   }>(sql`
-    SELECT id, folder_id, group_id, audience_id, kind, governing_status, name FROM public.documents
+    SELECT id, folder_id, group_id, audience_id, kind, governing_status, name,
+      (SELECT (now() AT TIME ZONE c.time_zone)::date::text FROM public.clubs c
+       WHERE c.id = d.club_id) AS today
+    FROM public.documents d
     WHERE id = ${documentId}::uuid AND deleted_at IS NULL FOR UPDATE`);
   const row = rows[0];
   return row
@@ -615,6 +621,7 @@ export async function lockDocument(
         kind: row.kind,
         governingStatus: row.governing_status,
         name: row.name,
+        today: row.today,
       }
     : null;
 }

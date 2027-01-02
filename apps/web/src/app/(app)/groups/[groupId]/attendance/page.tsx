@@ -5,6 +5,7 @@
 // and rate, and per session the number present with the LOK-stöd hints. The
 // period defaults to the last 90 days. Each view reads only what it shows.
 import { enumKey } from "@laganda/i18n";
+import { localDate, zonedTime } from "@laganda/shared";
 import { PersonName } from "@laganda/ui";
 import { Choices, LinkButton, RowLink, TextLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
@@ -13,6 +14,7 @@ import { buttonClass, inputClass } from "../../../../../components/action-form.t
 import { AttendanceGrid } from "../../../../../components/attendance-grid.tsx";
 import { ClubTime } from "../../../../../components/club-time.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
+import { clubZone } from "../../../../../server/club-today.ts";
 import {
   getAttendanceGrid,
   getGroup,
@@ -58,11 +60,13 @@ export async function generateMetadata() {
 
 export default async function GroupAttendancePage({ params, searchParams }: Props) {
   const [{ groupId }, query] = await Promise.all([params, searchParams]);
+  // The days are the club's: a session just after midnight there belongs to the new day.
+  const zone = await clubZone((await getGroup(groupId)).clubId);
   const now = Date.now();
-  const fromDay = isDate(query.from)
-    ? query.from
-    : new Date(now - 90 * DAY).toISOString().slice(0, 10);
-  const toDay = isDate(query.to) ? query.to : new Date(now).toISOString().slice(0, 10);
+  const fromDay = isDate(query.from) ? query.from : localDate(new Date(now - 90 * DAY), zone);
+  const toDay = isDate(query.to) ? query.to : localDate(new Date(now), zone);
+  const start = (day: string) => zonedTime(day, "00:00", zone) ?? new Date(`${day}T00:00:00Z`);
+  const dayAfter = new Date(Date.parse(`${toDay}T00:00:00Z`) + DAY).toISOString().slice(0, 10);
   const cursor = typeof query.cursor === "string" ? requireId(query.cursor) : null;
   const before = typeof query.before === "string" ? requireId(query.before) : null;
   const view = query.view === "numbers" ? "numbers" : "grid";
@@ -70,8 +74,8 @@ export default async function GroupAttendancePage({ params, searchParams }: Prop
     groupId,
     fromDay,
     toDay,
-    from: `${fromDay}T00:00:00Z`,
-    to: new Date(Date.parse(`${toDay}T00:00:00Z`) + DAY).toISOString(),
+    from: start(fromDay).toISOString(),
+    to: start(dayAfter).toISOString(),
     cursor,
     before,
   };

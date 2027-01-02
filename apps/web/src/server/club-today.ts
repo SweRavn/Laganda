@@ -10,12 +10,17 @@ import { resolveTimeZone } from "./context.ts";
 import { getMyClubs } from "./data.ts";
 
 /** The club's zone from the viewer's own clubs (already read for the menu), else the viewer's. */
-async function zoneOf(clubId: string): Promise<string> {
+export async function clubZone(clubId: string): Promise<string> {
   const mine = await getMyClubs();
   return mine.clubs.find((c) => c.club.id === clubId)?.club.timeZone ?? (await resolveTimeZone());
 }
 
+/** Today's date for what has no club (somebody's age on a page of one's own): the viewer's day. */
+export async function myToday(now: Date = new Date()): Promise<string> {
+  return localDate(now, await resolveTimeZone());
+}
+
 /** Today's date (YYYY-MM-DD) in the club's time zone. */
 export async function clubToday(clubId: string, now: Date = new Date()): Promise<string> {
-  return localDate(now, await zoneOf(clubId));
+  return localDate(now, await clubZone(clubId));
 }

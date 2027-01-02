@@ -33,6 +33,7 @@ import {
   AskPrivacyQuestionSchema,
   type ExtendPrivacyCaseInput,
   ExtendPrivacyCaseSchema,
+  localDate,
   OFFICER_CONFLICTS,
   type OfficerConflict,
   PRIVACY_CASE_MESSAGES_MAX,
@@ -413,7 +414,9 @@ export class PrivacyCasesService {
           row.opened && row.addressSealed
             ? await this.deps.encryption.decrypt(tx, row.addressSealed, addressAad(row.id))
             : null,
-        askedByChild: askerBirthDate !== null && ageOn(askerBirthDate) < adult,
+        askedByChild:
+          askerBirthDate !== null &&
+          ageOn(askerBirthDate, localDate(new Date(), club.timeZone)) < adult,
         canExtendMonths: mayExtend(row) ? pack.dataProtection.extensionMonths : 0,
       };
     });

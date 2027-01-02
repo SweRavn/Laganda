@@ -7,7 +7,7 @@ permissions: group.announcements.send, club.announcements.send
 screens: /clubs/[clubId]/announcements, /clubs/[clubId]/announcements/new, /groups/[groupId]/announcements
 keywords: utsending, nyhetsbrev, e-post til alle, informasjon, planlegge, årsmøte
 related: news-and-notifications, chat, write-for-website
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 
 En kunngjøring passer når mange skal vite det samme. Vil du snakke med laget, bruker du [chatten](help:chat).
@@ -34,7 +34,7 @@ Med knappene over teksten lager du **fet skrift**, lister og lenker. Teksten ser
 
 Du kan også dra eller lime inn et bilde. Klikk på bildet i teksten og velg «Bilde» hvis du vil endre beskrivelsen eller fjerne det. Spør først hvis noen på bildet kan kjennes igjen.
 
-Bildet vises på nettet og i appen, bare for dem kunngjøringen er for. I e-posten står beskrivelsen og en lenke til kunngjøringen. I appen skriver du bare tekst. Endrer du en kunngjøring med bilder der, blir de værende.
+Bildet vises på nettet og i appen, bare for dem kunngjøringen er for. I e-posten står beskrivelsen og en lenke til kunngjøringen. I appen skriver du på samme måte, med knappene over teksten. Der kan du også ta et bilde med en gang. Det du skriver, blir værende i telefonen til du har sendt det, også om appen lukkes.
 
 ## Viktige kunngjøringer {#important}
 

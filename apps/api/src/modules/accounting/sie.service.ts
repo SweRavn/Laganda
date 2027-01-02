@@ -11,6 +11,7 @@ import { audit, type Database, type TenantContext } from "@laganda/db";
 import { productName } from "@laganda/i18n";
 import {
   type AccountKind,
+  localDate,
   SIE_IMPORT_MAX_BYTES,
   type SieImportInput,
   type SieImportReport,
@@ -77,11 +78,11 @@ export function kindOf(number: string, ktyp: SieKind | null): AccountKind {
 
 export class SieService {
   private readonly db: Database;
-  private readonly today: () => string;
+  private readonly now: () => Date;
 
-  constructor(db: Database, today?: () => string) {
+  constructor(db: Database, now?: () => Date) {
     this.db = db;
-    this.today = today ?? (() => new Date().toISOString().slice(0, 10));
+    this.now = now ?? (() => new Date());
   }
 
   /** The year as a SIE 4 file (PC8 bytes) and its file name. */
@@ -123,7 +124,7 @@ export class SieService {
             number: v.number,
             date: v.date,
             text: v.text,
-            registeredOn: v.postedAt.toISOString().slice(0, 10),
+            registeredOn: localDate(v.postedAt, club.timeZone),
             lines: (lines.get(v.voucherId) ?? []).map((l) => ({
               account: l.number,
               objects: [
@@ -145,7 +146,7 @@ export class SieService {
       const closingOf = (s: reports.AccountSums) => s.beforeMinor + s.debitMinor - s.creditMinor;
       const file: SieExport = {
         program: { name: productName(), version: PROGRAM_VERSION },
-        generatedOn: this.today(),
+        generatedOn: localDate(this.now(), club.timeZone),
         companyName: await sieRepo.clubName(tx),
         year: { startsOn: year.startsOn, endsOn: year.endsOn },
         currency: year.currency,

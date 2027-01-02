@@ -5,22 +5,18 @@
 // child". What one seldom does for a child is on the child's own page
 // ([personId]). The same few reads however many children: none per child.
 
-import { isFullGuardianshipKind, isLinkedGuardianshipKind } from "@laganda/shared";
+import { isFullGuardianshipKind, isLinkedGuardianshipKind, yearsOld } from "@laganda/shared";
 import { personLabel, PersonName, RoleBadge } from "@laganda/ui";
 import { GoLink, LinkButton, LinkRows, openerClass } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass } from "../../../../components/action-form.tsx";
 import { ClubTime } from "../../../../components/club-time.tsx";
-import {
-  ageOf,
-  GuardianRow,
-  LinkForms,
-  PendingInvitations,
-} from "../../../../components/family.tsx";
+import { GuardianRow, LinkForms, PendingInvitations } from "../../../../components/family.tsx";
 import { FamilyNotices } from "../../../../components/family-notices.tsx";
 import { PageHeading } from "../../../../components/page-heading.tsx";
 import { ProtectYourself } from "../../../../components/protect-yourself.tsx";
+import { myToday } from "../../../../server/club-today.ts";
 import {
   getFamilyDuplicates,
   getMe,
@@ -41,7 +37,8 @@ export async function generateMetadata() {
 
 export default async function FamilyPage({ searchParams }: Props) {
   const now = Date.now();
-  const [t, me, mine, groups, schedule, trusted, duplicates, query] = await Promise.all([
+  const [today, t, me, mine, groups, schedule, trusted, duplicates, query] = await Promise.all([
+    myToday(new Date(now)),
     getTranslations(),
     getMe(),
     getMyWards(),
@@ -152,7 +149,7 @@ export default async function FamilyPage({ searchParams }: Props) {
             const wardGroups =
               groups.wards.find((w) => w.personId === ward.person.id)?.groups ?? [];
             const name = personLabel(ward.person);
-            const age = ward.birthDate ? ageOf(ward.birthDate) : null;
+            const age = ward.birthDate ? yearsOld(ward.birthDate, today) : null;
             return (
               <article
                 key={ward.person.id}

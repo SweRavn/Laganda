@@ -115,6 +115,7 @@ export async function checkPeriodSums(
   db: Database,
   now: Date,
 ): Promise<{ checked: number; repaired: { clubId: string; fiscalYearId: string }[] }> {
+  // eslint-disable-next-line laganda/no-utc-today -- when the job does its monthly round, nobody's date
   const all = now.getUTCDate() === 1;
   const result: Awaited<ReturnType<typeof checkPeriodSums>> = { checked: 0, repaired: [] };
   const { rows: clubs } = await db.withSystem(CHECK, {}, (tx) =>

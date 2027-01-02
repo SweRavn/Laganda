@@ -38,6 +38,7 @@ import {
   type z,
 } from "@laganda/shared";
 
+import { defaultToday } from "../../platform/domain/default-day.ts";
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import {
   actorPersonId,
@@ -57,7 +58,6 @@ export type GuardianInvitation = repo.GuardianInvitationRow;
 export const GUARDIAN_INVITATION_VALID_DAYS = 14;
 
 const hashToken = (token: string) => createHash("sha256").update(token, "utf8").digest("base64url");
-const today = () => new Date().toISOString().slice(0, 10);
 
 type NewLinkedPerson = z.input<typeof NewLinkedPersonSchema>;
 
@@ -170,7 +170,7 @@ export class GuardianshipsService {
       const guardian = actorPersonId(context);
       if (!isFullGuardianshipKind(parseInput(GuardianshipKindSchema, kind)))
         throw new DomainError("guardianship_kind_not_allowed");
-      if (typeof child.birthDate === "string" && child.birthDate > today())
+      if (typeof child.birthDate === "string" && child.birthDate > defaultToday())
         throw new DomainError("birth_date_in_future");
       const person = await this.people.createPersonInTx(
         tx,
@@ -918,7 +918,7 @@ export class GuardianshipsService {
       this.people.getPersonInTx(tx, wardPersonId),
     ]);
     const rules = await this.accounts.ageRulesInTx(tx, wardPersonId);
-    const age = person.birthDate ? ageOn(person.birthDate) : null;
+    const age = person.birthDate ? ageOn(person.birthDate, rules.today) : null;
     return {
       fullGuardian,
       ward,

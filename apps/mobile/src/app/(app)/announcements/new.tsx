@@ -1,16 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // "Nytt anslag" (P2.7g): an announcement to one of my groups or (with the
-// club's permission) the whole club: title, text in the web's Markdown
-// subset with a preview, "important"; how many it reaches before sending.
-// With `announcementId`, changing one's own (as on the web). Needs a
-// connection; the announcement opens when it is sent.
+// club's permission) the whole club: title, a text with formatting and
+// pictures (P3.28 part D), "important"; how many it reaches before sending.
+// With `announcementId`, changing one's own (as on the web). What is written
+// is on the phone until it is sent, which needs a connection; the
+// announcement opens then.
 
-import { isUuid, pictureReferences } from "@laganda/shared";
+import { ANNOUNCEMENT_PICTURES_MAX, type AnnouncementDetail, isUuid } from "@laganda/shared";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { AccessibilityInfo, View } from "react-native";
+import { AccessibilityInfo } from "react-native";
 import { useTranslations } from "use-intl";
 
+import { useKeptPictures } from "../../../api/kept-pictures.ts";
 import {
   groupAudience,
   useAnnouncement,
@@ -20,6 +22,8 @@ import {
   useMyPermissions,
   useUpdateAnnouncement,
 } from "../../../api/queries.ts";
+import { useTextDraft } from "../../../api/text-drafts.ts";
+import { announcementPictureRoute, sendPictures } from "../../../api/text-pictures.ts";
 import { announceGroups, mayAnnounceToClub } from "../../../components/announcement-logic.ts";
 import { ErrorView } from "../../../components/error-view.tsx";
 import {
@@ -30,21 +34,20 @@ import {
   TextField,
   useOnline,
 } from "../../../components/form.tsx";
-import { Markdown } from "../../../components/markdown.tsx";
+import { DraftKept, useDraftPictures } from "../../../components/text-draft.tsx";
+import { TextEditorField } from "../../../components/text-editor.tsx";
 import { Body, Button, EmptyState, Loading, Muted, Screen } from "../../../components/ui.tsx";
-import { useTheme } from "../../../theme.ts";
+import { useSession } from "../../../state/session.tsx";
 import NotFound from "../../+not-found.tsx";
 
 const CLUB = "club";
 
 /** What the composer changes of an existing announcement. */
-interface Existing {
-  id: string;
-  title: string;
-  body: string;
-  important: boolean;
-  status: string;
-}
+type Existing = Pick<
+  AnnouncementDetail["announcement"],
+  "id" | "title" | "body" | "important" | "status"
+>;
+const NO_PICTURES: AnnouncementDetail["pictures"] = [];
 
 export default function NewAnnouncementScreen() {
   const params = useLocalSearchParams<{
@@ -81,6 +84,7 @@ function EditAnnouncement({ clubId, announcementId }: { clubId: string; announce
       clubId={clubId}
       groupId={detail.data.announcement.groupId}
       existing={detail.data.announcement}
+      stored={detail.data.pictures}
     />
   );
 }
@@ -89,23 +93,37 @@ function Composer({
   clubId,
   groupId,
   existing,
+  stored = NO_PICTURES,
 }: {
   clubId: string;
   groupId: string | null;
   existing: Existing | null;
+  /** The pictures that it has. */
+  stored?: AnnouncementDetail["pictures"] | undefined;
 }) {
   const t = useTranslations();
-  const theme = useTheme();
+  const { api } = useSession();
   const online = useOnline();
   const permissions = useMyPermissions(clubId);
   const groups = useClubGroups(clubId);
   const create = useCreateAnnouncement();
   const update = useUpdateAnnouncement(clubId, existing?.id ?? "");
-  const [target, setTarget] = useState<string>(groupId ?? (existing ? CLUB : ""));
-  const [title, setTitle] = useState(existing?.title ?? "");
-  const [body, setBody] = useState(existing?.body ?? "");
-  const [important, setImportant] = useState(existing?.important ?? false);
-  const [preview, setPreview] = useState(false);
+  const writing = useTextDraft(`announcement:${existing?.id ?? `${clubId}:${groupId ?? "new"}`}`, {
+    target: groupId ?? (existing ? CLUB : ""),
+    title: existing?.title ?? "",
+    body: existing?.body ?? "",
+    important: existing?.important ?? false,
+  });
+  const { target, title, body, important } = writing.draft;
+  const kept = useKeptPictures(
+    stored.flatMap((p) => (p.images ? [{ id: p.id, url: p.images.small }] : [])),
+  );
+  const pictures = useDraftPictures(
+    writing,
+    stored.map((p) => ({ id: p.id, alt: "", uri: kept(p.id) })),
+  );
+  const [sending, setSending] = useState(false);
+  const [notSent, setNotSent] = useState<unknown>(null);
   const [local, setLocal] = useState<Record<string, string>>({});
   const sent = existing?.status === "sent";
   // A section's announcement reaches everyone below it, a collection's its groups' members (P3.20).
@@ -142,20 +160,41 @@ function Composer({
     );
   }
   const mutation = existing ? update : create;
-  const remote = formErrorsOf(mutation.error);
+  const remote = formErrorsOf(notSent ?? mutation.error);
   const errors = { form: remote.form, fields: { ...remote.fields, ...local } };
-  const submit = () => {
+  const submit = async () => {
     const wrong: Record<string, string> = {};
     if (!title.trim()) wrong.title = "required";
     if (!body.trim()) wrong.body = "required";
     if (!existing && !target) wrong.audience = "required";
     setLocal(wrong);
     if (Object.keys(wrong).length > 0) return;
+    const toGroup = target === CLUB ? null : target;
+    setNotSent(null);
+    setSending(true);
+    let text: string;
+    try {
+      // Its new pictures first: the text says where they are.
+      text = await sendPictures(
+        announcementPictureRoute(
+          api,
+          clubId,
+          existing ? { announcementId: existing.id } : { groupId: toGroup },
+        ),
+        body,
+        writing,
+      );
+    } catch (error) {
+      return setNotSent(error);
+    } finally {
+      setSending(false);
+    }
     if (existing) {
       update.mutate(
-        { title: title.trim(), body, ...(sent ? {} : { important }) },
+        { title: title.trim(), body: text, ...(sent ? {} : { important }) },
         {
           onSuccess: () => {
+            writing.clear();
             AccessibilityInfo.announceForAccessibility(t("forms.saved"));
             router.back();
           },
@@ -163,21 +202,25 @@ function Composer({
       );
       return;
     }
-    const toGroup = target === CLUB ? null : target;
     create.mutate(
       {
         clubId,
         groupId: toGroup,
         body: {
           title: title.trim(),
-          body,
+          body: text,
           channels: ["board", "push"],
           important,
           audience: toGroup ? groupAudience(toGroup, kindOf(toGroup)) : [{ kind: "club" }],
           send: true,
         },
       },
-      { onSuccess: (created) => router.replace(`/announcements/${clubId}/${created.id}`) },
+      {
+        onSuccess: (created) => {
+          writing.clear();
+          router.replace(`/announcements/${clubId}/${created.id}`);
+        },
+      },
     );
   };
   return (
@@ -185,12 +228,13 @@ function Composer({
       <Stack.Screen
         options={{ title: existing ? t("announcements.edit") : t("mobile.newAnnouncement") }}
       />
+      <DraftKept writing={writing} />
       {existing ? null : (
         <Choice
           label={t("mobile.announcementTo")}
           name="announcement-to"
           value={target}
-          onChange={setTarget}
+          onChange={(value) => writing.change({ target: value })}
           options={targets}
           error={errors.fields.audience}
         />
@@ -199,53 +243,33 @@ function Composer({
         label={t("announcements.form.title")}
         name="announcement-title"
         value={title}
-        onChange={setTitle}
+        onChange={(value) => writing.change({ title: value })}
         maxLength={150}
         error={errors.fields.title}
       />
-      <View style={{ flexDirection: "row", gap: theme.space(2) }}>
-        <Button
-          kind={preview ? "secondary" : "primary"}
-          label={t("mobile.write")}
-          onPress={() => setPreview(false)}
-          testID="announcement-write"
-        />
-        <Button
-          kind={preview ? "primary" : "secondary"}
-          label={t("mobile.preview")}
-          onPress={() => setPreview(true)}
-          testID="announcement-preview"
-        />
-      </View>
-      {preview ? (
-        // Its pictures are shown where it is read; here stands what they show.
-        <Markdown
-          source={body}
-          testID="announcement-preview-body"
-          picture={(_, alt) => <Muted>{alt || t("training.altMissing")}</Muted>}
-        />
-      ) : (
-        <TextField
-          label={t("announcements.form.body")}
-          name="announcement-body"
-          multiline
-          value={body}
-          onChange={setBody}
-          maxLength={10_000}
-          hint={[
-            t("announcements.form.bodyHelp"),
-            ...(pictureReferences(body).length > 0 ? [t("editor.pictureLines")] : []),
-          ].join(" ")}
-          error={errors.fields.body}
-        />
-      )}
+      <TextEditorField
+        label={t("announcements.form.body")}
+        name="announcement-body"
+        value={body}
+        onChange={(value) => writing.change({ body: value })}
+        maxLength={10_000}
+        hint={t("announcements.form.careful")}
+        plainHint={t("trainingProgrammes.app.textHint")}
+        pictures={{
+          known: pictures.known,
+          add: pictures.add,
+          max: ANNOUNCEMENT_PICTURES_MAX,
+          rule: t("announcements.form.pictureRule"),
+        }}
+        error={errors.fields.body}
+      />
       {sent ? null : (
         <>
           <SwitchField
             label={t("announcements.form.important")}
             name="announcement-important"
             value={important}
-            onChange={setImportant}
+            onChange={(value) => writing.change({ important: value })}
           />
           <Muted>{t("announcements.form.importantHelp")}</Muted>
         </>
@@ -264,8 +288,8 @@ function Composer({
       <Button
         label={existing ? t("announcements.form.saveSent") : t("announcements.form.sendNow")}
         disabled={!online}
-        busy={mutation.isPending}
-        onPress={submit}
+        busy={sending || mutation.isPending}
+        onPress={() => void submit()}
         testID="announcement-send"
       />
     </Screen>

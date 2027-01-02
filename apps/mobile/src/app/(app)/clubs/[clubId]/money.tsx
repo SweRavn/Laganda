@@ -12,6 +12,7 @@ import { ErrorView } from "../../../../components/error-view.tsx";
 import { Choice } from "../../../../components/form.tsx";
 import { AboutFigures, MoneyPicture } from "../../../../components/money-flow.tsx";
 import { useIdParam } from "../../../../components/route-id.ts";
+import { todayDate } from "../../../../components/today.ts";
 import { Body, Button, Loading, Muted, Row, Screen, Section } from "../../../../components/ui.tsx";
 import { useFormatter } from "../../../../i18n/use-formatter.ts";
 import NotFound from "../../../+not-found.tsx";
@@ -51,7 +52,7 @@ function Money({ clubId }: { clubId: string }) {
     );
   }
   const { board } = flow;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayDate();
   return (
     <Screen testID="money-screen" {...refresh}>
       <Muted>{t("moneyFlow.intro")}</Muted>

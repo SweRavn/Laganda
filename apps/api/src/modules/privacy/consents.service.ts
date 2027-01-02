@@ -22,6 +22,7 @@ import {
   GiveConsentSchema,
   type GroupConsentsQuery,
   isPublicationPurpose,
+  localDate,
   type PublishConsentTextInput,
   PublishConsentTextSchema,
 } from "@laganda/shared";
@@ -139,7 +140,7 @@ export class ConsentsService {
             club,
             { ...m, ageRules: ageRulesOf(m.country) },
             consents.filter((c) => c.clubId === m.clubId && c.personId === m.personId),
-            now,
+            localDate(now, m.timeZone),
           ),
         });
       }
@@ -150,7 +151,7 @@ export class ConsentsService {
           (CONTACT_PURPOSES as readonly string[]).includes(p),
         );
         if (asked.length === 0) continue;
-        const country = memberships.find((m) => m.clubId === club.clubId)!.country;
+        const { country, timeZone } = memberships.find((m) => m.clubId === club.clubId)!;
         club.people.unshift({
           personId: me,
           caller: "self",
@@ -163,7 +164,7 @@ export class ConsentsService {
               ageRules: ageRulesOf(country),
             },
             consents.filter((c) => c.clubId === club.clubId && c.personId === me),
-            now,
+            localDate(now, timeZone),
           ),
         });
       }
@@ -176,11 +177,12 @@ export class ConsentsService {
     club: Pick<ClubTexts, "purposes" | "texts">,
     person: { birthDate: string | null; protected: boolean; ageRules: AgeRules },
     open: readonly repo.ConsentRow[],
-    now: Date,
+    /** The club's day. */
+    today: string,
   ): PurposeStatus[] {
     // Asked purposes, then any purpose with an open consent the club no longer asks for.
     const purposes = [
-      ...club.purposes.filter((p) => isForAge(p, person.birthDate, person.ageRules, now)),
+      ...club.purposes.filter((p) => isForAge(p, person.birthDate, person.ageRules, today)),
       ...open.map((c) => c.purpose).filter((p) => !club.purposes.includes(p)),
     ];
     return purposes.map((purpose) => {
@@ -192,7 +194,7 @@ export class ConsentsService {
         openConsent: publicationOf(consent),
         ...person,
       };
-      const rights = consentRights(caller, facts, now);
+      const rights = consentRights(caller, facts, today);
       return {
         purpose,
         applicable: isApplicable(purpose, person.protected),
@@ -202,8 +204,8 @@ export class ConsentsService {
           consent.textVersion ===
             currentTextVersion(purpose, club.texts.get(purpose)?.version ?? null),
         ...rights,
-        waitingFor: waitingFor(facts, now),
-        mayConfirm: mayConfirm(caller, facts, now),
+        waitingFor: waitingFor(facts, today),
+        mayConfirm: mayConfirm(caller, facts, today),
       };
     });
   }
@@ -225,7 +227,7 @@ export class ConsentsService {
         club,
         { ...subject, ageRules: ageRulesOf(club.country) },
         open,
-        this.now(),
+        localDate(this.now(), club.club.timeZone),
       ).map((s) =>
         caller === "leader" ? { ...s, mayGive: false, mayWithdraw: false, mayConfirm: false } : s,
       );
@@ -282,7 +284,8 @@ export class ConsentsService {
         birthDate: subject.birthDate,
         ageRules: ageRulesOf(club.country),
       };
-      const refusal = giveRefusal(caller, facts, this.now());
+      const today = localDate(this.now(), club.club.timeZone);
+      const refusal = giveRefusal(caller, facts, today);
       if (refusal) throw new DomainError(refusal);
       const current = currentTextVersion(purpose, club.texts.get(purpose)?.version ?? null);
       if (data.textVersion !== current) throw new DomainError("consent_text_outdated");
@@ -292,11 +295,11 @@ export class ConsentsService {
       // then stands beside it.
       const own =
         caller !== "guardian" &&
-        waitingFor({ ...facts, openConsent: publicationOf(open) }, this.now()) === "person";
+        waitingFor({ ...facts, openConsent: publicationOf(open) }, today) === "person";
       if (open?.textVersion === current && !own) return;
       // A guardian's no holds until that guardian says yes (decision 5): the
       // person may say yes meanwhile, nobody else.
-      const block = await this.guardiansNoInTx(tx, context.clubId, personId, facts);
+      const block = await this.guardiansNoInTx(tx, context.clubId, personId, facts, today);
       if (block && block !== by && caller !== "self") {
         throw new DomainError("consent_withdrawn_by_guardian");
       }
@@ -337,9 +340,10 @@ export class ConsentsService {
     clubId: string,
     personId: string,
     facts: { purpose: ConsentPurpose; birthDate: string | null; ageRules: AgeRules },
+    today: string,
   ): Promise<string | null> {
     if (!isPublicationPurpose(facts.purpose)) return null;
-    if (facts.birthDate && ageOn(facts.birthDate, this.now()) >= facts.ageRules.adultAge) {
+    if (facts.birthDate && ageOn(facts.birthDate, today) >= facts.ageRules.adultAge) {
       return null;
     }
     return repo.guardiansNo(tx, clubId, personId, facts.purpose);
@@ -366,10 +370,11 @@ export class ConsentsService {
       };
       if (!facts.asked) throw new DomainError("consent_purpose_not_asked");
       if (open?.guardianConfirmedAt && !open.withdrawnByGuardianPersonId) return;
-      if (!open || !mayConfirm("guardian", facts, this.now())) {
+      const today = localDate(this.now(), club.timeZone);
+      if (!open || !mayConfirm("guardian", facts, today)) {
         throw new DomainError("consent_confirmation_not_needed");
       }
-      const block = await this.guardiansNoInTx(tx, context.clubId, personId, facts);
+      const block = await this.guardiansNoInTx(tx, context.clubId, personId, facts, today);
       if (block && block !== by) throw new DomainError("consent_withdrawn_by_guardian");
       await repo.confirmConsent(tx, open.id, by);
       await audit.record(tx, {
@@ -406,7 +411,7 @@ export class ConsentsService {
           birthDate: subject.birthDate,
           ageRules: ageRulesOf(club.country),
         },
-        this.now(),
+        localDate(this.now(), club.timeZone),
       );
       if (!mayWithdraw) throw new DomainError("consent_age_required");
       await repo.revokeConsents(
