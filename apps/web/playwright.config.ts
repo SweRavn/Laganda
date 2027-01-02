@@ -13,6 +13,8 @@ type Suite = { name: string; testMatch: RegExp; dependencies?: string[] };
 const PROJECTS: Suite[] = [
   // Signs up through Zitadel first.
   { name: "zitadel", testMatch: /zitadel\.spec\.ts/ },
+  // The page with the text editor that the app carries (P3.28 part D): needs nothing that runs.
+  { name: "app-editor", testMatch: /app-editor\.spec\.ts/ },
   // Skipped unless the API asks a local stand-in for the range API.
   {
     name: "password-breach",

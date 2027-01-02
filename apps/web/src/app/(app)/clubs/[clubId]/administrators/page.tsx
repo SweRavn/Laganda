@@ -5,7 +5,7 @@
 // optionally demoting to an ordinary member), confirm, cancel, and the
 // target's recent role changes to review. Read with club.roles.read; acting
 // needs club.roles.manage (or the chair, for confirming with two).
-import { SUSPENSION_REVIEW_DAYS } from "@laganda/shared";
+import { localDate, SUSPENSION_REVIEW_DAYS } from "@laganda/shared";
 import { formatDateTime, PersonName } from "@laganda/ui";
 import { foldClass, LinkButton, openerClass } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -68,9 +68,10 @@ export default async function AdministratorsPage({ params, searchParams }: Props
     : [];
   const suspended = new Set(overview.suspensions.map((s) => s.target.id));
   // The review's period in the audit log: the last SUSPENSION_REVIEW_DAYS days.
-  const reviewFrom = new Date(Date.now() - SUSPENSION_REVIEW_DAYS * 86_400_000)
-    .toISOString()
-    .slice(0, 10);
+  const reviewFrom = localDate(
+    new Date(Date.now() - SUSPENSION_REVIEW_DAYS * 86_400_000),
+    club.timeZone,
+  );
 
   return (
     <div className="space-y-8" data-testid="administrators-page">

@@ -1,0 +1,42 @@
+{
+  "name": "@laganda/editor",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The text editor (ADR 0088): its document, the editor over a textarea, and the page that the app shows in a web view. Knows nothing of React, Next.js or the page around it.",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "exports": {
+    "./document": "./src/document.ts",
+    "./editor": "./src/editor.ts",
+    "./links": "./src/links.ts",
+    "./messages": "./src/messages.ts",
+    "./page": "./built/page.json"
+  },
+  "scripts": {
+    "page": "node scripts/build-page.ts",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@laganda/shared": "workspace:*",
+    "prosemirror-commands": "1.7.2",
+    "prosemirror-history": "1.5.3",
+    "prosemirror-inputrules": "1.7.0",
+    "prosemirror-keymap": "1.2.3",
+    "prosemirror-model": "1.25.13",
+    "prosemirror-schema-list": "1.6.1",
+    "prosemirror-state": "1.4.4",
+    "prosemirror-transform": "1.13.0",
+    "prosemirror-view": "1.44.4",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@laganda/config": "workspace:*",
+    "@types/node": "catalog:",
+    "esbuild": "catalog:",
+    "eslint": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

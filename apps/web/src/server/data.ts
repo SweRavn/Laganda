@@ -246,6 +246,7 @@ import {
   LeavePreviewSchema,
   LedgerAccountPageSchema,
   LedgerSchema,
+  localDate,
   LocationConflictsSchema,
   type LocationList,
   LocationListSchema,
@@ -1189,10 +1190,19 @@ export const getMemberImportRows = cache((clubId: string, importId: string, quer
     MemberImportRowPageSchema,
   ),
 );
+/**
+ * The latest birth year of an adult where the club is: the year is the club's
+ * (its zone comes with the viewer's clubs, read for the menu), not UTC's, which
+ * on New Year's night in Sweden is still last year.
+ */
+async function adultBornTo(clubId: string, now: Date = new Date()): Promise<number> {
+  const zone = (await getMyClubs()).clubs.find((c) => c.club.id === clubId)?.club.timeZone;
+  return Number(localDate(now, zone ?? "UTC").slice(0, 4)) - 18;
+}
 /** Adult members for the guardian picker of "Add member" (the first 200 by name). */
-export const getAdultMembers = cache((clubId: string) =>
+export const getAdultMembers = cache(async (clubId: string) =>
   required(
-    `/api/v1/clubs/${requireId(clubId)}/members?limit=200&bornTo=${new Date().getUTCFullYear() - 18}`,
+    `/api/v1/clubs/${requireId(clubId)}/members?limit=200&bornTo=${await adultBornTo(clubId)}`,
     RegisterPageSchema,
   ),
 );
@@ -1876,9 +1886,9 @@ export const getMySignatureRequests = cache(() =>
   required("/api/v1/me/signature-requests", MySignatureRequestListSchema),
 );
 /** The club's adult members to pick signers from, or null without access to the register. */
-export const getAdultMembersIfAllowed = cache((clubId: string) =>
+export const getAdultMembersIfAllowed = cache(async (clubId: string) =>
   apiGet(
-    `/api/v1/clubs/${requireId(clubId)}/members?limit=200&bornTo=${new Date().getUTCFullYear() - 18}`,
+    `/api/v1/clubs/${requireId(clubId)}/members?limit=200&bornTo=${await adultBornTo(clubId)}`,
     RegisterPageSchema,
     { nullOn: [403] },
   ),

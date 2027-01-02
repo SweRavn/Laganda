@@ -91,6 +91,7 @@
     "possibleDuplicate": "possible duplicate"
   },
   "footer": {
+    "smallApps": "Small apps",
     "source": "Source code",
     "version": "Version {version}",
     "licence": "Free software under AGPL-3.0",
@@ -19260,6 +19261,10 @@
         "left": "You have left the chat."
       }
     }
+  },
+  "appEditor": {
+    "addPicture": "Add a picture to the text",
+    "outdated": "This is what you were working on. It has not been saved yet, and somebody has changed the text since you began."
   },
   "appMatchMoves": {
     "title": "Move the match",

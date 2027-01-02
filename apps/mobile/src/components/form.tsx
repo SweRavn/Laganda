@@ -135,6 +135,8 @@ export function TextField({
   maxLength,
   keyboardType,
   placeholder,
+  onFocus,
+  onBlur,
 }: {
   label: string;
   value: string;
@@ -146,6 +148,8 @@ export function TextField({
   maxLength?: number;
   keyboardType?: "default" | "number-pad" | "decimal-pad";
   placeholder?: string;
+  onFocus?: () => void;
+  onBlur?: () => void;
 }) {
   const theme = useTheme();
   return (
@@ -159,6 +163,8 @@ export function TextField({
         keyboardType={keyboardType ?? "default"}
         placeholder={placeholder}
         placeholderTextColor={theme.colors.muted}
+        onFocus={onFocus}
+        onBlur={onBlur}
         testID={`field-${name}`}
         style={{
           borderWidth: 1,
@@ -175,12 +181,17 @@ export function TextField({
 }
 
 /**
- * A text field whose value is kept somewhere that answers a moment later (a
- * draft on the phone, in the query cache). It shows what is typed at once:
- * given the older value back in between, the phone puts that in the field, and
- * a letter typed just then is lost. A change from elsewhere is shown.
+ * What a field shows whose value is kept somewhere that answers a moment later
+ * (a draft on the phone, in the query cache): what is typed, at once. Given
+ * the older value back in between, the phone puts that in the field, and a
+ * letter typed just then is lost. A change from elsewhere is shown.
  */
-export function DraftTextField({ value, onChange, ...rest }: ComponentProps<typeof TextField>) {
+export function useTyped(
+  value: string,
+  onChange: (value: string) => void,
+  /** Something else than what is typed here has written in it. */
+  onOther?: (value: string) => void,
+): [string, (value: string) => void] {
   const [typed, setTyped] = useState(value);
   // What was typed and has not come back yet, oldest first.
   const sent = useRef<string[]>([]);
@@ -191,19 +202,23 @@ export function DraftTextField({ value, onChange, ...rest }: ComponentProps<type
     } else {
       sent.current = [];
       setTyped(value);
+      if (value !== typed) onOther?.(value);
     }
   }, [value]);
-  return (
-    <TextField
-      {...rest}
-      value={typed}
-      onChange={(text) => {
-        sent.current = [...sent.current, text];
-        setTyped(text);
-        onChange(text);
-      }}
-    />
-  );
+  return [
+    typed,
+    (text) => {
+      sent.current = [...sent.current, text];
+      setTyped(text);
+      onChange(text);
+    },
+  ];
+}
+
+/** A text field whose value is kept somewhere that answers a moment later. */
+export function DraftTextField({ value, onChange, ...rest }: ComponentProps<typeof TextField>) {
+  const [typed, type] = useTyped(value, onChange);
+  return <TextField {...rest} value={typed} onChange={type} />;
 }
 
 /** "YYYY-MM-DD" and "HH:MM" as a Date whose local parts are those (for the picker). */

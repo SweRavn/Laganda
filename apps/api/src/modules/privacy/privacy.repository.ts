@@ -77,6 +77,7 @@ export interface MemberClub {
   personId: string;
   clubName: string;
   country: string;
+  timeZone: string;
   defaultLocale: string;
   consentPurposes: ConsentPurpose[];
   birthDate: string | null;
@@ -95,12 +96,13 @@ export async function memberClubs(tx: Tx, personIds: readonly string[]): Promise
     person_id: string;
     name: string;
     country: string;
+    time_zone: string;
     default_locale: string;
     consent_purposes: ConsentPurpose[];
     birth_date: string | null;
     protected: boolean;
   }>(sql`
-    SELECT m.club_id, m.person_id, c.name, c.country, c.default_locale, c.consent_purposes,
+    SELECT m.club_id, m.person_id, c.name, c.country, c.time_zone, c.default_locale, c.consent_purposes,
       p.birth_date::text AS birth_date,
       (p.protected_identity OR coalesce(cp.protected_identity_club, false)) AS protected
     FROM public.club_memberships m
@@ -115,6 +117,7 @@ export async function memberClubs(tx: Tx, personIds: readonly string[]): Promise
     personId: r.person_id,
     clubName: r.name,
     country: r.country,
+    timeZone: r.time_zone,
     defaultLocale: r.default_locale,
     consentPurposes: r.consent_purposes,
     birthDate: r.birth_date,

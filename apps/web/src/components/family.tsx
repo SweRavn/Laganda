@@ -314,12 +314,3 @@ export async function LinkForms({
     </div>
   );
 }
-
-/** Whole years on a calendar date (birth dates are dates, ADR: times). */
-export function ageOf(birthDate: string, today = new Date()): number {
-  const [y, m, d] = birthDate.split("-").map(Number) as [number, number, number];
-  let age = today.getUTCFullYear() - y;
-  const month = today.getUTCMonth() + 1;
-  if (month < m || (month === m && today.getUTCDate() < d)) age--;
-  return age;
-}

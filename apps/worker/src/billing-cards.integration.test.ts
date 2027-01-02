@@ -101,6 +101,24 @@ const invoiceOf = async (club: string) =>
   ).rows[0]!;
 
 describe("billing:charge", () => {
+  it("dates a card payment on the club's day, also just after midnight there", async () => {
+    const club = await cardClub();
+    await runBillingDaily(db, settings, new Date("2026-03-01T04:41:00Z"));
+    const issued = await invoiceOf(club);
+    // 00:30 on 2 March in Stockholm; in UTC still the 1st.
+    const now = new Date("2026-03-01T23:30:00Z");
+    const provider = fakePaymentProvider({ webhookSecret: "s" });
+    expect(await runCardCharge(db, provider, { clubId: club, invoiceId: issued.id }, now)).toBe(
+      "charged",
+    );
+    const paid = await t.query<{ received_on: string }>(
+      "admin",
+      "SELECT received_on::text FROM billing.payments WHERE invoice_id = $1",
+      [issued.id],
+    );
+    expect(paid.rows).toEqual([{ received_on: "2026-03-02" }]);
+  });
+
   it("charges a card invoice when it is issued", async () => {
     const club = await cardClub();
     const now = new Date("2026-03-01T04:41:00Z");

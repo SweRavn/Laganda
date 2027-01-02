@@ -21,8 +21,9 @@ import { useFormatter } from "../i18n/use-formatter.ts";
 import { useTheme } from "../theme.ts";
 import { webUrl } from "../web-url.ts";
 import { pictureKey } from "./blog.tsx";
-import { Choice, DraftTextField, SwitchField } from "./form.tsx";
+import { Choice, SwitchField } from "./form.tsx";
 import { Markdown } from "./markdown.tsx";
+import { TextEditorField } from "./text-editor.tsx";
 import { Body, Button, LinkButton, Muted, Row, Section } from "./ui.tsx";
 
 export const openMyForum = () => void Linking.openURL(webUrl("/forum/mine"));
@@ -297,19 +298,20 @@ export function ForumFields({
   writing: ReturnType<typeof useForumDraft>;
 }): ReactNode {
   const t = useTranslations("forum");
+  const tPlain = useTranslations("trainingProgrammes.app");
   const club = forum.clubs.find((c) => c.id === draft.clubId) ?? forum.clubs[0];
   return (
     <>
       <ForumElsewhere />
       <Body>{t("write.careful")}</Body>
-      <DraftTextField
+      <TextEditorField
         label={label}
         name="body"
-        multiline
         maxLength={FORUM_BODY_MAX}
         value={draft.body}
         onChange={(body) => change({ body })}
         hint={t("write.kept")}
+        plainHint={tPlain("textHint")}
       />
       <Muted>{t("write.picturesOnWeb")}</Muted>
       {forum.clubs.length > 1 && club ? (

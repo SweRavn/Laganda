@@ -788,8 +788,8 @@ export async function NextFollowup({ plan }: { plan: DevelopmentPlan }) {
   const { nextFollowupOn: next } = plan;
   if (!next && !plan.can.writeFollowup) return null;
   const planId = <input type="hidden" name="planId" value={plan.id} />;
-  const today = Date.parse(`${localDate(new Date(), timeZone)}T00:00:00Z`);
-  const ahead = (days: number) => new Date(today + days * DAY_MS).toISOString().slice(0, 10);
+  const midnight = Date.parse(`${localDate(new Date(), timeZone)}T00:00:00Z`);
+  const ahead = (days: number) => new Date(midnight + days * DAY_MS).toISOString().slice(0, 10);
   return (
     <div className="space-y-2" data-testid="next-followup">
       {next ? (

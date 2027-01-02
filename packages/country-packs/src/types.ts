@@ -316,6 +316,19 @@ export function isCalendarDate(year: number, month: number, day: number): boolea
 export const isoDate = (year: number, month: number, day: number): string =>
   `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 
+/**
+ * The calendar date (yyyy-mm-dd) of an instant where the country is. Never the
+ * UTC date: just after midnight in Sweden that is still yesterday, and on New
+ * Year's night last year.
+ */
+export const dayIn = (instant: Date, timeZone: string): string =>
+  new Intl.DateTimeFormat("sv-SE", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(instant);
+
 /** Easter Sunday (Gregorian, anonymous algorithm) as UTC midnight. */
 export function easterSunday(year: number): Date {
   const a = year % 19;

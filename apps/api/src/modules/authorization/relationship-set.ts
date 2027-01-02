@@ -20,6 +20,8 @@ import {
   type RolePermission,
 } from "@laganda/shared";
 
+import { defaultToday } from "../../platform/domain/default-day.ts";
+
 /** A club role held by the person, with the role's permissions. */
 export interface RoleAssignment {
   clubId: string;
@@ -113,8 +115,6 @@ export interface GroupRef {
 const NOT_LED_DOWN: ReadonlySet<RolePermission> = new Set<RolePermission>(["group.participate"]);
 
 const MEMBER_STATUSES: readonly MembershipStatus[] = ["active", "paused"];
-
-const today = (now: Date) => now.toISOString().slice(0, 10);
 
 export interface ActorOptions {
   /** The logged-in person (the guardian when acting on behalf of a ward). */
@@ -304,7 +304,9 @@ export class Actor {
   }
 
   isEmployee(clubId: string): boolean {
-    const day = today(this.now());
+    // The day in the default country: reading each club's time zone would cost
+    // every request that loads the set a look through the clubs' policies.
+    const day = defaultToday(this.now());
     return this.relationships.employments.some(
       (e) => e.clubId === clubId && e.startsOn <= day && (e.endsOn === null || e.endsOn >= day),
     );

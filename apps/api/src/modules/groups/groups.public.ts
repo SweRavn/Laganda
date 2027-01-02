@@ -95,14 +95,17 @@ export async function publicPageGroups(
   const { rows } = await tx.execute<PublicPageGroupRow & Record<string, unknown>>(sql`
     SELECT g.id, g.name, app.is_childrens_group(g.id) AS childrens,
       coalesce(greatest(g.birth_year_from, g.birth_year_to)
-        > extract(year FROM now())::integer - ${options.hintAge}::integer, false)
+        > extract(year FROM t.today)::integer - ${options.hintAge}::integer, false)
       -- A scalar subquery per group: EXISTS may be hashed, and then reads every person.
       OR coalesce((SELECT true FROM public.group_memberships m
         WHERE m.club_id = g.club_id AND m.group_id = g.id AND m.valid_to IS NULL AND m.participates
           AND (SELECT p.birth_date FROM public.people p WHERE p.id = m.person_id)
-            > current_date - make_interval(years => ${options.hintAge}::integer) LIMIT 1), false)
+            > t.today - make_interval(years => ${options.hintAge}::integer) LIMIT 1), false)
         AS young
     FROM public.groups g
+    -- The club's day, not UTC's: a year and an age begin at the club's midnight.
+    CROSS JOIN (SELECT (now() AT TIME ZONE c.time_zone)::date AS today
+      FROM public.clubs c WHERE c.id = ${clubId}) t
     WHERE g.club_id = ${clubId} AND g.archived_at IS NULL
       AND g.kind = ANY (${`{${PUBLIC_GROUP_KINDS.join(",")}}`}::text[])
       AND (${options.groupId ?? null}::uuid IS NULL OR g.id = ${options.groupId ?? null}::uuid)

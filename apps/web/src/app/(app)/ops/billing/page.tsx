@@ -14,6 +14,7 @@ import {
 } from "../../../../components/action-form.tsx";
 import { day, InvoiceTable, money } from "../../../../components/billing.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
+import { myToday } from "../../../../server/club-today.ts";
 import {
   getOpsInvoices,
   getOpsPayments,
@@ -46,8 +47,8 @@ export default async function OpsBillingPage({ searchParams }: Props) {
   ]);
   const next = new URLSearchParams(filter);
   if (subscriptions?.nextCursor) next.set("cursor", subscriptions.nextCursor);
-  const firstOfMonth = new Date().toISOString().slice(0, 8) + "01";
-  const today = new Date().toISOString().slice(0, 10);
+  const today = await myToday();
+  const firstOfMonth = `${today.slice(0, 8)}01`;
 
   return (
     <div className="space-y-8" data-testid="ops-billing">

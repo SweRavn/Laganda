@@ -75,7 +75,7 @@ export class PersonPicturesService {
     if (!changer || (!changer.self && !changer.guardian)) throw new DomainError("not_found");
     if (changer.guardian || !changer.birthDate) return;
     const rules = await this.accounts.ageRulesInTx(tx, personId);
-    if (ageOn(changer.birthDate) < rules.consentAge) {
+    if (ageOn(changer.birthDate, rules.today) < rules.consentAge) {
       throw new DomainError("picture_child_needs_guardian");
     }
   }

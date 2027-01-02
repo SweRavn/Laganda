@@ -13,7 +13,7 @@ const line = (periodStart: string, periodEnd: string, personId = "elsa") =>
   ({ personId, planId: "plan", periodStart, periodEnd }) as DraftLine;
 const asks = (
   lines: DraftLine[],
-  more: { joined?: string; plan?: Partial<PlanRow>; leftOut?: DraftLine[] } = {},
+  more: { joined?: string; plan?: Partial<PlanRow>; leftOut?: DraftLine[]; today?: string } = {},
 ) =>
   attendanceAsks(
     {
@@ -37,7 +37,7 @@ const asks = (
       ]),
       joined: new Map(more.joined ? [["elsa|plan", more.joined]] : []),
     },
-    TODAY,
+    more.today ?? TODAY,
   );
 
 describe("attendanceAsks", () => {
@@ -58,6 +58,14 @@ describe("attendanceAsks", () => {
     const year = [line("2026-01-01", "2026-12-31")];
     expect(asks(year, { joined: "2026-08-17" })[0]!.since).toBe("2026-08-17");
     expect(asks(year, { joined: "2019-08-17" })[0]!.since).toBe("2025-12-29");
+  });
+
+  it("looks back to 28 February from 29 February, which the year before does not have", () => {
+    const years = [line("2026-01-01", "2028-12-31")];
+    expect(asks(years, { today: "2028-02-29" })[0]!.since).toBe("2027-02-28");
+    expect(asks(years, { today: "2028-02-28" })[0]!.since).toBe("2027-02-28");
+    expect(asks(years, { today: "2028-03-01" })[0]!.since).toBe("2027-03-01");
+    expect(asks(years, { today: "2027-01-01" })[0]!.since).toBe("2026-01-01");
   });
 
   it("takes all the person's groups for a membership fee", () => {

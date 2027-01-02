@@ -18,6 +18,7 @@ import {
   type AuditAction,
   type GroupFunction,
   GroupFunctionSchema,
+  localDate,
   type MemberFields,
   type MembershipType,
   MembershipTypeSchema,
@@ -693,7 +694,7 @@ export class MembershipsService {
         (facts.status === "active" || facts.status === "paused") &&
         facts.hasLogin &&
         facts.birthDate !== null &&
-        ageOn(facts.birthDate) >= adultAge;
+        ageOn(facts.birthDate, localDate(new Date(), club.timeZone)) >= adultAge;
       if (!eligible) throw new DomainError("owner_not_eligible");
       await this.groups.addOwnerInTx(tx, context, groupId, personId, allowedBy);
     }

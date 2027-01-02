@@ -74,6 +74,7 @@ const config: NextConfig = {
   // Workspace packages are TypeScript source.
   transpilePackages: [
     "@laganda/shared",
+    "@laganda/editor",
     "@laganda/help",
     "@laganda/i18n",
     "@laganda/server-kit",

@@ -5,7 +5,7 @@
 import { createHmac } from "node:crypto";
 
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import jsQR from "jsqr";
 
 export const MAILPIT_URL = process.env.MAILPIT_URL ?? "http://127.0.0.1:8025";
@@ -59,12 +59,26 @@ export function totp(secret: string, time = Date.now()): string {
 
 /**
  * What a phone reads in the QR code on the page: a picture of it, decoded
- * (jsQR), not the address the page also writes out.
+ * (jsQR), not the address the page also writes out. As with a phone, another
+ * picture is taken when the first one cannot be read (the page was still
+ * moving); the last one is kept with the failed test.
  */
 export async function scanQrCode(page: Page): Promise<string> {
+  for (let attempt = 1; ; attempt += 1) {
+    const { found, picture } = await readQrCode(page);
+    if (found !== null) return found;
+    if (attempt === 4) {
+      await test.info().attach("qr-code", { body: picture, contentType: "image/png" });
+      throw new Error("no QR code found in the picture");
+    }
+    await page.waitForTimeout(500);
+  }
+}
+
+async function readQrCode(page: Page): Promise<{ found: string | null; picture: Buffer }> {
   const code = page.locator("svg.bg-white").first();
   await expect(code).toBeVisible();
-  const picture = (await code.screenshot()).toString("base64");
+  const picture = await code.screenshot();
   // An empty tab turns the picture into pixels (the login page's CSP does not matter there).
   const tab = await page.context().newPage();
   const pixels = await tab.evaluate(async (base64) => {
@@ -81,11 +95,10 @@ export async function scanQrCode(page: Page): Promise<string> {
     context.drawImage(image, margin, margin);
     const { data, width, height } = context.getImageData(0, 0, canvas.width, canvas.height);
     return { data: [...data], width, height };
-  }, picture);
+  }, picture.toString("base64"));
   await tab.close();
   const found = jsQR(new Uint8ClampedArray(pixels.data), pixels.width, pixels.height);
-  if (!found) throw new Error("no QR code found in the picture");
-  return found.data;
+  return { found: found?.data ?? null, picture };
 }
 
 async function zitadel<T>(method: string, path: string, body?: unknown): Promise<T> {

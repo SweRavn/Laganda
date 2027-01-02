@@ -4,6 +4,12 @@
 // and the dialogs. Fetched when it is used (runtime.ts).
 
 import {
+  createEditor,
+  type EditorHandle,
+  type EditorStatus,
+  type Tool,
+} from "@laganda/editor/editor";
+import {
   type KeyboardEvent,
   type ReactNode,
   useEffect,
@@ -14,7 +20,6 @@ import {
 
 import { EmojiPicker } from "../emoji-picker.tsx";
 import { LinkDialog, PictureDialog } from "./dialogs.tsx";
-import { createEditor, type EditorHandle, type EditorStatus, type Tool } from "./editor.ts";
 import type { Shared, Words } from "./types.ts";
 import { knownPicture } from "./uploaded.ts";
 

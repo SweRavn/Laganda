@@ -123,6 +123,23 @@ test("sign up, verify the email in Mailpit, log in: the app knows the new person
   });
 });
 
+test("the link in the email, opened in a tab of its own, logs in", async ({ browser }) => {
+  const address = uniqueEmail("link");
+  const context = await browser.newContext({ ignoreHTTPSErrors: true });
+  await signUp(await context.newPage(), address);
+  const mail = (await waitForMail(address)).replaceAll("&amp;", "&");
+  const link = /https:\/\/[^\s"'<>()]*[?&]code=[^\s"'<>()]*/.exec(mail)?.[0];
+  expect(link).toBeTruthy();
+  const page = await context.newPage();
+  await page.goto(link!);
+  await page.waitForLoadState("networkidle");
+  const go = page.getByRole("button", { name: "Fortsätt" });
+  if (await go.isVisible()) await go.click();
+  await skipMfaPrompt(page);
+  await expect(page.getByTestId("onboarding")).toBeVisible({ timeout: 30_000 });
+  await context.close();
+});
+
 test("signing up with the same email in other letter case is refused", async ({ page }) => {
   await signUp(page, email.toUpperCase());
   // The login UI v2 does not say why (it does not reveal that the address exists).

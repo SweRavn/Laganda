@@ -6,7 +6,7 @@
 // the ways to consents, leaving a club and erasure. The everyday is on the
 // child's card (/me/family). Somebody who is not my ward does not exist here.
 import { enumKey } from "@laganda/i18n";
-import { isFullGuardianshipKind } from "@laganda/shared";
+import { isFullGuardianshipKind, yearsOld } from "@laganda/shared";
 import { personLabel, PersonName, RoleBadge } from "@laganda/ui";
 import { BackLink, LinkRows, openerClass } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
@@ -19,17 +19,13 @@ import {
   inputClass,
   secondaryButtonClass,
 } from "../../../../../components/action-form.tsx";
-import {
-  ageOf,
-  GuardianRow,
-  LinkForms,
-  PendingInvitations,
-} from "../../../../../components/family.tsx";
+import { GuardianRow, LinkForms, PendingInvitations } from "../../../../../components/family.tsx";
 import { FamilyNotices } from "../../../../../components/family-notices.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { PictureEditor } from "../../../../../components/picture-editor.tsx";
 import { ProtectYourself } from "../../../../../components/protect-yourself.tsx";
 import { ProtectionControls } from "../../../../../components/protection.tsx";
+import { myToday } from "../../../../../server/club-today.ts";
 import {
   getCarpoolAge,
   getMe,
@@ -67,7 +63,7 @@ export default async function WardPage({ params, searchParams }: Props) {
   ]);
   const own = list.guardians.find((g) => g.isYou);
   const name = personLabel(ward.person);
-  const age = ward.birthDate ? ageOf(ward.birthDate) : null;
+  const age = ward.birthDate ? yearsOld(ward.birthDate, await myToday()) : null;
   const ownLogin =
     ward.hasLogin === false &&
     age !== null &&

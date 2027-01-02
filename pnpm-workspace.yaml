@@ -64,6 +64,9 @@ catalog:
   dependency-cruiser: ^18.0.0
   drizzle-kit: ^0.31.11
   drizzle-orm: ^0.45.3
+  # Builds the page with the text editor that the app shows (packages/editor).
+  # Exact: the page that is in the repository must come out the same.
+  esbuild: 0.28.2
   eslint: ^10.0.0
   eslint-plugin-react-hooks: ^7.1.1
   eslint-plugin-simple-import-sort: ^14.0.0

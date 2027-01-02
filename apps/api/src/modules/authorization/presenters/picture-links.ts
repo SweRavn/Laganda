@@ -22,6 +22,7 @@ export class PictureLinks {
   }
 
   link(pictureId: string, now: Date = new Date()): PersonPicture {
+    // eslint-disable-next-line laganda/no-utc-today -- a day-long bucket that keeps a signed address the same, nobody's date
     const day = now.toISOString().slice(0, 10);
     if (day !== this.day || this.memo.size >= MEMO_MAX) {
       this.day = day;

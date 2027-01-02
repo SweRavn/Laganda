@@ -58,6 +58,7 @@ import {
   DecideBookingRequestSchema,
   freeCancellationUntil,
   isoWeekday,
+  localDate,
   openingOn,
   suggestBookingTimes,
   type UpdateBookingSetupInput,
@@ -558,7 +559,7 @@ export class BookingsService {
     }
     if (renter.kind === "person") {
       if (!place.membersMayRent && !access.decide) throw new DomainError("booking_rent_off");
-      await this.requireAdult(tx, renter.personId, place.country);
+      await this.requireAdult(tx, renter.personId, place);
     }
     const id = options.id ?? uuidv7();
     const bookings = times.map((t) => ({
@@ -952,10 +953,14 @@ export class BookingsService {
   }
 
   /** Only adults rent for themselves; someone without a birth date is let through to the decision. */
-  private async requireAdult(tx: Tx, personId: string, country: string): Promise<void> {
+  private async requireAdult(
+    tx: Tx,
+    personId: string,
+    { country, timeZone }: { country: string; timeZone: string },
+  ): Promise<void> {
     const birth = (await this.deps.people.birthDatesInTx(tx, [personId])).get(personId) ?? null;
     const adultAge = isSupportedCountry(country) ? getCountryPack(country).ageRules.adultAge : 18;
-    if (birth !== null && ageOn(birth, this.now()) < adultAge) {
+    if (birth !== null && ageOn(birth, localDate(this.now(), timeZone)) < adultAge) {
       throw new DomainError("booking_adults_only");
     }
   }

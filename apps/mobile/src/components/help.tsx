@@ -5,9 +5,10 @@
 // text the problems that are common there (P3.45), when there are any.
 
 import { HELP_TOPICS, type HelpTopic, PROBLEMS, solutionPlace, solutionsAt } from "@laganda/help";
+import { SMALL_APPS_URL } from "@laganda/shared";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Modal, Pressable, ScrollView, View } from "react-native";
+import { Linking, Modal, Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Path } from "react-native-svg";
 import { useTranslations } from "use-intl";
@@ -142,6 +143,18 @@ export function HelpAndSupportLink() {
       label={t("helpSupport.title")}
       onPress={() => router.push("/support")}
       testID="open-help-support"
+    />
+  );
+}
+
+/** The small apps that need no login, in the phone's browser, as a row. */
+export function SmallAppsLink() {
+  const t = useTranslations();
+  return (
+    <LinkButton
+      label={t("footer.smallApps")}
+      onPress={() => void Linking.openURL(SMALL_APPS_URL)}
+      testID="open-small-apps"
     />
   );
 }

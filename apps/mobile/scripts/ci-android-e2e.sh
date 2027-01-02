@@ -182,6 +182,10 @@ flows match-report maestro/47-match-report.yaml
 # part. A screenshot of the map is in the report.
 flows place-map --test-output-dir "$out/place-map-screens" maestro/48-place-map.yaml
 
+# The text editor in its web view (P3.28 part D): bold words and a list in an
+# announcement, over a restart. Screenshots are in the report.
+flows text-editor --test-output-dir "$out/text-editor-screens" maestro/49-text-editor.yaml
+
 # The Custom Tab is Chrome, which shows its first-run screens on a fresh
 # emulator. Skip them (Chrome reads this file on emulator images); the flow
 # also dismisses them in case it does not.

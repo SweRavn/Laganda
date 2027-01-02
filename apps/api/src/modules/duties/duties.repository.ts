@@ -436,21 +436,33 @@ export async function clubMembers(tx: Tx, personIds: readonly string[]): Promise
   return new Set(rows.map((r) => r.person_id));
 }
 
-/** Birth dates, and whether the person has an active guardian (an unknown age is then a child's). */
+/**
+ * Birth dates, whether the person has an active guardian (an unknown age is
+ * then a child's), and the day the shift starts where the club is.
+ */
 export async function ages(
   tx: Tx,
   personIds: readonly string[],
-): Promise<Map<string, { birthDate: string | null; hasGuardian: boolean }>> {
+  shift: Pick<ShiftRow, "clubId" | "startsAt">,
+): Promise<Map<string, { birthDate: string | null; hasGuardian: boolean; startsOn: string }>> {
   if (personIds.length === 0) return new Map();
   const { rows } = await tx.execute<{
     id: string;
     birth_date: string | null;
     has_guardian: boolean;
+    starts_on: string;
   }>(sql`
     SELECT p.id, p.birth_date::text, EXISTS (SELECT 1 FROM public.guardianships g
-      WHERE g.ward_person_id = p.id AND g.status = 'active' AND g.valid_to IS NULL) AS has_guardian
+      WHERE g.ward_person_id = p.id AND g.status = 'active' AND g.valid_to IS NULL) AS has_guardian,
+      (SELECT (${shift.startsAt.toISOString()}::timestamptz AT TIME ZONE c.time_zone)::date::text
+       FROM public.clubs c WHERE c.id = ${shift.clubId}::uuid) AS starts_on
     FROM public.people p WHERE p.id = ANY (${uuidArray([...new Set(personIds)])}::uuid[])`);
-  return new Map(rows.map((r) => [r.id, { birthDate: r.birth_date, hasGuardian: r.has_guardian }]));
+  return new Map(
+    rows.map((r) => [
+      r.id,
+      { birthDate: r.birth_date, hasGuardian: r.has_guardian, startsOn: r.starts_on },
+    ]),
+  );
 }
 
 /** The children a person may act for (active guardianships with the right). */

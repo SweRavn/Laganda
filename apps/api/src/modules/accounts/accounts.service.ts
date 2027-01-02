@@ -6,7 +6,13 @@
 
 import { createHash, timingSafeEqual } from "node:crypto";
 
-import { ageOn, type AgeRules, getCountryPack, isSupportedCountry } from "@laganda/country-packs";
+import {
+  ageOn,
+  type AgeRules,
+  countryTimeZone,
+  getCountryPack,
+  isSupportedCountry,
+} from "@laganda/country-packs";
 import {
   type ActorContext,
   audit,
@@ -22,6 +28,7 @@ import {
 } from "@laganda/server-kit/invitations";
 import {
   EmailSchema,
+  localDate,
   type MailDelivery,
   type Preferences,
   type SignUpPersonInput,
@@ -97,6 +104,15 @@ const clearedPending = () => ({
   pendingEmailAttempts: 0,
 });
 
+/**
+ * A person's age rules, and the day their age is counted on: today where
+ * their clubs are (the earliest of them, as the rules are the strictest),
+ * in the default country without clubs. Never the UTC date.
+ */
+export interface PersonAgeRules extends AgeRules {
+  today: string;
+}
+
 export class AccountsService {
   private readonly db: Database;
   private readonly people: PeopleService;
@@ -122,6 +138,7 @@ export class AccountsService {
       mailDelivery?: ((address: string) => MailDelivery) | undefined;
       /** Zitadel, when configured: a confirmed new email is set there first (P2.7d). */
       identityProvider?: IdentityProviderEmails | undefined;
+      now?: (() => Date) | undefined;
     },
   ) {
     this.db = db;
@@ -133,7 +150,10 @@ export class AccountsService {
     this.webUrl = deps.webUrl;
     this.mailDelivery = deps.mailDelivery ?? (() => "sent");
     this.identityProvider = deps.identityProvider;
+    this.now = deps.now ?? (() => new Date());
   }
+
+  private readonly now: () => Date;
 
   private readonly identityProvider: IdentityProviderEmails | undefined;
 
@@ -395,10 +415,7 @@ export class AccountsService {
       const person = await this.people.getPersonInTx(tx, personId);
       if (await repo.findByPerson(tx, personId)) throw new DomainError("account_exists");
       // Unknown age counts as too young.
-      if (
-        !person.birthDate ||
-        ageOn(person.birthDate) < (await this.ownAccountMinAge(tx, personId))
-      ) {
+      if (!person.birthDate || (await this.tooYoungForAccount(tx, personId, person.birthDate))) {
         throw new DomainError("too_young_for_account");
       }
       const account = await this.insert(tx, personId, input);
@@ -522,10 +539,7 @@ export class AccountsService {
     // Accounts are visible only to their own person: ask the database.
     if ((await repo.peopleWithAccount(tx, [personId])).has(personId))
       throw new DomainError("account_exists");
-    if (
-      !person.birthDate ||
-      ageOn(person.birthDate) < (await this.ownAccountMinAge(tx, personId))
-    ) {
+    if (!person.birthDate || (await this.tooYoungForAccount(tx, personId, person.birthDate))) {
       throw new DomainError("too_young_for_account");
     }
     const id = uuidv7();
@@ -584,8 +598,9 @@ export class AccountsService {
     return linked;
   }
 
-  private async ownAccountMinAge(tx: Tx, personId: string): Promise<number> {
-    return (await this.ageRulesInTx(tx, personId)).ownAccountMinAge;
+  private async tooYoungForAccount(tx: Tx, personId: string, birthDate: string): Promise<boolean> {
+    const rules = await this.ageRulesInTx(tx, personId);
+    return ageOn(birthDate, rules.today) < rules.ownAccountMinAge;
   }
 
   /**
@@ -594,25 +609,38 @@ export class AccountsService {
    * Only the clubs visible to the transaction count (the person, their
    * guardians, a club they belong to).
    */
-  async ageRulesInTx(tx: Tx, personId: string): Promise<AgeRules> {
+  async ageRulesInTx(tx: Tx, personId: string): Promise<PersonAgeRules> {
     const clubIds = await this.memberships.clubIdsOfPersonInTx(tx, personId);
-    const countries = (await this.clubs.findClubsInTx(tx, clubIds)).map((c) => c.country);
-    return this.ageRulesFor(countries);
+    return this.ageRulesOfClubs(await this.clubs.findClubsInTx(tx, clubIds));
   }
 
   /** ageRulesInTx for several people at once (two statements, not two per person). */
-  async ageRulesOfPeopleInTx(tx: Tx, personIds: readonly string[]): Promise<Map<string, AgeRules>> {
+  async ageRulesOfPeopleInTx(
+    tx: Tx,
+    personIds: readonly string[],
+  ): Promise<Map<string, PersonAgeRules>> {
     const clubIds = await this.memberships.clubIdsOfPeopleInTx(tx, personIds);
     const all = [...new Set([...clubIds.values()].flat())];
-    const country = new Map(
-      (all.length > 0 ? await this.clubs.findClubsInTx(tx, all) : []).map((c) => [c.id, c.country]),
+    const clubs = new Map(
+      (all.length > 0 ? await this.clubs.findClubsInTx(tx, all) : []).map((c) => [c.id, c]),
     );
     return new Map(
       personIds.map((id) => [
         id,
-        this.ageRulesFor((clubIds.get(id) ?? []).flatMap((c) => country.get(c) ?? [])),
+        this.ageRulesOfClubs((clubIds.get(id) ?? []).flatMap((c) => clubs.get(c) ?? [])),
       ]),
     );
+  }
+
+  /** The strictest age rules of these clubs' countries, and the earliest "today" among them. */
+  ageRulesOfClubs(clubs: readonly { country: string; timeZone: string }[]): PersonAgeRules {
+    const zones =
+      clubs.length > 0 ? clubs.map((c) => c.timeZone) : [countryTimeZone(this.defaultCountry)];
+    const now = this.now();
+    return {
+      ...this.ageRulesFor(clubs.map((c) => c.country)),
+      today: zones.map((zone) => localDate(now, zone)).reduce((a, b) => (a < b ? a : b)),
+    };
   }
 
   /** The strictest age rules of these countries (the default country if none is supported). */

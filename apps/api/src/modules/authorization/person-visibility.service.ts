@@ -17,7 +17,7 @@
 
 import { getCountryPack, isSupportedCountry } from "@laganda/country-packs";
 import type { Database } from "@laganda/db";
-import { yearsOld } from "@laganda/shared";
+import { localDate, yearsOld } from "@laganda/shared";
 
 import {
   loadGroupsOfPeople,
@@ -169,6 +169,7 @@ export class PersonVisibility {
         return {
           hideMinors: loaded.hideMinors,
           adultAge: pack?.ageRules.adultAge ?? DEFAULT_ADULT_AGE,
+          timeZone: loaded.timeZone,
           clubPictures: Object.fromEntries(
             loaded.rows.flatMap((r) => (r.pictureId ? [[r.personId, r.pictureId]] : [])),
           ),
@@ -203,7 +204,8 @@ export class PersonVisibility {
     }
     const rules = await this.pictureRules(authorization, clubId);
     const viewer = authorization.actor;
-    const today = options.today ?? new Date().toISOString().slice(0, 10);
+    // The club's day; UTC only for rules cached before the zone was kept with them.
+    const today = options.today ?? localDate(new Date(), rules.timeZone ?? "UTC");
     const children: string[] = [];
     for (const p of people) {
       const common = p.pictureId && rules.hidden[p.id] !== p.pictureId ? p.pictureId : null;

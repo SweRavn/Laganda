@@ -48,26 +48,33 @@ export interface OpenPublication {
   withdrawnByGuardian: boolean;
 }
 
-const ageOf = (birthDate: string | null, now: Date) => (birthDate ? ageOn(birthDate, now) : null);
+/** `today` is the club's day (`localDate(now, club.timeZone)`), here and below. */
+const ageOf = (birthDate: string | null, today: string) =>
+  birthDate ? ageOn(birthDate, today) : null;
 
 /** A function of the club (contact_publication) is an adult's, and the age must be known. */
 export function isForAge(
   purpose: ConsentPurpose,
   birthDate: string | null,
   ageRules: AgeRules,
-  now: Date = new Date(),
+  today: string,
 ): boolean {
-  const age = ageOf(birthDate, now);
+  const age = ageOf(birthDate, today);
   return purpose !== "contact_publication" || (age !== null && age >= ageRules.adultAge);
 }
 
 /** Whose yes an open consent for the public page still lacks; null: none, or another purpose. */
 export function waitingFor(
   facts: Pick<ConsentFacts, "purpose" | "birthDate" | "ageRules" | "openConsent">,
-  now: Date = new Date(),
+  today: string,
 ): "person" | "guardian" | null {
   if (!isPublicationPurpose(facts.purpose) || !facts.openConsent) return null;
-  return missingYes(facts.openConsent, ageOf(facts.birthDate, now), facts.purpose, facts.ageRules);
+  return missingYes(
+    facts.openConsent,
+    ageOf(facts.birthDate, today),
+    facts.purpose,
+    facts.ageRules,
+  );
 }
 
 /**
@@ -80,12 +87,12 @@ export const mayConfirm = (
     ConsentFacts,
     "purpose" | "birthDate" | "ageRules" | "openConsent" | "asked" | "protected"
   >,
-  now: Date = new Date(),
+  today: string,
 ): boolean =>
   caller === "guardian" &&
   facts.asked &&
   isApplicable(facts.purpose, facts.protected) &&
-  waitingFor(facts, now) === "guardian";
+  waitingFor(facts, today) === "guardian";
 
 export const isApplicable = (purpose: ConsentPurpose, isProtected: boolean) =>
   !(isProtected && (PROTECTED_INAPPLICABLE_PURPOSES as readonly string[]).includes(purpose));
@@ -93,15 +100,15 @@ export const isApplicable = (purpose: ConsentPurpose, isProtected: boolean) =>
 export function consentRights(
   caller: ConsentCaller,
   facts: ConsentFacts,
-  now: Date = new Date(),
+  today: string,
 ): { mayGive: boolean; mayWithdraw: boolean } {
-  const age = facts.birthDate ? ageOn(facts.birthDate, now) : Number.POSITIVE_INFINITY;
+  const age = facts.birthDate ? ageOn(facts.birthDate, today) : Number.POSITIVE_INFINITY;
   // A guardian's yes from before the consent age waits for the person's own.
-  const closed = facts.open && waitingFor(facts, now) !== "person";
+  const closed = facts.open && waitingFor(facts, today) !== "person";
   const canGive =
     facts.asked &&
     isApplicable(facts.purpose, facts.protected) &&
-    isForAge(facts.purpose, facts.birthDate, facts.ageRules, now) &&
+    isForAge(facts.purpose, facts.birthDate, facts.ageRules, today) &&
     !closed;
   switch (caller) {
     case "self":
@@ -123,13 +130,14 @@ export function consentRights(
 export function giveRefusal(
   caller: ConsentCaller,
   facts: Omit<ConsentFacts, "open">,
-  now: Date = new Date(),
+  today: string,
 ): "consent_purpose_not_asked" | "consent_not_applicable" | "consent_age_required" | null {
   if (!facts.asked) return "consent_purpose_not_asked";
   if (!isApplicable(facts.purpose, facts.protected)) return "consent_not_applicable";
-  if (!isForAge(facts.purpose, facts.birthDate, facts.ageRules, now)) return "consent_age_required";
+  if (!isForAge(facts.purpose, facts.birthDate, facts.ageRules, today))
+    return "consent_age_required";
   if (caller === "admin") return null;
-  const { mayGive } = consentRights(caller, { ...facts, open: false }, now);
+  const { mayGive } = consentRights(caller, { ...facts, open: false }, today);
   return mayGive ? null : "consent_age_required";
 }
 

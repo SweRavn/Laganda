@@ -7,7 +7,7 @@ permissions: group.activities.manage
 screens: /activities/[activityId]/training-plan, /activity-series/[seriesId]/training-plan
 keywords: träningsplan, träningspass, pass, planering, utan nät, offline
 related: write-training-sessions, take-attendance
-updated: 2026-12-25
+updated: 2027-01-02
 ---
 
 Planen är för ledarna. Spelare, medlemmar och föräldrar ser den inte, varken på aktiviteten, i notiser eller i kalendern.
@@ -44,4 +44,4 @@ Har en annan förening slutat dela något i planen kan det stå att en del inte 
 
 Planer för de närmaste sju dagarna sparas i telefonen, med bilderna för i dag och i morgon. Öppna appen med nät innan du åker, så går planen att läsa i en hall utan täckning. Allt tas bort ur telefonen när du loggar ut.
 
-Med ”Skriv en övning” skriver du en enkel övning med ett foto direkt i appen. Visa inga personer som går att känna igen.
+Med ”Skriv en övning” skriver du en enkel övning med ett foto direkt i appen. Med knapparna ovanför texten gör du rubriker, listor och länkar, och lägger in bilder där de hör hemma i texten. Det du skriver finns kvar i telefonen tills du har sparat. Visa inga personer som går att känna igen.
