@@ -13,7 +13,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 
 import { useSession } from "../state/session.tsx";
 import { isNotInChat } from "./outbox.ts";
@@ -620,6 +620,45 @@ export function useUnreadCount(enabled: boolean) {
     enabled: enabled && personId !== null,
     refetchOnWindowFocus: true,
   });
+}
+
+/** What is new in the product (P3.49, ADR 0112): chosen by the server for the reader. */
+export function useNews() {
+  const { api, personId } = useSession();
+  return useQuery({
+    queryKey: ["me", personId, "news"],
+    queryFn: async () => data(await api.GET("/api/v1/news")),
+    enabled: personId !== null,
+  });
+}
+
+/** The reader has been shown the news up to a number: the star loses its number at once. */
+export function useSeeNews() {
+  const { api, personId } = useSession();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (upTo: number) => {
+      await api.POST("/api/v1/me/news/seen", { body: { upTo } });
+    },
+    onMutate: () => {
+      queryClient.setQueryData<Schemas["Me"]>(
+        ["me", personId],
+        (me) => me && { ...me, unseenNews: 0 },
+      );
+    },
+  });
+}
+
+/** When the reader leaves the list: what the phone keeps is no longer marked as new. */
+export function useForgetNewNews(): () => void {
+  const { personId } = useSession();
+  const queryClient = useQueryClient();
+  return useCallback(() => {
+    queryClient.setQueryData<Schemas["NewsList"]>(
+      ["me", personId, "news"],
+      (list) => list && { ...list, items: list.items.map((item) => ({ ...item, new: false })) },
+    );
+  }, [personId, queryClient]);
 }
 
 export function useMarkNotificationsRead() {

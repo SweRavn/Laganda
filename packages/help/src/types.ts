@@ -88,3 +88,27 @@ export type HelpSolutionsBuild = Record<Locale, HelpSolution[]>;
 
 /** Everything, as the build writes it (dist/help.json), with `{product}` where a text names the product. */
 export type HelpBuild = Record<Locale, { index: HelpIndex; pages: Record<string, HelpPage> }>;
+
+/** Whom a news is for (P3.49, ADR 0112): decided by what the reader may do, never by a role's name. */
+export type NewsAudience = "everyone" | "leaders" | "administrators" | "operators";
+
+/** One news of what is new in the product, as written (news/<locale>/<id>.md). */
+export interface NewsEntry {
+  id: string;
+  /** Only grows: a person has seen every news up to a number. */
+  number: number;
+  /** The day it came (YYYY-MM-DD). */
+  date: string;
+  title: string;
+  /** Plain text with `{product}` for the product's name; at most 280 characters. */
+  text: string;
+  /** Any one of them is enough. */
+  audience: NewsAudience[];
+  /** The function of the installation it belongs to: left out where that is off. */
+  feature: string | null;
+  /** The help page, and the section of it, that tells more. */
+  help: { page: string; section: string | null } | null;
+}
+
+/** All of them, the newest first. */
+export type NewsBuild = Record<Locale, NewsEntry[]>;

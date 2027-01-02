@@ -16527,6 +16527,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/me/news/seen": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** I have seen the news up to this number (a lower number changes nothing) */
+    post: operations["News_seen"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/me/notification-settings": {
     parameters: {
       query?: never;
@@ -18117,6 +18134,23 @@ export interface paths {
     };
     /** Running version */
     get: operations["Meta_version"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/news": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** What is new in the product: the newest ten that concern me (Accept-Language) */
+    get: operations["News_list"];
     put?: never;
     post?: never;
     delete?: never;
@@ -36050,6 +36084,7 @@ export interface components {
       useStatistics?: boolean;
       /** @enum {string} */
       clubCreation?: "create" | "request" | "not_allowed";
+      unseenNews?: number;
     };
     Preferences: {
       /** @enum {string|null} */
@@ -37304,6 +37339,9 @@ export interface components {
           group: string | null;
         }[];
       }[];
+    };
+    NewsSeen: {
+      upTo: number;
     };
     NotificationSettingsResponse: {
       categories: {
@@ -38563,6 +38601,22 @@ export interface components {
       version: string;
       /** @example c366744 */
       commit: string;
+    };
+    NewsList: {
+      items: components["schemas"]["NewsItem"][];
+      locale: string;
+    };
+    NewsItem: {
+      number: number;
+      /** Format: date */
+      date: string;
+      title: string;
+      text: string;
+      help: {
+        page: string;
+        section: string | null;
+      } | null;
+      new: boolean;
     };
     UnsubscribeResult: {
       /** @enum {string} */
@@ -119801,6 +119855,73 @@ export interface operations {
       };
     };
   };
+  News_seen: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["NewsSeen"];
+      };
+    };
+    responses: {
+      /** @description Done */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   Notifications_settings: {
     parameters: {
       query?: never;
@@ -127356,6 +127477,62 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["VersionResponse"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  News_list: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["NewsList"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
         };
       };
       /** @description Too many requests */

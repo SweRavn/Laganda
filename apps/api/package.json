@@ -40,6 +40,7 @@
     "@asteasolutions/zod-to-openapi": "catalog:",
     "@laganda/country-packs": "workspace:*",
     "@laganda/db": "workspace:*",
+    "@laganda/help": "workspace:*",
     "@laganda/i18n": "workspace:*",
     "@laganda/plugin-api": "workspace:*",
     "@laganda/plugin-fake-booking": "workspace:*",

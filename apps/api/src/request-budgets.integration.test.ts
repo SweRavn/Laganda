@@ -5093,6 +5093,25 @@ const CASES: Case[] = [
     statements: 2,
     pages: 10,
   },
+  // What is new in the product (P3.49): the texts are in memory, so the list
+  // reads the account's row and nothing else, and seeing them is one update.
+  {
+    route: "GET /api/v1/news",
+    persona: "anna",
+    method: "GET",
+    url: () => "/api/v1/news",
+    statements: 1,
+    pages: 10,
+  },
+  {
+    route: "POST /api/v1/me/news/seen",
+    persona: "anna",
+    method: "POST",
+    url: () => "/api/v1/me/news/seen",
+    body: () => ({ upTo: 1 }),
+    statements: 1,
+    pages: 10,
+  },
   // Chat (P2.1): "Mina chattar", a group's channels, a chat and its pages,
   // sending, read receipts. SVK F2017's team channel as Erik.
   {

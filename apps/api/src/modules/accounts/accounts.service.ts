@@ -342,15 +342,44 @@ export class AccountsService {
     );
   }
 
-  /** For GET /me: the preferences, and whether an operator has given the test server (S.4). */
-  ownSettings(context: ActorContext): Promise<{ preferences: Preferences; testServer: boolean }> {
+  /**
+   * For GET /me: the preferences, whether an operator has given the test
+   * server (S.4), and what the account has seen of the news (P3.49): all from
+   * the one row.
+   */
+  ownSettings(context: ActorContext): Promise<{
+    preferences: Preferences;
+    testServer: boolean;
+    news: { seen: number; since: Date } | null;
+  }> {
     return this.db.withActor(context, async (tx) => {
       const own = await repo.findOwnWithTestServerRight(tx, actorPersonId(context));
       return {
         preferences: preferencesOf(own?.account ?? null),
         testServer: own?.testServerRight ?? false,
+        news: own ? { seen: own.account.newsSeen, since: own.account.createdAt } : null,
       };
     });
+  }
+
+  /** For GET /news: what the caller's own account has seen, and its language. Null: no account. */
+  ownNews(
+    context: ActorContext,
+  ): Promise<{ seen: number; since: Date; locale: string | null } | null> {
+    return this.db.withActor(context, async (tx) => {
+      const account = await repo.findByPersonId(tx, actorPersonId(context));
+      return (
+        account && { seen: account.newsSeen, since: account.createdAt, locale: account.locale }
+      );
+    });
+  }
+
+  /**
+   * The caller has seen the news up to this number. A reading mark as that of
+   * a notice: no audit event, and the number never gets lower.
+   */
+  markNewsSeen(context: ActorContext, upTo: number): Promise<void> {
+    return this.db.withActor(context, (tx) => repo.markNewsSeen(tx, actorPersonId(context), upTo));
   }
 
   /** Changes language, time zone or theme; null clears a preference. */

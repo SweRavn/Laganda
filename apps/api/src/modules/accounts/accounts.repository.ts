@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { eq, inArray, schema, sql, type Tx } from "@laganda/db";
+import { and, eq, inArray, lt, schema, sql, type Tx } from "@laganda/db";
 import type { RolePermission } from "@laganda/shared";
 
 const { accounts, accountInvitations } = schema;
@@ -39,6 +39,17 @@ export async function findBySubject(tx: Tx, idpSubject: string): Promise<Account
 export async function findByPersonId(tx: Tx, personId: string): Promise<AccountRow | null> {
   const [row] = await tx.select().from(accounts).where(eq(accounts.personId, personId));
   return row ?? null;
+}
+
+/**
+ * The person has seen the news up to this number (P3.49): one statement, and
+ * the number never gets lower.
+ */
+export async function markNewsSeen(tx: Tx, personId: string, upTo: number): Promise<void> {
+  await tx
+    .update(accounts)
+    .set({ newsSeen: upTo })
+    .where(and(eq(accounts.personId, personId), lt(accounts.newsSeen, upTo)));
 }
 
 /** The account and the right to the test server (S.4), in the one statement GET /me has for both. */

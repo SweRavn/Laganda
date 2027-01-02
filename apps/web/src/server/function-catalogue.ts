@@ -50,6 +50,7 @@ export const FUNCTIONS = {
   myLanguage: { href: "/me/preferences" },
   myInbox: { href: "/me/notifications" },
   myNotificationSettings: { href: "/me/notifications/settings" },
+  whatsNew: { href: "/news" },
   myCalendar: { href: "/me/calendar" },
   myPrivacy: { href: "/me/privacy" },
   myPrivacyQuestions: { href: "/me/privacy/questions" },

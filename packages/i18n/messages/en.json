@@ -4645,6 +4645,7 @@
       "timeZone": "Time zone",
       "theme": "Theme",
       "notificationSettings": "Notification settings",
+      "newsSeen": "The last news of {product} that you have seen (number)",
       "provider": "Service",
       "platform": "Platform",
       "appVariant": "App",
@@ -13338,6 +13339,9 @@
       "invite": "Invite clubs. Their leaders can join at once or say no.",
       "settings": "Decide what the forum is about and who can join, or close it.",
       "chat": "Write to the others who have joined. Nobody can see who is in it. A moderator who has not joined reads only what is reported."
+    },
+    "news": {
+      "new": "What has come to {product}. You only see what concerns you, and it never comes as a notification or an email."
     }
   },
   "budgets": {
@@ -13862,6 +13866,10 @@
       "myNotificationSettings": {
         "title": "Choose which notifications I get",
         "words": "alerts email push turn off mute digest"
+      },
+      "whatsNew": {
+        "title": "See what is new in {product}",
+        "words": "news changes update version functions star release"
       },
       "myCalendar": {
         "title": "Subscribe to my calendar",
@@ -19786,5 +19794,14 @@
   "appTrainingDevelopment": {
     "chart": "Chart: {what}. The figures are in the list below.",
     "updateApp": "The text has changed. Update the app to read it and answer."
+  },
+  "whatsNew": {
+    "title": "New in {product}",
+    "button": "{count, plural, =0 {New in {product}} one {New in {product}, # news that you have not seen} other {New in {product}, # news that you have not seen}}",
+    "intro": "What has come to {product}. You only see what concerns you.",
+    "empty": "Nothing new yet.",
+    "newMark": "New",
+    "readMore": "Read more in the help",
+    "readMoreAbout": "Read more in the help: {title}"
   }
 }

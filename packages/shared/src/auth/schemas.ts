@@ -98,6 +98,8 @@ export const MeResponseSchema = z
     useStatistics: z.boolean().optional(),
     /** What POST /clubs does for this person now (ADR 0018): whether to show the way to it. */
     clubCreation: z.enum(CLUB_CREATION_ANSWERS).optional(),
+    /** How many news of the product this person has not seen (P3.49, ADR 0112). */
+    unseenNews: z.int().nonnegative().optional(),
   })
   .openapi("Me");
 export type MeResponse = z.infer<typeof MeResponseSchema>;

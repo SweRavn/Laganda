@@ -269,6 +269,30 @@ password or a code.
 error shows "Så löser du det" by itself when its code is in a solution: with
 one it leads there, with several to `/help/<locale>/problems?error=<code>`.
 
+### What is new
+
+A function that changes something for who uses it gets a news in the same
+commit (P3.49, ADR 0112): `packages/help/news/<locale>/<id>.md` in the three
+languages. It is shown under the star beside the bell, on the web and in the
+app. Fixes and work under the surface are not news. The title says what one
+can do now; the text is one paragraph of plain words, at most 280 characters,
+without lists, links or bold. The rules for quoted words and `{product}` are
+the help pages', and so are the commands above.
+
+| Field | Meaning |
+|---|---|
+| `id` | the file's name |
+| `number` | one more than the highest there is; never reuse or change one, the account keeps the number of the last news seen |
+| `date` | the day it is released; never earlier than a news with a lower number. An account made that day or later is not told of it as new |
+| `title` | at most 70 characters |
+| `audience` | who is told: `everyone`, or one or more of `leaders`, `administrators` (of a club) and `operators` |
+| `topic` | the help topic it leads to (optional; `packages/help/src/topics.ts` lists them) |
+| `feature` | the function of the installation it belongs to (optional, `packages/shared/src/ops/features.ts`): the news is left out where that is off |
+
+Everything but `title` and the text is the same in every language. The ten
+newest for the reader are shown, so a news nobody needs any more can be left
+where it is.
+
 ### Pictures
 
 `![Alt text](shot:<id>)` shows `packages/help/screenshots/<locale>/<id>.webp`.

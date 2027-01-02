@@ -284,11 +284,33 @@ describe("the schedule's header", () => {
     expect(screen.getByTestId("open-help")).toBeTruthy();
   });
 
-  it("gives the title only the width beside the mark and the two symbols", async () => {
+  it("has the star of what is new beside the bell, with the number not seen (P3.49)", async () => {
+    client.setQueryData(["me", ME], { personId: ME, unseenNews: 2 });
+    await header(0);
+    const star = screen.getByLabelText("Nytt i Laganda, 2 nyheter som du inte har sett");
+    expect(StyleSheet.flatten(star.props.style as object)).toMatchObject({ width: 44, height: 44 });
+    expect(screen.getByTestId("news-unseen")).toHaveTextContent("2");
+    fireEvent.press(star);
+    expect(mockPush).toHaveBeenCalledWith("/news");
+    screen.unmount();
+    client.setQueryData(["me", ME], { personId: ME, unseenNews: 0 });
+    await header(0);
+    expect(screen.getByLabelText("Nytt i Laganda")).toBeTruthy();
+    expect(screen.queryByTestId("news-unseen")).toBeNull();
+  });
+
+  it("has no star while the server says nothing of what is new", async () => {
+    client.setQueryData(["me", ME], { personId: ME });
+    await header(0);
+    expect(screen.queryByTestId("open-news")).toBeNull();
+    expect(screen.getByTestId("open-inbox")).toBeTruthy();
+  });
+
+  it("gives the title only the width beside the mark and the three symbols", async () => {
     await open([]);
     const { width } = Dimensions.get("window");
     expect(mockHeader.at(-1)!.headerTitleContainerStyle.maxWidth).toBeLessThanOrEqual(
-      width - 2 * 44 - 32,
+      width - 3 * 44 - 32,
     );
   });
 });

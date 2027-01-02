@@ -48,6 +48,12 @@ const PROJECTS: Suite[] = [
     testMatch: /phone-menu\.spec\.ts/,
     dependencies: ["function-search"],
   },
+  // What is new in the product (P3.49): changes only what Sara's account has seen of it.
+  {
+    name: "whats-new",
+    testMatch: /whats-new\.spec\.ts/,
+    dependencies: ["phone-menu"],
+  },
   // Reads the seeded inboxes before other specs create notices (P1.7).
   {
     name: "notifications",

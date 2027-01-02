@@ -753,7 +753,7 @@ async function platformPart(
       tx,
       sql`
         SELECT id, email, email_verified_at, locale, time_zone, theme, notification_settings,
-          carpool_settings, created_at FROM public.accounts WHERE person_id = ${subjectId}`,
+          carpool_settings, news_seen, created_at FROM public.accounts WHERE person_id = ${subjectId}`,
     );
     const accountId = (account[0]?.id as string | undefined) ?? null;
     const files: ExportFile[] = [];

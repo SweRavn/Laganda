@@ -363,6 +363,7 @@ export default function SignedInLayout() {
         <Stack.Screen name="help/[page]" options={{ title: t("help.title") }} />
         <Stack.Screen name="help/problems/index" options={{ title: t("help.problems.title") }} />
         <Stack.Screen name="help/problems/[id]" options={{ title: t("help.problems.title") }} />
+        <Stack.Screen name="news" options={{ title: t("whatsNew.title") }} />
         <Stack.Screen name="notifications/index" options={{ title: t("notifications.title") }} />
         <Stack.Screen
           name="notifications/settings"

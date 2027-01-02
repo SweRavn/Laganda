@@ -25,6 +25,7 @@ import { ClubsModule, ClubsService } from "../clubs/index.ts";
 import { EntitlementsService } from "../entitlements/index.ts";
 import { GroupsModule } from "../groups/index.ts";
 import { MembershipsModule, MembershipsService } from "../memberships/index.ts";
+import { NewsModule } from "../news/index.ts";
 import { NotificationsModule, NotificationsService } from "../notifications/index.ts";
 import { PeopleModule, PeopleService } from "../people/index.ts";
 import { RolesModule, RolesService } from "../roles/index.ts";
@@ -71,6 +72,7 @@ export class IdentityModule implements OnModuleInit, OnApplicationShutdown {
         ClubLooksModule,
         GroupsModule,
         MembershipsModule,
+        NewsModule,
         NotificationsModule,
         RolesModule,
         TestServerModule,

@@ -27,6 +27,7 @@ import { HeaderPicture, PrintedClub } from "./club-header.tsx";
 import { LOGOUT_FORM } from "./frame-forms.ts";
 import { FunctionSearch } from "./function-search/box.tsx";
 import { myPageOf, myPagesOf } from "./my-pages.ts";
+import { NewsButton } from "./news/button.tsx";
 import { entryOf, MENU_SECTIONS, partsFor, sectionOf } from "./sections.ts";
 import { wardEntries } from "./ward-labels.ts";
 
@@ -78,6 +79,9 @@ export async function AppFrame({
   const actingFor = wards.wards.filter((w) => w.rights.includes("act_on_behalf"));
   const viewingAs = actingFor.find((w) => w.person.id === session.record.viewingAs) ?? null;
   const myName = personLabel(me.person);
+  // The page itself shows them, and that marks them as seen.
+  const onNews = pathname === "/news";
+  const news = onNews ? 0 : Math.min(me.unseenNews ?? 0, 99);
   const countsUse = counted && me.useStatistics === true && !/^\/ops(\/|$)/.test(pathname);
 
   // Two rows (ADR 0055, rule 12): what is one's own, and below it the chosen club.
@@ -364,6 +368,13 @@ export async function AppFrame({
                 </span>
               ) : null}
             </a>
+            {/* What is new in the product (P3.49): a menu with a script, the page /news without. */}
+            <NewsButton
+              count={news}
+              labels={[t("whatsNew.button", { count: 0 }), t("whatsNew.button", { count: news })]}
+              csrf={csrf}
+              current={onNews}
+            />
             {/* On a phone the same choice is in the menu under "Mer". */}
             {actingFor.length > 0 ? (
               <span className="tb-as">

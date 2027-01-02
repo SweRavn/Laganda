@@ -133,6 +133,7 @@ export const HELP_OF_SCREEN: Record<string, HelpTopic> = {
   "my-training/programmes/new": "my-training.programme-write",
   "my-training/sharing": "my-training.sharing",
   "my-training/tips/[tipId]": "my-training.tips",
+  news: "news.new",
   "notifications/index": "notifications.inbox",
   "notifications/settings": "notifications.settings",
   "occasion-new/[clubId]": "groups.occasion",

@@ -144,6 +144,8 @@ export const accounts = pgTable(
     pendingEmailId: uuid(),
     pendingEmailExpiresAt: timestamp(tz),
     pendingEmailAttempts: smallint().notNull().default(0),
+    /** The number of the last news of the product this person has seen (P3.49, ADR 0112). */
+    newsSeen: integer().notNull().default(0),
     ...timestamps,
   },
   (t) => [
@@ -152,6 +154,7 @@ export const accounts = pgTable(
     uniqueIndex("accounts_idp_subject_unique").on(t.idpSubject),
     check("accounts_email_normalised", sql`${t.email} = lower(btrim(${t.email}))`),
     check("accounts_email_shape", sql`${t.email} ~ '^[^@\\s]+@[^@\\s]+$'`),
+    check("accounts_news_seen", sql`${t.newsSeen} >= 0`),
     check(
       "accounts_theme",
       sql`${t.theme} IS NULL OR ${oneOf(t.theme, ["light", "dark", "system"])}`,

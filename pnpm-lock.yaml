@@ -333,6 +333,9 @@ importers:
       '@laganda/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@laganda/help':
+        specifier: workspace:*
+        version: link:../../packages/help
       '@laganda/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n

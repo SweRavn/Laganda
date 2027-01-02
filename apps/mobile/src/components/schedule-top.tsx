@@ -1,33 +1,43 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The top of My schedule (P3.34 part B): help and the bell as symbols in the
-// header, where words do not fit on a small phone with large text, and the row
+// The top of My schedule (P3.34 part B): help, what is new (P3.49) and the
+// bell as symbols in the header, where words do not fit on a small phone with large text, and the row
 // that says how many activities wait for an answer and shows only those.
 
 import { router, Tabs } from "expo-router";
+import type { ReactNode } from "react";
 import { Platform, Pressable, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 import { useTranslations } from "use-intl";
 
-import { useClientInfo, useUnreadCount } from "../api/queries.ts";
+import { useClientInfo, useMe, useUnreadCount } from "../api/queries.ts";
 import { hasFeature } from "../state/client-info.ts";
 import { useTheme } from "../theme.ts";
 import { HelpButton } from "./help.tsx";
 import { Text } from "./text.tsx";
 
-/** The inbox in one tap, with the number of unread notices (hidden without an inbox on the server). */
-export function BellButton() {
-  const t = useTranslations("notifications");
+/** A symbol in the header: what is pressed is one touch wide and high. The number on it: `Count`. */
+function Symbol({
+  label,
+  testID,
+  onPress,
+  icon,
+  children,
+}: {
+  label: string;
+  testID: string;
+  onPress: () => void;
+  /** The paths of the symbol, in a square of 24. */
+  icon: ReactNode;
+  children: ReactNode;
+}) {
   const theme = useTheme();
-  const inbox = hasFeature(useClientInfo().data, "notifications.inbox");
-  const unread = useUnreadCount(inbox).data ?? 0;
-  if (!inbox) return null;
   return (
     <Pressable
-      onPress={() => router.push("/notifications")}
+      onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={t("bell", { count: unread })}
-      testID="open-inbox"
+      accessibilityLabel={label}
+      testID={testID}
       style={({ pressed }) => ({
         width: theme.touch,
         height: theme.touch,
@@ -46,34 +56,84 @@ export function BellButton() {
         strokeLinecap="round"
         strokeLinejoin="round"
       >
-        <Path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z" />
-        <Path d="M10 21h4M12 3v2" />
+        {icon}
       </Svg>
-      {unread > 0 ? (
-        <Text
-          // On the symbol there is room for no larger text; screen readers have the label.
-          maxFontSizeMultiplier={1.2}
-          numberOfLines={1}
-          testID="inbox-unread"
-          style={{
-            position: "absolute",
-            top: 2,
-            right: 0,
-            minWidth: 18,
-            borderRadius: 9,
-            overflow: "hidden",
-            paddingHorizontal: 4,
-            textAlign: "center",
-            backgroundColor: theme.colors.accent,
-            color: theme.colors.accentFg,
-            fontSize: theme.type.tiny,
-            fontWeight: "700",
-          }}
-        >
-          {unread > 99 ? "99+" : unread}
-        </Text>
-      ) : null}
+      {children}
     </Pressable>
+  );
+}
+
+/** The number on a symbol; nothing for none. */
+function Count({ count, testID }: { count: number; testID: string }) {
+  const theme = useTheme();
+  if (count <= 0) return null;
+  return (
+    <Text
+      // On the symbol there is room for no larger text; screen readers have the label.
+      maxFontSizeMultiplier={1.2}
+      numberOfLines={1}
+      testID={testID}
+      style={{
+        position: "absolute",
+        top: 2,
+        right: 0,
+        minWidth: 18,
+        borderRadius: 9,
+        overflow: "hidden",
+        paddingHorizontal: 4,
+        textAlign: "center",
+        backgroundColor: theme.colors.accent,
+        color: theme.colors.accentFg,
+        fontSize: theme.type.tiny,
+        fontWeight: "700",
+      }}
+    >
+      {count > 99 ? "99+" : count}
+    </Text>
+  );
+}
+
+/** The inbox in one tap, with the number of unread notices (hidden without an inbox on the server). */
+export function BellButton() {
+  const t = useTranslations("notifications");
+  const inbox = hasFeature(useClientInfo().data, "notifications.inbox");
+  const unread = useUnreadCount(inbox).data ?? 0;
+  if (!inbox) return null;
+  return (
+    <Symbol
+      label={t("bell", { count: unread })}
+      testID="open-inbox"
+      onPress={() => router.push("/notifications")}
+      icon={
+        <>
+          <Path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z" />
+          <Path d="M10 21h4M12 3v2" />
+        </>
+      }
+    >
+      <Count count={unread} testID="inbox-unread" />
+    </Symbol>
+  );
+}
+
+/**
+ * What is new in the product (P3.49, ADR 0112): a star beside the bell, with
+ * the number of news not seen. Hidden while the server says nothing of it (an
+ * older server, or no answer yet and nothing kept).
+ */
+export function NewsButton() {
+  const t = useTranslations("whatsNew");
+  const unseen = useMe().data?.unseenNews;
+  if (unseen === undefined) return null;
+  return (
+    <Symbol
+      label={t("button", { count: unseen })}
+      testID="open-news"
+      onPress={() => router.push("/news")}
+      icon={<Path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z" />}
+    >
+      <Count count={unseen} testID="news-unseen" />
+    </Symbol>
   );
 }
 
@@ -86,7 +146,8 @@ export function ScheduleHeader() {
   const theme = useTheme();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const buttons = 2 * theme.touch;
+  // Help, what is new and the bell.
+  const buttons = 3 * theme.touch;
   const across = width - insets.left - insets.right;
   // Android: after the club's mark. iPhone: in the middle, with 16 on each side.
   const title =
@@ -99,6 +160,7 @@ export function ScheduleHeader() {
         headerRight: () => (
           <View style={{ flexDirection: "row" }}>
             <HelpButton topic="schedule.mine" />
+            <NewsButton />
             <BellButton />
           </View>
         ),

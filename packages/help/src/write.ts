@@ -15,6 +15,7 @@ import {
   solutionProblems,
 } from "./build.ts";
 import { readManifesto } from "./manifesto.ts";
+import { newsProblems, readNews } from "./news.ts";
 import { pictureSize } from "./pictures.ts";
 
 const DIST = new URL("../dist/", import.meta.url);
@@ -40,7 +41,12 @@ export function writeHelp({ force = false }: { force?: boolean } = {}): string[]
   write("manifesto.json", readManifesto());
   const sources = readHelp();
   const solutionSources = readSolutions();
-  const problems = [...helpProblems(sources), ...solutionProblems(solutionSources, sources)];
+  const problems = [
+    ...helpProblems(sources),
+    ...solutionProblems(solutionSources, sources),
+    // Nothing is written of the news (the API reads the files), but the same build checks them.
+    ...newsProblems(readNews(), sources),
+  ];
   if (problems.length > 0 && !force) return problems;
   const solutions = buildSolutions(solutionSources, sources);
   write("solutions.json", solutions);

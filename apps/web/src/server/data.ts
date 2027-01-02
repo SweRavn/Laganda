@@ -310,6 +310,7 @@ import {
   MyWaitlistsSchema,
   MyWardsSchema,
   NearbyClubsSchema,
+  NewsListSchema,
   NoticeAttachmentListSchema,
   NotificationListSchema,
   NotificationSettingsResponseSchema,
@@ -608,6 +609,25 @@ export const getUnreadCount = cache(async (): Promise<number | null> => {
     return null;
   }
 });
+// What is new in the product (P3.49, ADR 0112): chosen by the API for the
+// reader, in the page's language.
+export const getNews = cache(() => required("/api/v1/news", NewsListSchema, { inLanguage: true }));
+/**
+ * The reader has been shown the news up to this number. It is their own
+ * account's, whoever they are viewing as; a failure costs only the mark.
+ */
+export async function markNewsSeen(upTo: number): Promise<void> {
+  const session = await requireSession();
+  try {
+    await apiFetch("/api/v1/me/news/seen", session.record, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ upTo }),
+    });
+  } catch {
+    // Shown again the next time.
+  }
+}
 export const getNotifications = cache((cursor: string | null, unread: boolean) => {
   const query = new URLSearchParams();
   if (cursor && isUuid(cursor)) query.set("cursor", cursor);

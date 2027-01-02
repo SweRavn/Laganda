@@ -44,6 +44,7 @@ import {
 import { ClubLooksService } from "../club-looks/index.ts";
 import { ClubsService } from "../clubs/index.ts";
 import { GroupsService, toGroupResponse } from "../groups/index.ts";
+import { NewsService } from "../news/index.ts";
 import { PeopleService } from "../people/index.ts";
 import { RolesService } from "../roles/index.ts";
 import { TestServerService } from "../test-server/index.ts";
@@ -67,6 +68,7 @@ export class MeController {
   private readonly erasure: PendingDeletionLookup;
   private readonly features: InstallationFeatures;
   private readonly authorization: AuthorizationService;
+  private readonly news: NewsService;
 
   constructor(
     people: PeopleService,
@@ -82,8 +84,10 @@ export class MeController {
     @Inject(PENDING_DELETION) erasure: PendingDeletionLookup,
     @Inject(FEATURES) features: InstallationFeatures,
     authorization: AuthorizationService,
+    news: NewsService,
   ) {
     this.authorization = authorization;
+    this.news = news;
     this.people = people;
     this.clubs = clubs;
     this.sessions = sessions;
@@ -137,6 +141,8 @@ export class MeController {
       developmentPlans: this.features.isOn("development_plans"),
       useStatistics: this.features.isOn("use_statistics"),
       clubCreation: this.authorization.clubCreationFor(actor),
+      // From the account's row above and the texts in memory: no statement of its own.
+      unseenNews: this.news.unseen(actor, own.news),
     };
   }
 

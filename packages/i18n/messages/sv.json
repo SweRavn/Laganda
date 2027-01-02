@@ -4645,6 +4645,7 @@
       "timeZone": "Tidszon",
       "theme": "Tema",
       "notificationSettings": "Notisinställningar",
+      "newsSeen": "Senaste nyheten om {product} som du har sett (nummer)",
       "provider": "Tjänst",
       "platform": "Plattform",
       "appVariant": "App",
@@ -13338,6 +13339,9 @@
       "invite": "Bjud in föreningar. Ledarna där kan gå med direkt eller tacka nej.",
       "settings": "Bestäm vad forumet handlar om och vem som får vara med, eller stäng det.",
       "chat": "Skriv till de andra som har gått med. Ingen kan se vilka som är med. En moderator som inte har gått med läser bara det som är rapporterat."
+    },
+    "news": {
+      "new": "Här står det som har kommit till i {product}. Du ser bara det som gäller dig, och det kommer aldrig som notis eller mejl."
     }
   },
   "budgets": {
@@ -13862,6 +13866,10 @@
       "myNotificationSettings": {
         "title": "Välja vilka notiser jag får",
         "words": "aviseringar mejl push stänga av sammanfattning"
+      },
+      "whatsNew": {
+        "title": "Se vad som är nytt i {product}",
+        "words": "nyheter nytt ändringar uppdatering version funktioner stjärna"
       },
       "myCalendar": {
         "title": "Prenumerera på min kalender",
@@ -19786,5 +19794,14 @@
   "appTrainingDevelopment": {
     "chart": "Diagram: {what}. Siffrorna står i listan nedanför.",
     "updateApp": "Texten har ändrats. Uppdatera appen för att kunna läsa den och svara."
+  },
+  "whatsNew": {
+    "title": "Nytt i {product}",
+    "button": "{count, plural, =0 {Nytt i {product}} one {Nytt i {product}, # nyhet som du inte har sett} other {Nytt i {product}, # nyheter som du inte har sett}}",
+    "intro": "Det som har kommit till i {product}. Du ser bara det som gäller dig.",
+    "empty": "Inget nytt än.",
+    "newMark": "Ny",
+    "readMore": "Läs mer i hjälpen",
+    "readMoreAbout": "Läs mer i hjälpen: {title}"
   }
 }

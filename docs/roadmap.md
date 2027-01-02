@@ -218,6 +218,7 @@ have settled.
 | [P3.46](prompts/P3.46-functions-in-the-console.md) (built) | **The installation's functions in the operators' console** (ADR 0107, decided 2026-12-31). Each `FEATURE_*` is on, off or as in `.env`, with what has to be done first; a change counts within a minute, without a restart. | P3.26 | M |
 | [P3.47](prompts/P3.47-secrets-in-the-console.md) (part A built) | **Secrets and the mail server in the operators' console** (ADR 0108, decided 2027-01-01). Keys to services outside and the mail server are typed in and never shown; a mail server is tried with a code before it counts. Part B: the server's own passwords, replaced by the host. | P3.46 | M |
 | [P3.48](prompts/P3.48-statistics.md) (built; part B off) | **Statistics in the operators' console** (ADR 0109, decided 2027-01-01). How the server is doing over time, how many clubs and people there are, and whether they use the web or the app; and, once it is turned on, which functions are used and where people press again and again. Sums only, never a person or a club. | P3.26 | A: M, B: M |
+| [P3.49](prompts/P3.49-what-is-new.md) | **What is new in Laganda, beside the bell** (ADR 0112, asked for 2027-01-02). A short menu of what has come since one last looked, on the web and in the app, with a link to the help. | P3.14 | S |
 
 **Licences for shared training plans (P3.13).** When a leader shares an
 exercise or a session plan outside the club, the licence says what others

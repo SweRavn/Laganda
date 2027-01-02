@@ -10,6 +10,7 @@
     "./schemas": "./src/schemas.ts",
     "./build": "./src/build.ts",
     "./write": "./src/write.ts",
+    "./news": "./src/news.ts",
     "./screenshots": "./src/screenshots.ts",
     "./pictures": "./src/pictures.ts",
     "./picture-dates": "./src/picture-dates.ts",
@@ -28,7 +29,7 @@
   },
   "scripts": {
     "build": "node scripts/build.ts",
-    "dev": "node --watch-path=content --watch-path=solutions --watch-path=screenshots --watch-path=src scripts/build.ts",
+    "dev": "node --watch-path=content --watch-path=solutions --watch-path=news --watch-path=screenshots --watch-path=src scripts/build.ts",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"

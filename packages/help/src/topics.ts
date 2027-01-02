@@ -171,6 +171,7 @@ export const HELP_TOPICS = {
   "my-training.shared": { page: "read-shared-workouts", section: null },
   "my-training.sharing": { page: "share-workouts", section: null },
   "my-training.tips": { page: "share-workouts", section: "tips" },
+  "news.new": { page: "whats-new", section: null },
   "notifications.inbox": { page: "news-and-notifications", section: "inbox" },
   "notifications.settings": { page: "news-and-notifications", section: "settings" },
   "ops.applets": { page: "keep-it-running", section: "automations" },

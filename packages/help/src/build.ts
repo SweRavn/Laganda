@@ -101,7 +101,7 @@ export interface HelpSource {
 
 export type HelpSources = Readonly<Record<Locale, readonly HelpSource[]>>;
 
-const listOf = (value: string | undefined): string[] =>
+export const listOf = (value: string | undefined): string[] =>
   (value ?? "")
     .split(",")
     .map((v) => v.trim())
@@ -218,7 +218,7 @@ function formProblems(
 }
 
 /** The text itself: links to `pages`, headings, quoted words, for a page and for a solution. */
-function textProblems(
+export function textProblems(
   source: HelpSource,
   pages: readonly HelpSource[],
   messages: Set<string>,
@@ -322,7 +322,7 @@ function solutionProblemsOf(
 }
 
 /** Every language has the same files, facts, sections and pictures as Swedish. */
-function differences(sources: HelpSources, shared: readonly string[]): string[] {
+export function differences(sources: HelpSources, shared: readonly string[]): string[] {
   const found: string[] = [];
   const ids = new Set(SUPPORTED_LOCALES.flatMap((l) => sources[l].map((s) => s.id)));
   for (const id of ids) {
@@ -347,7 +347,7 @@ function differences(sources: HelpSources, shared: readonly string[]): string[] 
 }
 
 /** What may be quoted: the messages without the help's own short texts, which would let any quotation pass. */
-function quotable(locale: Locale): Set<string> {
+export function quotable(locale: Locale): Set<string> {
   const { helpTopics: _, ...catalogue } = templates[locale];
   return messagesOf(catalogue);
 }
