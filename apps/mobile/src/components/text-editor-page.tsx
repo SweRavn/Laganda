@@ -27,6 +27,8 @@ const OWN_ADDRESS = /^(about:|data:text\/html)/;
  * that is not in the list in the phone's browser, without asking.
  */
 const ASK_ALWAYS = ["*"];
+/** Always a list: Android's web view crashes the app on a word by itself, which iOS's makes a list of. */
+const NO_DETECTORS: "none"[] = ["none"];
 
 export interface EditorPageHandle {
   say(message: AppMessage): void;
@@ -97,7 +99,7 @@ export function EditorPage({
       setSupportMultipleWindows={false}
       javaScriptCanOpenWindowsAutomatically={false}
       allowsLinkPreview={false}
-      dataDetectorTypes="none"
+      dataDetectorTypes={NO_DETECTORS}
       allowFileAccess={false}
       allowFileAccessFromFileURLs={false}
       allowUniversalAccessFromFileURLs={false}
