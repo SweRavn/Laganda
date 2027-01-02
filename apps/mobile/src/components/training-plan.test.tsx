@@ -310,6 +310,7 @@ it("an exercise needs a title, and is sent with its photo", async () => {
       instructions: "",
       minutes: 15,
       photo: { uri: "file:///p.jpg", width: 40, height: 30 },
+      draft: expect.objectContaining({ pictures: [] }) as object,
     },
     expect.anything(),
   );

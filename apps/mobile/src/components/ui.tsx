@@ -4,7 +4,15 @@
 // scales with the system font size. Spacing and type come from the theme's
 // density (P3.1, ADR 0059); sections can fold away.
 
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import {
+  createContext,
+  type ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   type AccessibilityActionEvent,
   ActivityIndicator,
@@ -43,6 +51,10 @@ function useNotedPress(onPress: () => void, testID: string | undefined): () => v
   };
 }
 
+/** Moves a part of the screen to its top, so that the keyboard does not cover it. */
+const Reveal = createContext<(part: View) => void>(() => undefined);
+export const useReveal = () => useContext(Reveal);
+
 export function Screen({
   children,
   refreshing,
@@ -57,8 +69,17 @@ export function Screen({
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   useEffect(somethingHappened);
+  const scroll = useRef<ScrollView>(null);
+  const reveal = useCallback((part: View) => {
+    // React Native's types lack it.
+    const inner = (
+      scroll.current as { getInnerViewRef?: () => View | null } | null
+    )?.getInnerViewRef?.();
+    if (inner) part.measureLayout(inner, (_x, y) => scroll.current?.scrollTo({ y }));
+  }, []);
   return (
     <ScrollView
+      ref={scroll}
       style={{ flex: 1, backgroundColor: theme.colors.bg }}
       contentContainerStyle={{
         padding: theme.layout.screen,
@@ -72,7 +93,7 @@ export function Screen({
       }
       testID={testID}
     >
-      {children}
+      <Reveal value={reveal}>{children}</Reveal>
     </ScrollView>
   );
 }

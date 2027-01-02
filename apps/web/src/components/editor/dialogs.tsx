@@ -4,7 +4,7 @@
 // picture. They stand outside the form in the page, so that nothing in them
 // is sent with it, counts as a change in it or sends it.
 
-import { safeHref } from "@laganda/shared/markdown";
+import { linkAddress } from "@laganda/editor/links";
 import { type FormEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -76,15 +76,6 @@ const Problem = ({ children }: { children: string | null }) => (
     {children}
   </p>
 );
-
-/** What was typed as an address a text can have: "example.org" and "a@example.org" too. */
-export function linkAddress(typed: string): string | null {
-  const text = typed.trim();
-  if (/^[^\s@:/]+@[^\s@:/]+\.[^\s@:/]+$/.test(text)) return safeHref(`mailto:${text}`);
-  if (/^[a-z][a-z0-9+.-]*:/i.test(text) && !/^[^:/]+\.[^:/]+:\d+(\/|$)/.test(text))
-    return safeHref(text.replace(/^http:\/\//i, "https://"));
-  return /^[^\s/]+\.[^\s/]+/.test(text) ? safeHref(`https://${text}`) : null;
-}
 
 export function LinkDialog({
   link,

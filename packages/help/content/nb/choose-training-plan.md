@@ -7,7 +7,7 @@ permissions: group.activities.manage
 screens: /activities/[activityId]/training-plan, /activity-series/[seriesId]/training-plan
 keywords: treningsplan, treningsøkt, økt, planlegging, uten nett, offline
 related: write-training-sessions, take-attendance
-updated: 2026-12-25
+updated: 2027-01-02
 ---
 
 Planen er for lederne. Spillere, medlemmer og foreldre ser den ikke, verken på aktiviteten, i varsler eller i kalenderen.
@@ -44,4 +44,4 @@ Har en annen klubb sluttet å dele noe i planen, kan det stå at en del ikke len
 
 Planer for de neste sju dagene lagres på telefonen, med bildene for i dag og i morgen. Åpne appen med nett før du drar, så kan planen leses i en hall uten dekning. Alt fjernes fra telefonen når du logger ut.
 
-Med «Skriv en øvelse» skriver du en enkel øvelse med et bilde rett i appen. Ikke vis noen som kan kjennes igjen.
+Med «Skriv en øvelse» skriver du en enkel øvelse med et bilde rett i appen. Med knappene over teksten lager du overskrifter, lister og lenker, og legger inn bilder der de hører hjemme i teksten. Det du skriver, blir værende i telefonen til du har lagret. Ikke vis noen som kan kjennes igjen.

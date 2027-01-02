@@ -65,10 +65,12 @@ tournament, and sends every change to all open pages (server-sent events).
 `server/online.js` gives `shared.js` a small document database API on top
 of it and tells the page its role.
 
-- **The front page** (`/`, `server/apps.html`) lists the small apps behind
+- **The front page** (`/`, `server/apps.html`), which Laganda links to from the
+  bottom of its pages and of the app's start screen, lists the small apps behind
   the address: the tournament (`/turnering`), feedback (`/feedback`,
-  [`../feedback`](../feedback/README.md)) and training (`/traning`,
-  [`../training`](../training/README.md)). All run in this one server, so an
+  [`../feedback`](../feedback/README.md)), training (`/traning`,
+  [`../training`](../training/README.md)) and the score counter (`/poang`,
+  [`../score`](../score/README.md)). All run in this one server, so an
   update is one command and needs no change in Caddy. A new small app is a
   directory beside this one with a module that answers its own paths (as
   `../feedback/api.mjs`, mounted in `server.mjs`), its files in the Dockerfile

@@ -7,7 +7,7 @@ permissions: group.announcements.send, club.announcements.send
 screens: /clubs/[clubId]/announcements, /clubs/[clubId]/announcements/new, /groups/[groupId]/announcements
 keywords: utskick, nyhetsbrev, mejla alla, information, schemalägg, kallelse årsmöte
 related: news-and-notifications, chat, write-for-website
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 
 Ett anslag passar när många ska veta samma sak. Vill du prata med laget använder du [chatten](help:chat).
@@ -34,7 +34,7 @@ Med knapparna ovanför texten gör du **fetstil**, listor och länkar. Texten se
 
 Du kan också dra in eller klistra in en bild. Klicka på bilden i texten och välj ”Bild” om du vill ändra beskrivningen eller ta bort den. Fråga först om någon på bilden går att känna igen.
 
-Bilden visas på webben och i appen, bara för dem som anslaget är för. I mejlet står beskrivningen och en länk till anslaget. I appen skriver du bara text. Ändrar du där ett anslag med bilder finns de kvar.
+Bilden visas på webben och i appen, bara för dem som anslaget är för. I mejlet står beskrivningen och en länk till anslaget. I appen skriver du på samma sätt, med knapparna ovanför texten. Där kan du också ta ett foto direkt. Det du skriver finns kvar i telefonen tills du har skickat det, även om appen stängs.
 
 ## Viktiga anslag {#important}
 

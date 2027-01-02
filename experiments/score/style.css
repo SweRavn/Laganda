@@ -1,0 +1,517 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* The score counter's own layout, on top of /look/laganda.css. */
+* {
+  min-width: 0;
+}
+[hidden] {
+  display: none !important;
+}
+:root {
+  --page: 720px;
+  /* What must be noticed (docs/graphic-profile.md). */
+  --notice: light-dark(#fff3cd, #3a2f0b);
+}
+main {
+  box-sizing: content-box;
+  max-width: var(--page);
+  margin-inline: auto;
+  padding: 28px max(4vw, 14px, env(safe-area-inset-right, 0px)) 40px
+    max(4vw, 14px, env(safe-area-inset-left, 0px));
+}
+h1 {
+  margin: 0;
+  font-size: clamp(24px, 5vw, 34px);
+  font-weight: 800;
+  line-height: 1.15;
+}
+h2 {
+  margin: 0 0 8px;
+  font-size: 21px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.muted {
+  color: var(--muted);
+  font-size: 15px;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+section.box {
+  margin: 16px 0;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+section.box > p {
+  margin: 0 0 12px;
+}
+input,
+select,
+button,
+.button {
+  font: inherit;
+  font-size: 16px;
+  color: inherit;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+input,
+select {
+  min-height: 48px;
+  max-width: 100%;
+  border-color: var(--muted);
+}
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.danger {
+  background: var(--warn);
+  border-color: var(--warn);
+  color: var(--card);
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-weight: 600;
+}
+label .muted {
+  font-weight: 400;
+}
+label.check {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-weight: 400;
+}
+label.check input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--accent);
+}
+fieldset {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 14px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+legend {
+  padding: 0 6px;
+  font-weight: 600;
+}
+.fields {
+  display: grid;
+  gap: 16px;
+  justify-items: stretch;
+}
+.fields > p {
+  margin: 0;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+dialog {
+  width: min(560px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+}
+dialog::backdrop {
+  background: rgb(19 16 23 / 0.6);
+}
+.summary {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+}
+.summary:empty {
+  display: none;
+}
+
+/* --- the start page ----------------------------------------------------------------- */
+
+.games {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.games li {
+  display: flex;
+  gap: 8px;
+}
+.games .game {
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  min-height: 64px;
+  text-align: left;
+  font-weight: 400;
+}
+.games .game strong {
+  color: var(--accent);
+  font-size: 18px;
+}
+.games .game:hover,
+.games .game:focus-visible {
+  border-color: var(--accent);
+}
+.help {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding-left: 20px;
+}
+
+/* --- the board ------------------------------------------------------------------------ */
+
+body.board {
+  display: grid;
+  grid-template:
+    "brand" auto
+    "a" minmax(0, 1fr)
+    "info" auto
+    "tools" auto
+    "b" minmax(0, 1fr)
+    / minmax(0, 1fr);
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+}
+.board .brand {
+  grid-area: brand;
+}
+.board main {
+  display: contents;
+}
+/* Each team has its colour, and it moves with the team when the halves swap:
+   one dark with light figures, one light with dark, so they differ without colour too. */
+.half {
+  --team: #553592;
+  --team-ink: #ffffff;
+  position: relative;
+  grid-area: a;
+  overflow: hidden;
+  background: var(--team);
+  color: var(--team-ink);
+}
+.half[data-team="1"] {
+  --team: #e6d6f8;
+  --team-ink: #1d1626;
+}
+#half-1 {
+  grid-area: b;
+}
+.tap {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.tap:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.tap:focus-visible {
+  outline: 4px solid var(--team-ink);
+  outline-offset: -8px;
+}
+/* The number is as large as its half allows. Its size follows the box and not
+   what is written in it, so nothing moves at 9 to 10; only at 100 do both
+   numbers get smaller, to fit three figures. */
+.numbox {
+  position: absolute;
+  inset: 44px 0 48px;
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+/* Basketball: a row of buttons under the number. */
+.stepped .numbox {
+  bottom: 72px;
+}
+.num {
+  font-size: 34vmin;
+  font-size: min(122cqh, 70cqw);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.8;
+  white-space: nowrap;
+}
+.hundreds .num {
+  font-size: min(122cqh, 46cqw);
+}
+.who {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 max(8px, env(safe-area-inset-right, 0px)) 0 max(8px, env(safe-area-inset-left, 0px));
+  pointer-events: none;
+}
+.who .name {
+  display: block;
+  flex: 0 1 auto;
+  min-height: 44px;
+  padding: 0 8px;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  font-size: 18px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+  pointer-events: auto;
+}
+.serve {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+.serve i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.won {
+  flex: none;
+  margin-left: auto;
+  padding-right: 6px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.less {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  gap: 8px;
+  padding: 0 max(8px, env(safe-area-inset-right, 0px)) 8px max(8px, env(safe-area-inset-left, 0px));
+  pointer-events: none;
+}
+#half-1 .less {
+  padding-bottom: max(8px, env(safe-area-inset-bottom, 0px));
+}
+.less button,
+.who .name:focus-visible {
+  outline-color: var(--team-ink);
+}
+.less button {
+  min-width: 64px;
+  min-height: 56px;
+  padding: 0 12px;
+  border: 2px solid var(--team-ink);
+  border-radius: 12px;
+  background: var(--team);
+  color: var(--team-ink);
+  font-size: 26px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  pointer-events: auto;
+}
+.minus span {
+  font-size: 34px;
+  line-height: 1;
+}
+.steps {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  justify-content: flex-end;
+}
+.steps button {
+  flex: 0 1 96px;
+  background: var(--team-ink);
+  color: var(--team);
+}
+/* A short flash says that the tap was taken. */
+.half.hit::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--team-ink);
+  opacity: 0;
+  pointer-events: none;
+  animation: hit 0.25s ease-out;
+}
+@keyframes hit {
+  from {
+    opacity: 0.22;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .half.hit::after {
+    animation: none;
+  }
+}
+
+.info {
+  grid-area: info;
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  padding: 4px max(12px, env(safe-area-inset-right, 0px)) 4px
+    max(12px, env(safe-area-inset-left, 0px));
+  background: var(--surface);
+}
+.info.notice {
+  background: var(--notice);
+}
+.line {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 4px 12px;
+}
+.line strong {
+  flex: none;
+  font-size: 18px;
+}
+#earlier {
+  flex: 1;
+  overflow: hidden;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.line button {
+  flex: none;
+  margin-left: auto;
+}
+.line button + button {
+  margin-left: 0;
+}
+.tools {
+  grid-area: tools;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 max(8px, env(safe-area-inset-right, 0px)) 6px max(8px, env(safe-area-inset-left, 0px));
+  background: var(--surface);
+}
+/* The picture over the word, so that four fit beside each other on a narrow phone. */
+.tools button {
+  flex: 0 1 112px;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 56px;
+  padding: 4px 2px;
+  font-size: 13px;
+  line-height: 1.2;
+}
+.tools svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.panel {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  width: min(440px, calc(100vw - 24px));
+  height: fit-content;
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 16px 18px;
+  overflow: auto;
+  border: 2px solid var(--accent);
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: 0 8px 32px rgb(19 16 23 / 0.45);
+  text-align: center;
+}
+.panel p {
+  margin: 0 0 12px;
+  font-variant-numeric: tabular-nums;
+}
+.panel .row {
+  justify-content: center;
+}
+
+/* On its side: the halves beside each other, the tools between them. */
+@media (orientation: landscape) {
+  body.board {
+    grid-template:
+      "brand brand info" auto
+      "a tools b" minmax(0, 1fr)
+      / minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+  .info {
+    min-height: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .tools {
+    flex-direction: column;
+    justify-content: flex-start;
+    padding: 6px;
+  }
+  .tools button {
+    flex: none;
+    width: 80px;
+  }
+}

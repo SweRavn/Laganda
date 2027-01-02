@@ -112,3 +112,47 @@ own that must agree with the first.
   announcements are kept on the phone as the training plans' are; a post's are
   not, since who may see it can change. The app's plain field shows a
   picture's line and says to leave it; saving there keeps the pictures.
+
+## As built: part D, writing in the app (2027-01-02)
+
+- **The editor is a package of its own, `packages/editor`.** The web uses it
+  as it is. For the app, `pnpm --filter @laganda/editor page` builds it with a
+  small page to one HTML document in `built/page.json` (265 KB, 85 KB
+  compressed). It is committed, so that neither Metro nor an update over the
+  air needs a build step before; a test builds it again and compares.
+- **Where it is used:** announcements (new and changed), an exercise written
+  from an activity, match reports and posts, training programmes (the
+  programme's, a session's and an exercise's text) and the forums. The app has
+  no other field for a formatted text.
+- **The field is plain until the page is there,** and is exchanged only while
+  nobody writes in it. It stays plain when the page fails, has not begun after
+  eight seconds, or its process ends, and for everyone with a screen reader:
+  a web view inside a native form is hard to find one's way in with one, and
+  nobody has tried it on a phone yet. The plain field can preview the text and
+  put in pictures too.
+- **Rule 1, `originWhitelist`.** The library opens an address that is *not* in
+  the list in the phone's browser, without asking us. A list limited to the
+  document would therefore let a link leave the app. The list allows
+  everything, so that `onShouldStartLoadWithRequest` is asked about every
+  address, and it refuses all but the document before the page has begun.
+  Android goes on by itself when the answer is late; a page that got anywhere
+  else is taken away and the plain field comes instead. The page also stops
+  clicks on links.
+- **Questions about links and pictures** are asked by the app, between the
+  toolbar and the text, not in the page: it has no fields of its own, and the
+  camera and library are the phone's.
+- **New pictures wait on the phone,** encrypted with the draft, and are
+  uploaded when the text is sent, so that nothing that was never sent is on
+  the server. In the text they have an ID of the phone's own until then
+  (`remapPictures`). One that arrived before something else failed is not sent
+  again, unless twelve hours have passed: the server drops a picture that no
+  text has after a day. The page gets a picture as a JPEG 480 px wide.
+- **Posts** place only the post's own pictures, as on the web. Programmes and
+  forums have no pictures in the text: a programme's are beside it, and the
+  forums' are added on the web.
+- **Drafts** of announcements and exercises are kept for 30 days in the
+  account's encrypted store, which is emptied when one logs out. Whoever opens
+  one again is told so, and is told when the text has been changed by somebody
+  since. Posts, programmes and the forums had drafts already. The photo beside
+  an exercise (not in its text) is not kept with its draft.
+- **No emoji button:** the phone's keyboard has them.

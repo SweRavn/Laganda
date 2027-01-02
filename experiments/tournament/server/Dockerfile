@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# The server for the small apps (tournament, feedback, training): Node only, no dependencies.
+# The server for the small apps (tournament, feedback, training, score): Node only, no dependencies.
 # Build from experiments: docker build -f tournament/server/Dockerfile .
 ARG NODE_IMAGE=node:24.22.0-alpine
 FROM ${NODE_IMAGE}
@@ -16,6 +16,7 @@ COPY feedback/api.mjs ./feedback/
 COPY feedback/store.js feedback/online.js feedback/start.js feedback/session.js feedback/report.js ./feedback/
 COPY feedback/start.html feedback/session.html feedback/style.css ./feedback/
 COPY training/*.js training/*.html training/*.css training/api.mjs training/jpeg.mjs training/mall.md ./training/
+COPY score/*.js score/*.html score/*.css score/api.mjs ./score/
 RUN mkdir /data && chown node:node /data
 USER node
 EXPOSE 8080

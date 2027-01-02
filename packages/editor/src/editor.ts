@@ -33,18 +33,9 @@ import {
   schemaFor,
   type TextOptions,
 } from "./document.ts";
+import type { Tool } from "./tools.ts";
 
-export const TOOLS = [
-  "heading",
-  "subheading",
-  "strong",
-  "em",
-  "bullets",
-  "numbers",
-  "undo",
-  "redo",
-] as const;
-export type Tool = (typeof TOOLS)[number];
+export type { Tool } from "./tools.ts";
 
 export interface EditorStatus {
   /** What the cursor stands in or what is chosen has this already. */
@@ -68,6 +59,8 @@ export interface EditorHandle {
   /** Puts a picture in, or changes the description of the chosen one; null takes it out. */
   setPicture(picture: TextPicture | null): void;
   focus(): void;
+  /** Images have come that `imageOf` did not have: shows the pictures again. */
+  redraw(): void;
   destroy(): void;
 }
 
@@ -533,6 +526,11 @@ export function createEditor(setup: EditorSetup): EditorHandle {
       view.focus();
     },
     focus: () => view.focus(),
+    // Another function: ProseMirror makes the pictures anew.
+    redraw() {
+      if (nodes.picture)
+        view.setProps({ nodeViews: { picture: (node) => pictureView(node, setup) } });
+    },
     destroy() {
       observer.disconnect();
       textarea.removeEventListener("input", readAgain);

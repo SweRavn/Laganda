@@ -9,16 +9,14 @@ import {
   matchScore,
   mentionLabels,
   personLabel,
-  pictureReferences,
   type PostReach,
   PUBLIC_POST_BODY_MAX,
   PUBLIC_POST_PICTURES_MAX,
   PUBLIC_POST_TITLE_MAX,
 } from "@laganda/shared";
 import { Image } from "expo-image";
-import * as ImagePicker from "expo-image-picker";
 import { Redirect, router, Stack, useLocalSearchParams } from "expo-router";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Alert, View } from "react-native";
 import { useTranslations } from "use-intl";
 
@@ -46,6 +44,7 @@ import { Sheet } from "../../../components/match-parts.tsx";
 import { PersonName } from "../../../components/person-name.tsx";
 import { localStatus, missingIn, readableText } from "../../../components/post-logic.ts";
 import {
+  keptPictureUri,
   PictureAnswers,
   type PicturePeople,
   useKeptPicture,
@@ -55,6 +54,8 @@ import { postHref } from "../../../components/post-status.tsx";
 import { useProtectScreen } from "../../../components/protect-screen.ts";
 import { holds } from "../../../components/roles.ts";
 import { useIdParam } from "../../../components/route-id.ts";
+import { TextEditorField } from "../../../components/text-editor.tsx";
+import { choosePhoto } from "../../../components/text-pictures.ts";
 import {
   Banner,
   Body,
@@ -69,12 +70,6 @@ import {
 import { useSession } from "../../../state/session.tsx";
 import { useTheme } from "../../../theme.ts";
 import NotFound from "../../+not-found.tsx";
-
-const PICKER_OPTIONS: ImagePicker.ImagePickerOptions = {
-  mediaTypes: ["images"],
-  quality: 0.9,
-  exif: false,
-};
 
 export default function PostEditScreen() {
   const postId = useIdParam("postId");
@@ -126,6 +121,13 @@ function PostEdit({
     groupId,
     holds(permissions, "group.consents.read", groupId),
   );
+  // Decrypted once each, in memory only.
+  const shownUris = useRef(new Map<string, string>());
+  const keptUri = (id: string): string | null => {
+    const made = shownUris.current.get(id) ?? keptPictureUri(id);
+    if (made) shownUris.current.set(id, made);
+    return made;
+  };
   const [asked, setAsked] = useState(false);
   const [mentioning, setMentioning] = useState(false);
   const [preparing, setPreparing] = useState(false);
@@ -201,18 +203,15 @@ function PostEdit({
     match.events.length > 0 ? matchScore(match.events, matchClock(match.events)).total : null;
   const added = (stored?.pictures.length ?? 0) + post.pictures.length;
 
+  const pictures = [
+    ...(stored?.pictures ?? [])
+      .filter((p) => p.status !== "failed")
+      .map((p) => ({ id: p.id, alt: p.alt, uri: p.url })),
+    ...post.pictures.map((p) => ({ id: p.id, alt: p.alt, uri: keptUri(p.id) })),
+  ];
+
   const pick = async (camera: boolean) => {
-    if (camera) {
-      const permission = await ImagePicker.requestCameraPermissionsAsync();
-      if (!permission.granted) {
-        Alert.alert(t("pictures.cameraDenied"));
-        return;
-      }
-    }
-    const result = camera
-      ? await ImagePicker.launchCameraAsync(PICKER_OPTIONS)
-      : await ImagePicker.launchImageLibraryAsync(PICKER_OPTIONS);
-    const asset = result.canceled ? null : result.assets[0];
+    const asset = await choosePhoto(t, camera ? "camera" : "library");
     if (!asset) return;
     setPreparing(true);
     try {
@@ -317,15 +316,19 @@ function PostEdit({
           </View>
         ) : null}
         <View>
-          <DraftTextField
+          <TextEditorField
             label={t("publicPosts.text")}
-            hint={[
-              t("publicPosts.textHint"),
-              ...(pictureReferences(post.text).length > 0 ? [t("editor.pictureLines")] : []),
-            ].join(" ")}
+            hint={t("publicPosts.mentionHint")}
+            plainHint={t("trainingProgrammes.app.textHint")}
+            // Added under "Pictures", with who can be recognised (ADR 0077).
+            pictures={{
+              known: pictures,
+              add: null,
+              max: PUBLIC_POST_PICTURES_MAX,
+              rule: t("publicPosts.pictureInText"),
+            }}
             value={post.text}
             onChange={(value) => local.write(start, { text: value })}
-            multiline
             maxLength={PUBLIC_POST_BODY_MAX}
             name="post-text"
             error={missing.includes("text") ? "required" : undefined}

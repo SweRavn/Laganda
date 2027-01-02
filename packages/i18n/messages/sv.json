@@ -91,6 +91,7 @@
     "possibleDuplicate": "möjlig dubblett"
   },
   "footer": {
+    "smallApps": "Småappar",
     "source": "Källkod",
     "version": "Version {version}",
     "licence": "Fri programvara under AGPL-3.0",
@@ -19250,6 +19251,10 @@
         "left": "Du har lämnat chatten."
       }
     }
+  },
+  "appEditor": {
+    "addPicture": "Lägg in en bild",
+    "outdated": "Det här är det du höll på med. Det är inte sparat än, och texten har ändrats av någon sedan du började."
   },
   "appMatchMoves": {
     "title": "Flytta matchen",

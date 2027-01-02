@@ -99,3 +99,15 @@ jest.mock("react-native-gesture-handler/ReanimatedSwipeable", () => {
     SwipeDirection: { LEFT: "left", RIGHT: "right" },
   };
 });
+
+// The page with the text editor (P3.28 part D): there is none, so a field for
+// a formatted text is the plain one. text-editor.test.tsx has one that answers.
+jest.mock("react-native-webview", () => {
+  const React = jest.requireActual<typeof ReactModule>("react");
+  return {
+    WebView: ({ onError }: { onError: (event: { preventDefault: () => void }) => void }) => {
+      React.useEffect(() => onError({ preventDefault: () => undefined }), []);
+      return null;
+    },
+  };
+});
