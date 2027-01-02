@@ -13,13 +13,14 @@ import {
   type GroupFunction,
   type GuardianshipKind,
   type GuardianshipRight,
-  localDate,
   type MembershipStatus,
   type MembershipType,
   type OperatorCapability,
   PERMISSION_CATALOGUE,
   type RolePermission,
 } from "@laganda/shared";
+
+import { defaultToday } from "../../platform/domain/default-day.ts";
 
 /** A club role held by the person, with the role's permissions. */
 export interface RoleAssignment {
@@ -63,8 +64,7 @@ export interface RelationshipSet {
    * in a set cached before it was read.
    */
   occasions?: string[];
-  /** `timeZone`: the club's, for its days (missing in a set cached before it was kept). */
-  employments: { clubId: string; startsOn: string; endsOn: string | null; timeZone?: string }[];
+  employments: { clubId: string; startsOn: string; endsOn: string | null }[];
   /** Active guardianships where the person is the guardian. */
   wards: { personId: string; kind: GuardianshipKind; rights: GuardianshipRight[] }[];
   /** Active guardianships where the person is the ward. */
@@ -304,13 +304,12 @@ export class Actor {
   }
 
   isEmployee(clubId: string): boolean {
-    const now = this.now();
-    return this.relationships.employments.some((e) => {
-      if (e.clubId !== clubId) return false;
-      // The first and last day are the club's days, not UTC's.
-      const day = localDate(now, e.timeZone ?? "UTC");
-      return e.startsOn <= day && (e.endsOn === null || e.endsOn >= day);
-    });
+    // The day in the default country: reading each club's time zone would cost
+    // every request that loads the set a look through the clubs' policies.
+    const day = defaultToday(this.now());
+    return this.relationships.employments.some(
+      (e) => e.clubId === clubId && e.startsOn <= day && (e.endsOn === null || e.endsOn >= day),
+    );
   }
 
   /** Guardian of the person, with the right if given (relatives hold only some rights). */

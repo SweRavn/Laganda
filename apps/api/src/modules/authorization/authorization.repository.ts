@@ -100,9 +100,8 @@ export function relationshipSetQuery(personId: string) {
           SELECT o.club_id FROM public.group_owners o
           WHERE o.person_id = ${personId} AND o.valid_to IS NULL) x) c),
       'employments', coalesce((
-        SELECT jsonb_agg(jsonb_build_object('clubId', e.club_id, 'startsOn', e.starts_on, 'endsOn', e.ends_on,
-          'timeZone', (SELECT c.time_zone FROM public.clubs c WHERE c.id = e.club_id)))
-        -- A day's margin: the last day ends at the club's midnight, which the reader counts.
+        SELECT jsonb_agg(jsonb_build_object('clubId', e.club_id, 'startsOn', e.starts_on, 'endsOn', e.ends_on))
+        -- A day's margin: the last day ends at midnight where the clubs are, which the reader counts.
         FROM public.employments e WHERE e.person_id = ${personId} AND (e.ends_on IS NULL OR e.ends_on >= current_date - 1)
       ), '[]'),
       'wards', coalesce((
