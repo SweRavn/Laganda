@@ -43,7 +43,8 @@ export class ClubCreationController {
   @Endpoint({
     method: "PUT",
     path: "ops/club-creation",
-    summary: "Choose who may create clubs, or let `.env` decide; waiting requests stay",
+    summary:
+      "Choose who may create clubs, or let `.env` decide, and from what age; waiting requests stay",
     tags: ["ops"],
     access: ACCESS,
     request: { body: SetOpsClubCreationSchema },

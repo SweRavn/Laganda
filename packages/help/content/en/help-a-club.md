@@ -44,6 +44,8 @@ Under “New clubs” you choose who may start a club. One tap is enough, and it
 
 Choose “As in .env” and the setting on the server decides again.
 
+Under “From what age?” you choose how old one has to be. It is 18 from the start. Whoever is younger can neither start a club nor ask for one.
+
 Further down are those who wait for an answer. They stay there even if you change the choice. Choose “Approve” or “Refuse”. Write an answer to the applicant. If you refuse, say why.
 
 ## Log someone out everywhere {#logout}

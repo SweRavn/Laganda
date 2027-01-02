@@ -239,6 +239,7 @@
     "comingSoon": "Join or create a club in the web app.",
     "requestClub": "Ask to create a club",
     "creationNotAllowed": "On this server, only whoever runs it creates clubs.",
+    "creationTooYoung": "You need to be at least {age} to start a club here. Ask an adult in the club to do it, and join afterwards.",
     "completeProfile": "Complete your profile first",
     "completeProfileText": "Clubs need your name and birth date before you can join.",
     "haveCode": "I have an invitation code",
@@ -1063,6 +1064,7 @@
     "club_slug_taken": "This web address is taken.",
     "creation_request_exists": "You already have a pending request.",
     "club_creation_not_allowed": "You may not create clubs here.",
+    "club_creation_too_young": "You are too young to start a club here. Ask an adult in the club to do it.",
     "too_young_for_account": "You are too young for your own account; a guardian can add you.",
     "email_taken": "This email address belongs to another login.",
     "email_unchanged": "That is already your email address.",
@@ -15124,6 +15126,11 @@
       },
       "env": "As in .env",
       "envAbout": "The setting on the server decides. It now says: {mode}.",
+      "age": {
+        "title": "From what age?",
+        "about": "Whoever starts a club becomes its administrator and answers for the members’ data. The limit also counts for those who ask, but not for operators.",
+        "from": "From {age}"
+      },
       "decides": {
         "env": "As in .env",
         "choice": "Chosen by {name} on {date}",

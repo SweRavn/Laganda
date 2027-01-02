@@ -57745,7 +57745,8 @@
             "enum": [
               "create",
               "request",
-              "not_allowed"
+              "not_allowed",
+              "too_young"
             ]
           }
         },
@@ -60228,8 +60229,12 @@
             "enum": [
               "create",
               "request",
-              "not_allowed"
+              "not_allowed",
+              "too_young"
             ]
+          },
+          "clubCreationMinimumAge": {
+            "type": "integer"
           },
           "phone": {
             "type": [
@@ -66915,6 +66920,34 @@
               "operators_only"
             ]
           },
+          "minimumAge": {
+            "anyOf": [
+              {
+                "type": "number",
+                "enum": [
+                  13
+                ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  15
+                ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  16
+                ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  18
+                ]
+              }
+            ]
+          },
           "changedAt": {
             "type": [
               "string",
@@ -66933,6 +66966,7 @@
           "mode",
           "choice",
           "env",
+          "minimumAge",
           "changedAt",
           "changedBy"
         ]
@@ -66948,11 +66982,36 @@
               "approval",
               "operators_only"
             ]
+          },
+          "minimumAge": {
+            "anyOf": [
+              {
+                "type": "number",
+                "enum": [
+                  13
+                ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  15
+                ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  16
+                ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  18
+                ]
+              }
+            ]
           }
         },
-        "required": [
-          "choice"
-        ],
         "additionalProperties": false
       },
       "ClubCreationRequestList": {
@@ -198589,7 +198648,7 @@
       },
       "put": {
         "operationId": "ClubCreation_set",
-        "summary": "Choose who may create clubs, or let `.env` decide; waiting requests stay",
+        "summary": "Choose who may create clubs, or let `.env` decide, and from what age; waiting requests stay",
         "x-second-factor": true,
         "tags": [
           "ops"

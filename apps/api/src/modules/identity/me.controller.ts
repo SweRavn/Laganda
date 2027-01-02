@@ -136,7 +136,7 @@ export class MeController {
       trainingFriends: this.features.isOn("training_friends"),
       developmentPlans: this.features.isOn("development_plans"),
       useStatistics: this.features.isOn("use_statistics"),
-      clubCreation: this.authorization.clubCreationFor(actor),
+      clubCreation: this.authorization.clubCreationFor(actor, person.birthDate),
     };
   }
 

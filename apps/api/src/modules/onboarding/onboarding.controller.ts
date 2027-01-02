@@ -188,6 +188,7 @@ export class OnboardingController {
     const create = () =>
       this.onboarding.createOrRequest(authz.context, body, {
         mode: this.clubCreation.mode,
+        minimumAge: this.clubCreation.minimumAge,
         operator,
       });
     // At most a few clubs a day per email domain on the hosted service (S.1).
@@ -290,7 +291,8 @@ export class OnboardingController {
       person: summary,
       birthDate: person.birthDate,
       complete: person.birthDate !== null,
-      clubCreation: this.authorization.clubCreationFor(authz.actor),
+      clubCreation: this.authorization.clubCreationFor(authz.actor, person.birthDate),
+      clubCreationMinimumAge: this.clubCreation.minimumAge,
       // P2.7d: one's own contact details and login email (ADR 0057).
       phone: person.phone,
       address: person.address,

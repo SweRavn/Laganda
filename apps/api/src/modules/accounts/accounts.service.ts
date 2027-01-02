@@ -39,6 +39,7 @@ import {
   uuidv7,
 } from "@laganda/shared";
 
+import { defaultToday } from "../../platform/domain/default-day.ts";
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import {
   actorPersonId,
@@ -328,11 +329,13 @@ export class AccountsService {
    * What a signed-up person needs before any club action (ADR 0018): a
    * verified login email and a completed profile (birth date, for age rules).
    */
-  async requireReadyForClubsInTx(tx: Tx, personId: string): Promise<void> {
+  async requireReadyForClubsInTx(tx: Tx, personId: string, minimumAge = 0): Promise<void> {
     const account = await repo.findByPerson(tx, personId);
     if (!account?.emailVerifiedAt) throw new DomainError("email_not_verified");
     const person = await this.people.getPersonInTx(tx, personId);
     if (!person.birthDate) throw new DomainError("profile_incomplete");
+    if (ageOn(person.birthDate, defaultToday()) < minimumAge)
+      throw new DomainError("club_creation_too_young");
   }
 
   /** The account's preferences (all null for a person without an account). */

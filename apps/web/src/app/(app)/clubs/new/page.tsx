@@ -34,11 +34,15 @@ export default async function NewClubPage({ searchParams }: Props) {
   const lang = (texts: Record<string, string | undefined> | null) =>
     texts?.[locale.slice(0, 2)] ?? texts?.sv ?? texts?.en ?? "";
   const request = profile.clubCreation === "request";
-  if (profile.clubCreation === "not_allowed") {
+  if (profile.clubCreation === "not_allowed" || profile.clubCreation === "too_young") {
     return (
       <div className="max-w-lg space-y-4">
         <PageHeading helpTopic="club.create">{t("createClubForm.title")}</PageHeading>
-        <p className="text-muted">{t("onboarding.creationNotAllowed")}</p>
+        <p className="text-muted" data-testid="may-not-start-club">
+          {profile.clubCreation === "too_young"
+            ? t("onboarding.creationTooYoung", { age: profile.clubCreationMinimumAge ?? 18 })
+            : t("onboarding.creationNotAllowed")}
+        </p>
       </div>
     );
   }

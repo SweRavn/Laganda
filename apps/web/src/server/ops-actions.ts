@@ -148,10 +148,14 @@ export const OPS_ACTIONS: Record<string, FormAction> = {
     },
     done: () => "/ops/suspensions?done=1",
   },
-  // Who may start a club (ADR 0018): one tap.
+  // Who may start a club, and from what age (ADR 0018): one tap each.
   "ops-club-creation": {
     call: (form) => {
-      const body = SetOpsClubCreationSchema.safeParse({ choice: form.get("choice") });
+      const age = text(form, "minimumAge");
+      const body = SetOpsClubCreationSchema.safeParse({
+        choice: form.get("choice") ?? undefined,
+        minimumAge: age ? Number(age) : undefined,
+      });
       return body.success
         ? { path: "/api/v1/ops/club-creation", method: "PUT", body: body.data }
         : null;

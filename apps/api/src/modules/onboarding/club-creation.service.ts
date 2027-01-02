@@ -8,7 +8,11 @@ import {
   type InstallationClubCreation,
   resolveClubCreation,
 } from "@laganda/server-kit/club-creation";
-import type { OpsClubCreation, SetOpsClubCreationInput } from "@laganda/shared";
+import {
+  CLUB_CREATION_DEFAULT_AGE,
+  type OpsClubCreation,
+  type SetOpsClubCreationInput,
+} from "@laganda/shared";
 
 import * as repo from "./club-creation.repository.ts";
 
@@ -25,19 +29,32 @@ export class ClubCreationService {
     return this.db.withActor(operator, async (tx) => this.toResponse(await repo.read(tx)));
   }
 
-  async set(operator: ActorContext, { choice }: SetOpsClubCreationInput): Promise<OpsClubCreation> {
+  async set(operator: ActorContext, input: SetOpsClubCreationInput): Promise<OpsClubCreation> {
     const { row, changed } = await this.db.withActor(operator, async (tx) => {
       await repo.lock(tx);
       const before = await repo.read(tx);
-      const from = before?.choice ?? "env";
-      if (from === choice) return { row: before, changed: false };
-      const saved = await repo.save(tx, choice);
+      const from = {
+        choice: before?.choice ?? "env",
+        minimumAge: before?.minimumAge ?? CLUB_CREATION_DEFAULT_AGE,
+      };
+      const to = {
+        choice: input.choice ?? from.choice,
+        minimumAge: input.minimumAge ?? from.minimumAge,
+      };
+      const changedFields = [
+        ...(from.choice === to.choice ? [] : [`from:${from.choice}`, `to:${to.choice}`]),
+        ...(from.minimumAge === to.minimumAge
+          ? []
+          : [`age_from:${from.minimumAge}`, `age_to:${to.minimumAge}`]),
+      ];
+      if (changedFields.length === 0) return { row: before, changed: false };
+      const saved = await repo.save(tx, to);
       const change = {
         action: "platform.club_creation.changed",
         resourceType: "club_creation",
         resourceId: saved.id,
       } as const;
-      await audit.record(tx, { ...change, changedFields: [`from:${from}`, `to:${choice}`] });
+      await audit.record(tx, { ...change, changedFields });
       // No typed reason: the change says what it is.
       await operatorActions.record(tx, { ...change, reason: null });
       return { row: saved, changed: true };
@@ -54,6 +71,7 @@ export class ClubCreationService {
       mode: resolveClubCreation(env, choice),
       choice,
       env,
+      minimumAge: row?.minimumAge ?? CLUB_CREATION_DEFAULT_AGE,
       changedAt: row?.changedAt ?? null,
       changedBy: row?.changedBy ?? null,
     };

@@ -44,6 +44,8 @@ Under ”Nya föreningar” väljer du vem som får starta en förening. Ett try
 
 Väljer du ”Som i .env” bestämmer inställningen på servern igen.
 
+Under ”Från vilken ålder?” väljer du hur gammal man måste vara. Från början är det 18 år. Den som är yngre kan varken starta en förening eller ansöka om en.
+
 Längre ner står de som väntar på svar. De ligger kvar även om du ändrar valet. Välj ”Godkänn” eller ”Avslå”. Skriv ett svar till den som frågade. Säger du nej, skriv varför.
 
 ## Logga ut någon överallt {#logout}

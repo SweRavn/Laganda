@@ -18275,7 +18275,7 @@ export interface paths {
      */
     get: operations["ClubCreation_read"];
     /**
-     * Choose who may create clubs, or let `.env` decide; waiting requests stay
+     * Choose who may create clubs, or let `.env` decide, and from what age; waiting requests stay
      * @description Requires permission `ops.club_creation.manage` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
      */
     put: operations["ClubCreation_set"];
@@ -36049,7 +36049,7 @@ export interface components {
       developmentPlans?: boolean;
       useStatistics?: boolean;
       /** @enum {string} */
-      clubCreation?: "create" | "request" | "not_allowed";
+      clubCreation?: "create" | "request" | "not_allowed" | "too_young";
     };
     Preferences: {
       /** @enum {string|null} */
@@ -36955,7 +36955,8 @@ export interface components {
       birthDate: string | null;
       complete: boolean;
       /** @enum {string} */
-      clubCreation: "create" | "request" | "not_allowed";
+      clubCreation: "create" | "request" | "not_allowed" | "too_young";
+      clubCreationMinimumAge?: number;
       phone?: string | null;
       address?: {
         street: string;
@@ -38718,13 +38719,15 @@ export interface components {
       choice: "env" | "open" | "approval" | "operators_only";
       /** @enum {string} */
       env: "open" | "approval" | "operators_only";
+      minimumAge: 13 | 15 | 16 | 18;
       /** Format: date-time */
       changedAt: string | null;
       changedBy: string | null;
     };
     SetOpsClubCreation: {
       /** @enum {string} */
-      choice: "env" | "open" | "approval" | "operators_only";
+      choice?: "env" | "open" | "approval" | "operators_only";
+      minimumAge?: 13 | 15 | 16 | 18;
     };
     ClubCreationRequestList: {
       items: (components["schemas"]["ClubCreationRequest"] & {

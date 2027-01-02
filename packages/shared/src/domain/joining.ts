@@ -56,6 +56,8 @@ export const MyProfileSchema = z
     complete: z.boolean(),
     /** What POST /clubs does for this person now (ADR 0018). */
     clubCreation: z.enum(CLUB_CREATION_ANSWERS),
+    /** From what age one may start a club here, for the one who is `too_young`. */
+    clubCreationMinimumAge: z.number().int().optional(),
     /** P2.7d: the contact details the person changes themselves. */
     phone: z.string().nullable().optional(),
     address: PostalAddressSchema.nullable().optional(),

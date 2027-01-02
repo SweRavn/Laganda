@@ -8,10 +8,12 @@
 // the resource's club, the resource does not exist, or it is a person (a
 // person's existence is itself information); 403 otherwise.
 
+import { ageOn } from "@laganda/country-packs";
 import { getCountryPack, isSupportedCountry } from "@laganda/country-packs";
 import type { ActorContext, Database } from "@laganda/db";
 import { isSwitchedOn, type Switch } from "@laganda/server-kit/features";
 import {
+  CLUB_CREATION_DEFAULT_AGE,
   type ClubCreationAnswer,
   type ClubCreationMode,
   FILM_LEARNING_AGE,
@@ -25,6 +27,7 @@ import {
 } from "@laganda/shared";
 import type { FastifyRequest } from "fastify";
 
+import { defaultToday } from "../../platform/domain/default-day.ts";
 import type { Principal } from "../../platform/http/principal.ts";
 import { ProblemError } from "../../platform/http/problem-error.ts";
 import {
@@ -151,6 +154,7 @@ export class AuthorizationService {
   private readonly cache: AuthorizationCache;
   /** Who may create clubs now: an operator can change it while the API runs (ADR 0018). */
   private readonly clubCreation: () => ClubCreationMode;
+  private readonly clubCreationAge: () => number;
 
   /** FEATURE_FILM: off, no film and nothing about filming exists for anybody. */
   private readonly films: () => boolean;
@@ -160,13 +164,19 @@ export class AuthorizationService {
   constructor(
     db: Database,
     cache: AuthorizationCache,
-    options: { clubCreation: () => ClubCreationMode; films?: Switch; forum?: Switch } = {
+    options: {
+      clubCreation: () => ClubCreationMode;
+      clubCreationAge?: () => number;
+      films?: Switch;
+      forum?: Switch;
+    } = {
       clubCreation: () => "operators_only",
     },
   ) {
     this.db = db;
     this.cache = cache;
     this.clubCreation = options.clubCreation;
+    this.clubCreationAge = options.clubCreationAge ?? (() => CLUB_CREATION_DEFAULT_AGE);
     this.films = () => isSwitchedOn(options.films ?? false);
     this.forum = () => isSwitchedOn(options.forum ?? false);
   }
@@ -259,15 +269,21 @@ export class AuthorizationService {
     });
   }
 
-  /** What starting a club does for the person now: the policy of `club.create`, and who must ask. */
-  clubCreationFor(actor: Actor): ClubCreationAnswer {
+  /**
+   * What starting a club does for the person now: the policy of `club.create`,
+   * who must ask, and who is too young (the service refuses those). Without a
+   * birth date nobody is told that: the page asks for it first.
+   */
+  clubCreationFor(actor: Actor, birthDate: string | null): ClubCreationAnswer {
     const clubCreation = this.clubCreation();
     const allowed = policyFor("club.create")?.allows({
       actor,
       resource: { kind: "platform", clubCreation },
     });
     if (!allowed) return "not_allowed";
-    return clubCreation === "approval" && !actor.hasCapability("clubs") ? "request" : "create";
+    if (actor.hasCapability("clubs")) return "create";
+    if (birthDate && ageOn(birthDate, defaultToday()) < this.clubCreationAge()) return "too_young";
+    return clubCreation === "approval" ? "request" : "create";
   }
 
   /** Checks the permission on the request's resource; on success stores the resource. */

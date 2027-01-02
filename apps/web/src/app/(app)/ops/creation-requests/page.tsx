@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Who may start a club here (ADR 0018), one tap; and those who want to (P1.1;
+// Who may start a club here, and from what age (ADR 0018), one tap each; and those who want to (P1.1;
 // the page P3.26 part B): approve or refuse, with a message to the applicant
 // and a reason for the operators.
 import { enumKey } from "@laganda/i18n";
-import { CLUB_CREATION_MODES, type OpsClubCreation } from "@laganda/shared";
+import { CLUB_CREATION_AGES, CLUB_CREATION_MODES, type OpsClubCreation } from "@laganda/shared";
 import { LinkButton } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -76,6 +76,21 @@ async function WhoMayStart({ now, saved }: { now: OpsClubCreation; saved: boolea
             </p>
           </li>
         </ul>
+      </ActionForm>
+      <h3 className="font-medium">{t("ops.clubCreation.age.title")}</h3>
+      <p className="max-w-prose text-sm text-muted">{t("ops.clubCreation.age.about")}</p>
+      <ActionForm action="ops-club-creation" className="flex flex-wrap gap-2">
+        {CLUB_CREATION_AGES.map((age) => (
+          <TapChoice
+            key={age}
+            name="minimumAge"
+            value={String(age)}
+            chosen={now.minimumAge === age}
+            testId={`club-creation-age-${age}`}
+          >
+            {t("ops.clubCreation.age.from", { age })}
+          </TapChoice>
+        ))}
       </ActionForm>
       {saved ? <Notice>{t("ops.clubCreation.saved")}</Notice> : null}
       <p className="max-w-prose text-sm">{t("ops.clubCreation.waiting")}</p>

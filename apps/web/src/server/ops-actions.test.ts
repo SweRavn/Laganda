@@ -56,7 +56,11 @@ describe("operator forms", () => {
       method: "PUT",
       body: { choice: "approval" },
     });
-    expect(call("ops-club-creation", { choice: "anybody" })).toBeNull();
+    expect(call("ops-club-creation", { minimumAge: "16" })).toMatchObject({
+      body: { minimumAge: 16 },
+    });
+    for (const wrong of [{ choice: "anybody" }, { minimumAge: "12" }, {}])
+      expect(call("ops-club-creation", wrong)).toBeNull();
   });
 
   it("send nothing without a real ID", () => {

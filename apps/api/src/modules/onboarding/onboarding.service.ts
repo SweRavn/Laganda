@@ -226,13 +226,13 @@ export class OnboardingService {
 
   /**
    * Creates the club (open, or an operator), or files a request for an
-   * operator (approval). The caller needs a verified email and a completed
-   * profile.
+   * operator (approval). The caller needs a verified email, a completed
+   * profile and, unless an operator, the age that the operators have chosen.
    */
   async createOrRequest(
     context: ActorContext,
     input: CreateClubInput,
-    options: { mode: ClubCreationMode; operator: boolean },
+    options: { mode: ClubCreationMode; minimumAge: number; operator: boolean },
   ): Promise<CreatedClub | { request: ClubCreationRequest }> {
     const { accounts } = this.requirePeople();
     const data = parseInput(CreateClubSchema, input);
@@ -243,7 +243,7 @@ export class OnboardingService {
     if (options.mode === "open" || options.operator) {
       const clubContext: TenantContext = { ...context, clubId: uuidv7() };
       return this.db.withTenant(clubContext, async (tx) => {
-        await accounts.requireReadyForClubsInTx(tx, me);
+        await accounts.requireReadyForClubsInTx(tx, me, options.operator ? 0 : options.minimumAge);
         const own = await accounts.ownAccountInTx(tx, me);
         const created = await this.createClubInTx(
           tx,
@@ -259,7 +259,7 @@ export class OnboardingService {
     }
     if (!isSupportedCountry(data.country)) throw new DomainError("unsupported_country");
     return this.db.withActor(context, async (tx) => {
-      await accounts.requireReadyForClubsInTx(tx, me);
+      await accounts.requireReadyForClubsInTx(tx, me, options.minimumAge);
       // A chosen type must be active now; the default is decided on approval.
       if (data.clubTypeId)
         await this.clubTypes.typeForNewClubInTx(tx, data.clubTypeId, data.country);

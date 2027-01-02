@@ -239,6 +239,7 @@
     "comingSoon": "Bli med i eller opprett en klubb i nettappen.",
     "requestClub": "Søk om å opprette en klubb",
     "creationNotAllowed": "På denne serveren er det bare den som drifter den, som oppretter klubber.",
+    "creationTooYoung": "Du må ha fylt {age} år for å starte en klubb her. Be en voksen i klubben om å gjøre det, så kan du bli med etterpå.",
     "completeProfile": "Fyll ut profilen din først",
     "completeProfileText": "Klubber trenger navnet og fødselsdatoen din før du kan bli med.",
     "haveCode": "Jeg har en invitasjonskode",
@@ -1063,6 +1064,7 @@
     "club_slug_taken": "Nettadressen er opptatt.",
     "creation_request_exists": "Du har allerede en ventende søknad.",
     "club_creation_not_allowed": "Du kan ikke opprette klubber her.",
+    "club_creation_too_young": "Du er for ung til å starte en klubb her. Be en voksen i klubben om å gjøre det.",
     "too_young_for_account": "Du er for ung for en egen konto; en foresatt kan legge deg til.",
     "email_taken": "E-postadressen tilhører en annen innlogging.",
     "email_unchanged": "Det er allerede e-postadressen din.",
@@ -15124,6 +15126,11 @@
       },
       "env": "Som i .env",
       "envAbout": "Innstillingen på serveren bestemmer. Der står det nå: {mode}.",
+      "age": {
+        "title": "Fra hvilken alder?",
+        "about": "Den som starter en klubb, blir administrator for den og har ansvar for medlemmenes opplysninger. Grensen gjelder også den som søker, men ikke operatører.",
+        "from": "Fra {age} år"
+      },
       "decides": {
         "env": "Som i .env",
         "choice": "Valgt av {name} {date}",

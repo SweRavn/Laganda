@@ -5,8 +5,11 @@
 // when it is needed; a copy is wrong after the first change.
 import {
   CLUB_CREATION_CHANGED_CHANNEL,
+  CLUB_CREATION_DEFAULT_AGE,
+  type ClubCreationAge,
   type ClubCreationChoice,
   type ClubCreationMode,
+  type ClubCreationSetting,
 } from "@laganda/shared";
 
 import { InstallationSettings, type InstallationSettingsOptions } from "./installation-settings.ts";
@@ -23,16 +26,17 @@ export const resolveClubCreation = (
   choice: ClubCreationChoice,
 ): ClubCreationMode => (choice === "env" ? env : choice);
 
-export interface InstallationClubCreationOptions extends InstallationSettingsOptions<ClubCreationChoice> {
+export interface InstallationClubCreationOptions extends InstallationSettingsOptions<ClubCreationSetting> {
   env: ClubCreationMode;
 }
 
 export class InstallationClubCreation extends InstallationSettings<
-  ClubCreationChoice,
+  ClubCreationSetting,
   InstallationClubCreationOptions
 > {
   readonly env: ClubCreationMode;
   private current: ClubCreationMode;
+  private age: ClubCreationAge = CLUB_CREATION_DEFAULT_AGE;
 
   constructor(options: InstallationClubCreationOptions) {
     super(CLUB_CREATION_CHANGED_CHANNEL, options);
@@ -46,11 +50,17 @@ export class InstallationClubCreation extends InstallationSettings<
     return this.current;
   }
 
-  protected adopt(choice: ClubCreationChoice): void {
+  /** From what age one may start a club. */
+  get minimumAge(): ClubCreationAge {
+    return this.age;
+  }
+
+  protected adopt({ choice, minimumAge }: ClubCreationSetting): void {
     const mode = resolveClubCreation(this.env, choice);
-    if (mode === this.current) return;
+    if (mode === this.current && minimumAge === this.age) return;
     this.current = mode;
-    this.options.logger?.info({ mode }, "who may create clubs");
+    this.age = minimumAge;
+    this.options.logger?.info({ mode, minimumAge }, "who may create clubs");
   }
 
   protected unread(error: unknown): void {

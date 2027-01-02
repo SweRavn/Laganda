@@ -106,6 +106,13 @@ operators only. It follows the installation's functions (ADR 0107).
 - **Strict until known.** Until the database has answered once, only operators
   may create clubs, whatever `.env` says. If it stops answering later, the last
   known choice stands.
+- **From what age.** The operators choose 13, 15, 16 or 18, and it is 18 until
+  they do: whoever starts a club becomes its administrator and answers for the
+  members' data. It counts for asking too, by the day in the installation's
+  default country, and not for operators with `clubs`. Who is too young gets
+  `too_young` in `clubCreation`: no menu entry, and a page that says why;
+  `POST /clubs` refuses with `club_creation_too_young`. Who has no birth date
+  is asked for it first. Requests made before are for the operators to decide.
 - **Who changes it.** Permission `ops.club_creation.manage`, with a second factor
   and a recent login; no typed reason. The audit log and the operators' log
   say from what to what.
