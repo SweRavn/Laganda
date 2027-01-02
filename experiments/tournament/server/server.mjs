@@ -8,15 +8,16 @@
 // kept in memory, written to one file per tournament, and sent to every
 // open page over server-sent events, filtered by who is asking.
 // Tournaments untouched for RETENTION_DAYS are deleted.
-// The same process also serves the front page (apps.html) and the feedback
-// and training apps (experiments/feedback, experiments/training), so that
-// updating stays one command.
+// The same process also serves the front page (apps.html) and the feedback,
+// training and score apps (experiments/feedback, experiments/training,
+// experiments/score), so that updating stays one command.
 import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { createFeedback } from "../../feedback/api.mjs";
+import { createScore } from "../../score/api.mjs";
 import { createTraining } from "../../training/api.mjs";
 import {
   allow,
@@ -149,6 +150,8 @@ const training = createTraining({
   backups: BACKUPS,
   operator: { name: process.env.OPERATOR_NAME, contact: process.env.OPERATOR_CONTACT },
 });
+// Nothing of its own to keep: a match is counted in the phone.
+const score = createScore();
 
 // --- HTTP ---------------------------------------------------------------------
 
@@ -324,6 +327,7 @@ async function handle(req, res) {
 
   if (feedback.owns(path)) return feedback.handle(req, res, url, ip);
   if (training.owns(path)) return training.handle(req, res, url, ip);
+  if (score.owns(path)) return score.handle(req, res, url);
   if (req.method === "POST" && path === "/api/recover") return recovery.recover(req, res, ip);
   if (req.method === "GET" && path === "/")
     return send(res, 200, appsHtml, "text/html; charset=utf-8");
@@ -447,6 +451,7 @@ function shutdown() {
   clearInterval(pruneTimer);
   feedback.close();
   training.close();
+  score.close();
   for (const id of tournaments.keys()) persist(id);
   for (const t of tournaments.values()) for (const c of t.clients) c.res.end();
   server.close(() => process.exit(0));
