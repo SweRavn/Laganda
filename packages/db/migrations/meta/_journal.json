@@ -1354,6 +1354,13 @@
       "breakpoints": true
     },
     {
+      "idx": 245,
+      "version": "7",
+      "when": 1809511200000,
+      "tag": "0245_document_pictures",
+      "breakpoints": true
+    },
+    {
       "idx": 246,
       "version": "7",
       "when": 1809597600000,

@@ -13,6 +13,7 @@ import {
   PUBLIC_POST_KINDS,
   PUBLIC_THEMES,
   type PublicMarkItem,
+  type PublicPicture,
   type PublicSite,
   z,
 } from "@laganda/shared";
@@ -129,6 +130,50 @@ export async function postOf(tx: Tx, clubId: string, slug: string): Promise<Publ
     sql`SELECT app.public_post(${clubId}::uuid, ${slug}::text) AS post`,
   );
   return rows[0]?.post ? PostRowSchema.parse(rows[0].post) : null;
+}
+
+/**
+ * Of these, the pictures of the club's posts that a visitor may fetch now
+ * (P3.28): for the text about the club, asked at every reading.
+ */
+export async function textPictures(
+  tx: Tx,
+  clubId: string,
+  pictureIds: readonly string[],
+): Promise<PublicPicture[]> {
+  if (pictureIds.length === 0) return [];
+  const { rows } = await tx.execute<Record<string, unknown>>(sql`
+    SELECT id, alt, width, height, version
+    FROM app.public_text_pictures(${clubId}::uuid, ${`{${pictureIds.join(",")}}`}::uuid[])`);
+  return rows.map((row) => PictureRowSchema.parse(row));
+}
+
+/** How many of the posts' pictures the text about the club can choose among. */
+const PICTURES_TO_CHOOSE = 24;
+
+/**
+ * What the text about the club can show: those it has, and the latest of the
+ * club's published posts (by the index of its posts). In one question.
+ */
+export async function picturesForText(
+  tx: Tx,
+  clubId: string,
+  has: readonly string[],
+): Promise<PublicPicture[]> {
+  const { rows } = await tx.execute<Record<string, unknown>>(sql`
+    WITH ids AS MATERIALIZED (
+      SELECT ${`{${has.join(",")}}`}::uuid[] || ARRAY(
+        SELECT pp.id FROM (
+          SELECT id, published_at FROM public.public_posts
+          WHERE club_id = ${clubId}::uuid AND status = 'published' AND reach = 'public'
+          ORDER BY published_at DESC, id DESC LIMIT ${PICTURES_TO_CHOOSE}) p
+        JOIN public.public_pictures pp ON pp.post_id = p.id AND pp.status = 'ready'
+          AND pp.id <> ALL (${`{${has.join(",")}}`}::uuid[])
+        ORDER BY p.published_at DESC, pp.position LIMIT ${PICTURES_TO_CHOOSE}) AS list)
+    SELECT t.id, t.alt, t.width, t.height, t.version
+    FROM ids CROSS JOIN LATERAL app.public_text_pictures(${clubId}::uuid, ids.list) t
+    ORDER BY array_position(ids.list, t.id)`);
+  return rows.map((row) => PictureRowSchema.parse(row));
 }
 
 export const PUBLIC_CONTENT = {

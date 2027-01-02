@@ -26,13 +26,19 @@ import type {
   PutAgendaInput,
   PutAgendaTemplatesInput,
   SetTaskStatusInput,
+  TextPicture,
 } from "@laganda/shared";
-import { AGENDA_ITEM_KEYS, uuidv7 } from "@laganda/shared";
+import {
+  AGENDA_ITEM_KEYS,
+  DOCUMENT_PICTURES_MAX,
+  pictureReferences,
+  uuidv7,
+} from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId } from "../../platform/domain/run.ts";
 import type { ClubsService } from "../clubs/index.ts";
-import type { GoverningService } from "../documents/index.ts";
+import type { DocumentPicturesService, GoverningService } from "../documents/index.ts";
 import type { MembershipsService } from "../memberships/index.ts";
 import type { MeetingKey } from "./meetings.repository.ts";
 import * as repo from "./meetings.repository.ts";
@@ -51,6 +57,8 @@ export interface AgendaView {
   decisions: Map<string, { id: string; text: string }[]>;
   papers: Map<string, { id: string; name: string }[]>;
   actions: Map<string, repo.ActionRow[]>;
+  /** Those the minutes show. */
+  pictures: TextPicture[];
   minutesDocumentId: string | null;
 }
 
@@ -67,15 +75,22 @@ export class MeetingsService {
   private readonly clubs: ClubsService;
   private readonly memberships: MembershipsService;
   private readonly governing: GoverningService;
+  private readonly pictures: DocumentPicturesService;
 
   constructor(
     db: Database,
-    deps: { clubs: ClubsService; memberships: MembershipsService; governing: GoverningService },
+    deps: {
+      clubs: ClubsService;
+      memberships: MembershipsService;
+      governing: GoverningService;
+      pictures: DocumentPicturesService;
+    },
   ) {
     this.db = db;
     this.clubs = deps.clubs;
     this.memberships = deps.memberships;
     this.governing = deps.governing;
+    this.pictures = deps.pictures;
   }
 
   /**
@@ -273,7 +288,9 @@ export class MeetingsService {
       const meeting = await repo.meeting(tx, m);
       if (!meeting) throw new DomainError("not_found");
       const agenda = await repo.agenda(tx, m);
-      return { meeting, ...agenda, minutesDocumentId: await repo.minutesOf(tx, m) };
+      const texts = agenda.items.map((i) => i.minutes);
+      const pictures = await this.pictures.ofTextsInTx(tx, m, texts);
+      return { meeting, ...agenda, pictures, minutesDocumentId: await repo.minutesOf(tx, m) };
     });
   }
 
@@ -312,6 +329,12 @@ export class MeetingsService {
           if (a.taskId && !taskIds.has(a.taskId)) throw new DomainError("not_found");
         }
       }
+
+      // Before the items, so that a picture that is not theirs changes nothing.
+      const minutes = input.items.map((i) => i.minutes ?? null);
+      const count = minutes.reduce((n, text) => n + pictureReferences(text ?? "").length, 0);
+      if (count > DOCUMENT_PICTURES_MAX) throw new DomainError("agenda_pictures_full");
+      await this.pictures.useInTx(tx, context, m, minutes);
 
       await repo.deleteItemsExcept(
         tx,
@@ -370,6 +393,8 @@ export class MeetingsService {
           await repo.deleteTasksExcept(tx, id, keep);
         }
       }
+      const before = current.items.map((i) => i.minutes);
+      await this.pictures.letGoInTx(tx, before, minutes);
       await audit.record(tx, {
         action: "meeting.agenda.updated",
         resourceType: m.kind,
@@ -407,15 +432,16 @@ export class MeetingsService {
       const existing = await repo.minutesOf(tx, m);
       let result: { documentId: string; versionId: string };
       if (existing) {
-        const saved = await this.governing.updateInTx(tx, context, existing, { body });
+        const saved = await this.governing.updateInTx(tx, context, existing, { body }, m);
         result = { documentId: existing, versionId: saved.versionId! };
       } else {
         if (!input.seriesId) throw new DomainError("minutes_series_required");
-        const created = await this.governing.createInTx(tx, context, {
-          seriesId: input.seriesId,
-          name,
-          body,
-        });
+        const created = await this.governing.createInTx(
+          tx,
+          context,
+          { seriesId: input.seriesId, name, body },
+          m,
+        );
         result = { documentId: created.id, versionId: created.versionId };
       }
       await repo.saveMinutes(tx, m, {

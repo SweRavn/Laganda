@@ -13,6 +13,8 @@ export const DOCUMENT_PERSON_REFERENCES: readonly PersonReference[] = [
   // Signing (P2.4 part C): a signature stays the signer's; who named them.
   { table: "public.document_signatures", column: "signer_person_id", clubScoped: true },
   { table: "public.document_signatures", column: "requested_by_person_id", clubScoped: true },
+  // Pictures in governing documents and minutes (P3.28 part C).
+  { table: "public.document_pictures", column: "uploaded_by_person_id", clubScoped: true },
   // Part B.
   { table: "public.notice_attachments", column: "attached_by_person_id", clubScoped: true },
   {

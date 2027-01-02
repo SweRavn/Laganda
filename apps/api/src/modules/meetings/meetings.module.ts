@@ -4,7 +4,7 @@ import { Module } from "@nestjs/common";
 import { DATABASE, type OptionalDatabase, requireDatabase } from "../../platform/infra/database.ts";
 import { AuthorizationModule } from "../authorization/index.ts";
 import { ClubsModule, ClubsService } from "../clubs/index.ts";
-import { DocumentsModule, GoverningService } from "../documents/index.ts";
+import { DocumentPicturesService, DocumentsModule, GoverningService } from "../documents/index.ts";
 import { MembershipsModule, MembershipsService } from "../memberships/index.ts";
 import { PeopleModule } from "../people/index.ts";
 import { MeetingsController } from "./meetings.controller.ts";
@@ -16,13 +16,20 @@ import { MeetingsService } from "./meetings.service.ts";
   providers: [
     {
       provide: MeetingsService,
-      inject: [DATABASE, ClubsService, MembershipsService, GoverningService],
+      inject: [
+        DATABASE,
+        ClubsService,
+        MembershipsService,
+        GoverningService,
+        DocumentPicturesService,
+      ],
       useFactory: (
         db: OptionalDatabase,
         clubs: ClubsService,
         memberships: MembershipsService,
         governing: GoverningService,
-      ) => new MeetingsService(requireDatabase(db), { clubs, memberships, governing }),
+        pictures: DocumentPicturesService,
+      ) => new MeetingsService(requireDatabase(db), { clubs, memberships, governing, pictures }),
     },
   ],
   exports: [MeetingsService],

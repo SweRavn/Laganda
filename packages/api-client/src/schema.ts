@@ -59,6 +59,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/activities/{activityId}/agenda/pictures": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Start uploading a picture for a meeting's minutes
+     * @description Requires permission `activity.manage` on the activity. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["Meetings_startActivityPicture"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/activities/{activityId}/attachments": {
     parameters: {
       query?: never;
@@ -4583,6 +4603,43 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/clubs/{clubId}/document-pictures": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Start uploading a picture for the text of a governing document
+     * @description Requires permission `club.governing_documents.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["Governing_startPicture"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/document-pictures/{pictureId}/uploaded": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** My picture is uploaded: check it, take place data away and make its images */
+    post: operations["Governing_pictureUploaded"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/clubs/{clubId}/document-series": {
     parameters: {
       query?: never;
@@ -4703,7 +4760,7 @@ export interface paths {
       cookie?: never;
     };
     /**
-     * A short-lived link to the version's signature page (PDF)
+     * A short-lived link to the signed version: its text and signatures (PDF)
      * @description Requires permission `document.read` on the document. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
      */
     get: operations["Governing_signaturePage"];
@@ -11596,6 +11653,26 @@ export interface paths {
      */
     put: operations["Meetings_putEventAgenda"];
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/events/{eventId}/agenda/pictures": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Start uploading a picture for the annual meeting's minutes
+     * @description Requires permission `event.manage` on the event. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["Meetings_startEventPicture"];
     delete?: never;
     options?: never;
     head?: never;
@@ -21736,6 +21813,7 @@ export interface components {
     Agenda: {
       meeting: components["schemas"]["MeetingRef"];
       items: components["schemas"]["AgendaItem"][];
+      pictures: components["schemas"]["TextPicture"][];
       /** Format: uuid */
       minutesDocumentId: string | null;
       canEdit: boolean;
@@ -21785,6 +21863,20 @@ export interface components {
       /** @enum {string} */
       status: "planned" | "done" | "missed";
     };
+    TextPicture: {
+      /** Format: uuid */
+      id: string;
+      /** @enum {string} */
+      status: "uploading" | "processing" | "ready" | "failed";
+      width: number | null;
+      height: number | null;
+      images: {
+        /** Format: uri */
+        small: string;
+        /** Format: uri */
+        large: string;
+      } | null;
+    };
     PutAgenda: {
       items: {
         /** Format: uuid */
@@ -21813,6 +21905,22 @@ export interface components {
           }[];
         }[];
       }[];
+    };
+    PictureUploadStarted: {
+      /** Format: uuid */
+      pictureId: string;
+      /** Format: uri */
+      uploadUrl: string;
+      headers: {
+        [key: string]: string;
+      };
+      /** Format: date-time */
+      uploadExpiresAt: string;
+    };
+    StartTextPicture: {
+      /** @enum {string} */
+      contentType: "image/jpeg" | "image/png" | "image/webp";
+      size: number;
     };
     NoticeAttachmentList: {
       items: components["schemas"]["NoticeAttachment"][];
@@ -24826,22 +24934,6 @@ export interface components {
         items: components["schemas"]["AgendaTemplateItem"][];
       }[];
     };
-    PictureUploadStarted: {
-      /** Format: uuid */
-      pictureId: string;
-      /** Format: uri */
-      uploadUrl: string;
-      headers: {
-        [key: string]: string;
-      };
-      /** Format: date-time */
-      uploadExpiresAt: string;
-    };
-    StartTextPicture: {
-      /** @enum {string} */
-      contentType: "image/jpeg" | "image/png" | "image/webp";
-      size: number;
-    };
     AnnouncementArchive: {
       items: components["schemas"]["Announcement"][];
       /** Format: uuid */
@@ -24950,20 +25042,6 @@ export interface components {
       groupId: string | null;
       groupName: string | null;
       roleIds: string[];
-    };
-    TextPicture: {
-      /** Format: uuid */
-      id: string;
-      /** @enum {string} */
-      status: "uploading" | "processing" | "ready" | "failed";
-      width: number | null;
-      height: number | null;
-      images: {
-        /** Format: uri */
-        small: string;
-        /** Format: uri */
-        large: string;
-      } | null;
     };
     UpdateAnnouncement: {
       title?: string;
@@ -28352,6 +28430,7 @@ export interface components {
     GoverningVersionText: components["schemas"]["GoverningVersion"] &
       ({
         body: string;
+        pictures: components["schemas"]["TextPicture"][];
       } | null);
     GoverningAdoption: {
       /** Format: date */
@@ -31635,6 +31714,13 @@ export interface components {
       colours: components["schemas"]["PublicColours"];
       adjusted: ("primary" | "accent")[];
       about: string | null;
+      aboutPictures: {
+        /** Format: uuid */
+        id: string;
+        alt: string;
+        /** Format: uri */
+        url: string | null;
+      }[];
       blocks: {
         /** @enum {string} */
         key:
@@ -31823,6 +31909,14 @@ export interface components {
             sponsors: components["schemas"]["PublicSponsor"][];
           }
       )[];
+      aboutPictures: {
+        /** Format: uuid */
+        id: string;
+        alt: string;
+        width: number;
+        height: number;
+        version: number;
+      }[];
     };
     PublicGroupSummary: {
       slug: string;
@@ -41168,6 +41262,86 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["Agenda"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Meetings_startActivityPicture: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        activityId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["StartTextPicture"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PictureUploadStarted"];
         };
       };
       /** @description Invalid request */
@@ -62976,6 +63150,152 @@ export interface operations {
       };
       /** @description Not found, or not visible to the caller */
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Governing_startPicture: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["StartTextPicture"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PictureUploadStarted"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Governing_pictureUploaded: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        pictureId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Done */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
         headers: {
           [name: string]: unknown;
         };
@@ -97017,6 +97337,86 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["Agenda"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Meetings_startEventPicture: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        eventId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["StartTextPicture"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PictureUploadStarted"];
         };
       };
       /** @description Invalid request */

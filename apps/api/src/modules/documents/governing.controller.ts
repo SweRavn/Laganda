@@ -14,6 +14,7 @@ import {
   type CreateGoverningDocumentInput,
   CreateGoverningDocumentSchema,
   DocumentDownloadSchema,
+  DocumentPictureParamsSchema,
   type DocumentSeriesPage,
   DocumentSeriesPageSchema,
   type DocumentSeriesQuery,
@@ -29,10 +30,14 @@ import {
   type MySignatureRequestList,
   MySignatureRequestListSchema,
   type PersonSummary,
+  type PictureUploadStarted,
+  PictureUploadStartedSchema,
   type PutSignersInput,
   PutSignersSchema,
   SignatureVersionParamsSchema,
   SignedSchema,
+  type StartTextPictureInput,
+  StartTextPictureSchema,
   type UpdateGoverningDocumentInput,
   UpdateGoverningDocumentSchema,
   z,
@@ -50,12 +55,19 @@ import {
 import { RequiresEntitlement } from "../entitlements/index.ts";
 import { RecentAuth, RequireMfa } from "../identity/index.ts";
 import { PeopleService } from "../people/index.ts";
+import { DocumentPicturesService } from "./document-pictures.service.ts";
 import type { SignatureRow } from "./governing.repository.ts";
-import { GoverningService, type TextVersionRow } from "./governing.service.ts";
+import {
+  GoverningService,
+  type TextVersionRow,
+  type VersionWithText,
+} from "./governing.service.ts";
 
 const TAGS = ["documents"];
 /** Signing needs a login with a second factor at most this many minutes old. */
 const SIGNING_RECENT_MINUTES = 10;
+/** One picture after another, by hand. */
+const UPLOADS = { max: 20, timeWindowMs: 60_000 };
 const SeriesCreatedSchema = z.object({ id: z.uuid() }).openapi("DocumentSeriesCreated");
 const DraftSavedSchema = z
   .object({ versionId: z.uuid().nullable() })
@@ -68,8 +80,15 @@ export class GoverningController {
   private readonly governing: GoverningService;
   private readonly people: PeopleService;
   private readonly presenter: PersonPresenter;
+  private readonly pictures: DocumentPicturesService;
 
-  constructor(governing: GoverningService, people: PeopleService, presenter: PersonPresenter) {
+  constructor(
+    governing: GoverningService,
+    people: PeopleService,
+    presenter: PersonPresenter,
+    pictures: DocumentPicturesService,
+  ) {
+    this.pictures = pictures;
     this.governing = governing;
     this.people = people;
     this.presenter = presenter;
@@ -211,9 +230,10 @@ export class GoverningController {
     const me = authz.actor.personId;
     const version = (v: TextVersionRow) =>
       toVersion(v, persons, view.signatures.get(v.id) ?? [], me);
-    const withText = (v: TextVersionRow): GoverningVersionText => ({
+    const withText = (v: VersionWithText): GoverningVersionText => ({
       ...version(v),
       body: v.body ?? "",
+      pictures: v.pictures,
     });
     return {
       id: view.document.id,
@@ -266,7 +286,11 @@ export class GoverningController {
       this.canManage(authz, params.clubId),
     );
     const persons = await this.persons(authz, params.clubId, [version]);
-    return { ...toVersion(version, persons, [], authz.actor.personId), body: version.body ?? "" };
+    return {
+      ...toVersion(version, persons, [], authz.actor.personId),
+      body: version.body ?? "",
+      pictures: version.pictures,
+    };
   }
 
   @Endpoint({
@@ -346,6 +370,48 @@ export class GoverningController {
     return null;
   }
 
+  // --- Pictures in the text (P3.28, ADR 0088) -----------------------------------
+
+  @Endpoint({
+    method: "POST",
+    path: "clubs/:clubId/document-pictures",
+    summary: "Start uploading a picture for the text of a governing document",
+    tags: TAGS,
+    access: { permission: "club.governing_documents.manage", resource: "club" },
+    request: { params: ClubParamsSchema, body: StartTextPictureSchema },
+    response: PictureUploadStartedSchema,
+    status: 201,
+    rateLimit: UPLOADS,
+  })
+  @RequiresEntitlement("documents")
+  startPicture(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: { clubId: string },
+    @Body() body: StartTextPictureInput,
+  ): Promise<PictureUploadStarted> {
+    return this.pictures.start(tenantContext(authz, params.clubId), body);
+  }
+
+  @Endpoint({
+    method: "POST",
+    path: "clubs/:clubId/document-pictures/:pictureId/uploaded",
+    summary: "My picture is uploaded: check it, take place data away and make its images",
+    tags: TAGS,
+    // One's own upload only, of a governing document or a meeting's minutes: whoever
+    // may write neither never has one.
+    access: { authenticated: true },
+    request: { params: DocumentPictureParamsSchema },
+    response: z.null(),
+    status: 204,
+  })
+  async pictureUploaded(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: { clubId: string; pictureId: string },
+  ): Promise<null> {
+    await this.pictures.complete(tenantContext(authz, params.clubId), params.pictureId);
+    return null;
+  }
+
   // --- Signing (P2.4 part C) ----------------------------------------------------
 
   @Endpoint({
@@ -401,7 +467,7 @@ export class GoverningController {
   @Endpoint({
     method: "GET",
     path: "clubs/:clubId/documents/:documentId/versions/:versionId/signature-page",
-    summary: "A short-lived link to the version's signature page (PDF)",
+    summary: "A short-lived link to the signed version: its text and signatures (PDF)",
     tags: TAGS,
     access: { permission: "document.read", resource: "document" },
     request: { params: SignatureVersionParamsSchema },
@@ -416,6 +482,7 @@ export class GoverningController {
       tenantContext(authz, params.clubId),
       params.documentId,
       params.versionId,
+      this.canManage(authz, params.clubId),
     );
     return { url: link.url, expiresAt: iso(link.expiresAt) };
   }

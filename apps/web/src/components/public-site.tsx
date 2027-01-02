@@ -23,7 +23,7 @@ import type { PublicLinks } from "../server/public-path.ts";
 import { siteHeaderClass, themeClass, themeHref } from "../server/public-theme.ts";
 import { HostingNotice } from "./hosting-notice.tsx";
 import { Markdown } from "./markdown.tsx";
-import { PublicPostCards } from "./public-posts.tsx";
+import { PublicPicture, PublicPostCards } from "./public-posts.tsx";
 import { roleName } from "./roles.ts";
 
 const PAGES = ["news", "teams", "events", "documents", "contact"] as const;
@@ -622,7 +622,20 @@ export async function PublicHome({ site, links }: { site: PublicSite; links: Pub
         if (block.key === "about") {
           return (
             <div key="about" className="max-w-prose text-lg" data-testid="public-about">
-              <Markdown source={block.text} />
+              <Markdown
+                source={block.text}
+                picture={(id) => {
+                  const picture = site.aboutPictures.find((p) => p.id === id);
+                  return picture ? (
+                    <PublicPicture
+                      picture={picture}
+                      links={links}
+                      sizes="(min-width: 768px) 42rem, 100vw"
+                      eager={i === 0 && id === site.aboutPictures[0]?.id}
+                    />
+                  ) : null;
+                }}
+              />
             </div>
           );
         }

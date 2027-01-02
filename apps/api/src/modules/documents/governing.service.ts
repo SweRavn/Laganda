@@ -34,9 +34,11 @@ import {
   type CreateDocumentSeriesInput,
   type CreateGoverningDocumentInput,
   DOCUMENT_DOWNLOAD_SECONDS,
+  pictureReferences,
   type PutSignersInput,
   settingMarkers,
   settingMarkerValue,
+  type TextPicture,
   type UpdateGoverningDocumentInput,
   uuidv7,
 } from "@laganda/shared";
@@ -45,18 +47,23 @@ import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId } from "../../platform/domain/run.ts";
 import type { ClubPrivacyService } from "../privacy/index.ts";
 import { createAudience } from "./audiences.ts";
+import type { DocumentPicturesService, PictureOwner } from "./document-pictures.service.ts";
 import * as docs from "./documents.repository.ts";
 import * as repo from "./governing.repository.ts";
 
-export type { TextVersionRow } from "./governing.repository.ts";
+type TextVersionRow = repo.TextVersionRow;
+export type { TextVersionRow };
+
+/** A version with its text, and the pictures in it for whoever was let read it. */
+export type VersionWithText = TextVersionRow & { pictures: TextPicture[] };
 
 export interface GoverningView {
   document: docs.DocumentRow & { effectiveAudienceId: string | null };
   series: docs.FolderRow;
   /** The version in force, with its text. */
-  current: repo.TextVersionRow | null;
+  current: VersionWithText | null;
   /** The draft, with its text (those who manage only). */
-  draft: repo.TextVersionRow | null;
+  draft: VersionWithText | null;
   /** Newest first, without text: every one for managers, the adopted ones for readers. */
   versions: repo.TextVersionRow[];
   supersededBy: { id: string; name: string } | null;
@@ -69,11 +76,20 @@ export interface GoverningView {
 /** A governing document's file name in the archive (its text as Markdown). */
 const fileNameOf = (name: string) => `${name.slice(0, 196)}.md`;
 
+const withPictures = (
+  version: TextVersionRow,
+  pictures: readonly TextPicture[],
+): VersionWithText => {
+  const shown = new Set(pictureReferences(version.body ?? "").map((p) => p.id));
+  return { ...version, pictures: pictures.filter((p) => shown.has(p.id)) };
+};
+
 export class GoverningService {
   private readonly db: Database;
   private readonly privacy: ClubPrivacyService;
   private readonly signer: SignatureProvider;
   private readonly storage: ObjectStorage | null;
+  private readonly pictures: DocumentPicturesService;
   private readonly isMember: (tx: Tx, clubId: string, personId: string) => Promise<boolean>;
 
   constructor(
@@ -82,6 +98,7 @@ export class GoverningService {
       privacy: ClubPrivacyService;
       signer: SignatureProvider;
       storage: ObjectStorage | null;
+      pictures: DocumentPicturesService;
       /** Whether the person is a member of the club (signers are). */
       isMember: (tx: Tx, clubId: string, personId: string) => Promise<boolean>;
     },
@@ -90,6 +107,7 @@ export class GoverningService {
     this.privacy = deps.privacy;
     this.signer = deps.signer;
     this.storage = deps.storage;
+    this.pictures = deps.pictures;
     this.isMember = deps.isMember;
   }
 
@@ -176,6 +194,10 @@ export class GoverningService {
         (manage || signsDraft) && latest && latest.adoptedOn === null
           ? await repo.textVersion(tx, latest.id)
           : null;
+      const pictures = await this.pictures.ofTextsInTx(tx, { kind: "document", id: documentId }, [
+        current?.body ?? null,
+        draft?.body ?? null,
+      ]);
       const signatures = await repo.signatures(
         tx,
         versions.map((v) => v.id),
@@ -192,8 +214,8 @@ export class GoverningService {
       return {
         document,
         series,
-        current,
-        draft,
+        current: current && withPictures(current, pictures),
+        draft: draft && withPictures(draft, pictures),
         versions,
         supersededBy,
         supersedes: supersedes.map((d) => ({ id: d.id, name: d.name })),
@@ -209,14 +231,16 @@ export class GoverningService {
     documentId: string,
     versionId: string,
     manage: boolean,
-  ): Promise<repo.TextVersionRow> {
+  ): Promise<VersionWithText> {
     return this.db.withTenant(context, async (tx) => {
       const document = await docs.findDocument(tx, documentId);
       if (!document || document.kind !== "governing") throw new DomainError("not_found");
       const version = await repo.textVersion(tx, versionId);
       if (!version || version.documentId !== documentId) throw new DomainError("not_found");
       if (!manage && version.adoptedOn === null) throw new DomainError("not_found");
-      return version;
+      const owner = { kind: "document", id: documentId } as const;
+      const pictures = await this.pictures.ofTextsInTx(tx, owner, [version.body]);
+      return withPictures(version, pictures);
     });
   }
 
@@ -233,6 +257,8 @@ export class GoverningService {
     tx: Tx,
     context: TenantContext,
     input: CreateGoverningDocumentInput,
+    /** The minutes' meeting, whose items' pictures they have. */
+    meeting?: PictureOwner,
   ): Promise<{ id: string; versionId: string }> {
     const personId = actorPersonId(context);
     const series = await docs.lockFolder(tx, input.seriesId);
@@ -247,6 +273,7 @@ export class GoverningService {
       name: input.name,
       createdBy: personId,
     });
+    await this.pictures.useInTx(tx, context, { kind: "document", id }, [input.body], meeting);
     await repo.insertTextVersion(tx, {
       id: versionId,
       clubId: context.clubId,
@@ -282,6 +309,7 @@ export class GoverningService {
     context: TenantContext,
     documentId: string,
     input: UpdateGoverningDocumentInput,
+    meeting?: PictureOwner,
   ): Promise<{ versionId: string | null }> {
     const personId = actorPersonId(context);
     const document = await this.lockGoverning(tx, documentId);
@@ -301,13 +329,17 @@ export class GoverningService {
       if (latest && latest.adoptedOn === null && (await repo.hasSignature(tx, latest.id))) {
         throw new DomainError("governing_signed");
       }
+      const owner = { kind: "document", id: documentId } as const;
+      await this.pictures.useInTx(tx, context, owner, [input.body], meeting);
       if (latest && latest.adoptedOn === null) {
+        const before = (await repo.textVersion(tx, latest.id))?.body ?? null;
         await repo.updateDraftText(tx, {
           versionId: latest.id,
           fileName: fileNameOf(name),
           body: input.body,
           by: personId,
         });
+        await this.pictures.letGoInTx(tx, [before], [input.body]);
         versionId = latest.id;
       } else {
         versionId = uuidv7();
@@ -552,19 +584,29 @@ export class GoverningService {
     });
   }
 
-  /** A short-lived download link of the version's signature page. */
+  /**
+   * A short-lived download link of the signed version (its text and its
+   * signatures), for whoever may read that version: the managers, its signers,
+   * and every reader once it is adopted.
+   */
   async signaturePage(
     context: TenantContext,
     documentId: string,
     versionId: string,
+    manage: boolean,
   ): Promise<{ url: string; expiresAt: Date }> {
     const storage = this.storage;
     if (!storage) throw new DomainError("documents_storage_unavailable");
+    const personId = actorPersonId(context);
     return this.db.withTenant(context, async (tx) => {
       const document = await docs.findDocument(tx, documentId);
       const version = await repo.textVersion(tx, versionId);
       if (!document || !version || version.documentId !== documentId) {
         throw new DomainError("not_found");
+      }
+      if (!manage && version.adoptedOn === null) {
+        const signers = (await repo.signatures(tx, [versionId])).get(versionId) ?? [];
+        if (!signers.some((x) => x.signerPersonId === personId)) throw new DomainError("not_found");
       }
       if (!version.signaturePageKey) throw new DomainError("document_not_ready");
       return {

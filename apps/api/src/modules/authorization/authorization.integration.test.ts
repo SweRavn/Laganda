@@ -3104,6 +3104,22 @@ describe("permission matrix", () => {
       expected: TEAM_MANAGERS(200),
       body: { items: [{ title: "Matrix item" }] },
     },
+    // Pictures for their texts (P3.28 part C): whoever may write the text.
+    "POST /api/v1/clubs/:clubId/document-pictures": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/document-pictures`,
+      expected: { ...CLUB_FORBIDDEN, registrar: 201 },
+      body: { contentType: "image/png", size: 10 },
+    },
+    "POST /api/v1/activities/:activityId/agenda/pictures": {
+      url: () => `/api/v1/activities/${m.activityId}/agenda/pictures`,
+      expected: TEAM_MANAGERS(201),
+      body: { contentType: "image/png", size: 10 },
+    },
+    "POST /api/v1/events/:eventId/agenda/pictures": {
+      url: () => `/api/v1/events/${m.eventId}/agenda/pictures`,
+      expected: TEAM_MANAGERS(201),
+      body: { contentType: "image/png", size: 10 },
+    },
     "POST /api/v1/activities/:activityId/minutes": {
       url: () => `/api/v1/activities/${m.activityId}/minutes`,
       expected: TEAM_MANAGERS(400),

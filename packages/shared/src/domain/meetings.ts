@@ -8,6 +8,7 @@
 
 import { PersonSummarySchema } from "../auth/schemas.ts";
 import { z } from "../zod.ts";
+import { TextPictureSchema } from "./pictures.ts";
 
 export const MEETING_KINDS = ["annual_meeting", "extra_meeting", "board_meeting", "other"] as const;
 export type MeetingKind = (typeof MEETING_KINDS)[number];
@@ -21,6 +22,8 @@ export type TaskAssignmentStatus = (typeof TASK_ASSIGNMENT_STATUSES)[number];
 
 /** A meeting's agenda has at most this many items. */
 export const AGENDA_MAX_ITEMS = 60;
+/** The minutes of one item. */
+export const AGENDA_MINUTES_MAX = 50_000;
 /** A club keeps at most this many agenda templates of its own. */
 export const AGENDA_TEMPLATES_MAX = 50;
 
@@ -125,7 +128,7 @@ export const AgendaItemSchema = z
     durationMinutes: z.number().int().nullable(),
     /** What the item is for, from its template (P3.10). */
     key: z.enum(AGENDA_ITEM_KEYS).nullable(),
-    /** The minutes written for the item (Markdown). */
+    /** The minutes written for the item (Markdown, with `![what it shows](picture:<id>)`). */
     minutes: z.string().nullable(),
     decisions: z.array(z.object({ id: z.uuid(), text: z.string() })),
     /** Papers: documents the meeting's readers may read. */
@@ -139,6 +142,8 @@ export const AgendaSchema = z
   .object({
     meeting: MeetingRefSchema,
     items: z.array(AgendaItemSchema),
+    /** Those the items' minutes refer to (P3.28). */
+    pictures: z.array(TextPictureSchema),
     /** The governing document the agenda was assembled into, if any. */
     minutesDocumentId: z.uuid().nullable(),
     canEdit: z.boolean(),
@@ -159,7 +164,7 @@ export const PutAgendaSchema = z
             durationMinutes: z.number().int().min(1).max(600).nullish(),
             /** From the template's item; left out: kept as it is. */
             key: z.enum(AGENDA_ITEM_KEYS).nullish(),
-            minutes: z.string().max(50_000).nullish(),
+            minutes: z.string().max(AGENDA_MINUTES_MAX).nullish(),
             decisions: z.array(title(5000)).max(100).optional(),
             paperIds: z.array(z.uuid()).max(20).optional(),
             actions: z

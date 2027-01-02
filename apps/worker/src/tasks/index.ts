@@ -61,6 +61,11 @@ import {
 } from "./development-plans.ts";
 import { dietaryRetentionTask } from "./dietary.ts";
 import {
+  cleanupDocumentPicturesTask,
+  deleteDocumentPictureObjectsTask,
+  processDocumentPictureTask,
+} from "./document-pictures.ts";
+import {
   cleanupTask,
   deleteObjectsTask,
   deletionDatesTask,
@@ -415,6 +420,14 @@ export function createTaskList(deps: TaskDependencies): TaskList {
       deps.storage ?? null,
     ),
     "announcements:cleanup_pictures": cleanupAnnouncementPicturesTask(deps.db),
+    // Pictures in governing documents and minutes (P3.28 part C).
+    "documents:process_picture": processDocumentPictureTask({
+      db: deps.db,
+      storage: deps.storage ?? null,
+      scanner: deps.scanner ?? null,
+    }),
+    "documents:delete_picture_objects": deleteDocumentPictureObjectsTask(deps.storage ?? null),
+    "documents:cleanup_pictures": cleanupDocumentPicturesTask(deps.db),
     "sizes:retention": sizesRetentionTask(deps.db),
     "test_server:retention": testServerRetentionTask(deps.db),
     "support_cases:retention": supportCasesRetentionTask(deps.db),
@@ -525,7 +538,8 @@ function notificationTasks(deps: TaskDependencies): TaskList {
  * grace period reminders) hourly at :11; abandoned document uploads (P2.2)
  * hourly at :29 and abandoned picture uploads (P3.3) at :31; documents' deletion dates daily at 03:23 UTC; scheduled
  * announcements (P2.3) every minute, and pictures that no announcement has
- * had for a day (P3.28) daily at 03:21 UTC; the operators' messages to the clubs
+ * had for a day (P3.28) daily at 03:21 UTC, those no document or minutes has
+ * had at 03:27; the operators' messages to the clubs
  * (P3.26): the reminder after a day, hourly, and deletion after 24 months; duty shift reminders (P2.6) every 15
  * minutes, the day before; the clothing sizes' question (P2.11) daily at
  * 08:13 UTC in the clubs' check months, and the sizes of people who left
@@ -611,6 +625,7 @@ export const crontab = [
   "33 * * * * public_pages:cleanup ?max=1",
   "19 3 * * * training:cleanup_pictures ?fill=2d",
   "21 3 * * * announcements:cleanup_pictures ?fill=2d",
+  "27 3 * * * documents:cleanup_pictures ?fill=2d",
   "57 3 * * * forum:retention ?fill=2d",
   "23 * * * * forum:waiting ?fill=1h",
   "52 3 * * * forum:memberships ?fill=2d",

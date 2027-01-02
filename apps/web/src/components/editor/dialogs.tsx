@@ -4,6 +4,7 @@
 // picture. They stand outside the form in the page, so that nothing in them
 // is sent with it, counts as a change in it or sends it.
 
+import { shownAddress, variableAddress } from "@laganda/editor/document";
 import { linkAddress } from "@laganda/editor/links";
 import { type FormEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -79,16 +80,19 @@ const Problem = ({ children }: { children: string | null }) => (
 
 export function LinkDialog({
   link,
+  variables,
   texts,
   onClose,
   onDone,
 }: {
   link: { href: string; text: string };
+  /** A letter's placeholders, one of which can be the address. */
+  variables?: Readonly<Record<string, string>> | undefined;
   texts: EditorTexts;
   onClose: () => void;
   onDone: (href: string | null, text: string) => void;
 }) {
-  const [address, setAddress] = useState(link.href.replace(/^mailto:/, ""));
+  const [address, setAddress] = useState(shownAddress(link.href).replace(/^mailto:/, ""));
   const [words, setWords] = useState(link.text);
   const [wrong, setWrong] = useState(false);
   return (
@@ -97,7 +101,7 @@ export function LinkDialog({
       testId="editor-link-dialog"
       onClose={onClose}
       onSubmit={() => {
-        const href = linkAddress(address);
+        const href = variableAddress(address, variables) ?? linkAddress(address);
         if (href) onDone(href, words.trim() || address.trim());
         else setWrong(true);
       }}

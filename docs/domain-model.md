@@ -2025,6 +2025,23 @@ signed). Endpoints: `PUT .../documents/:documentId/versions/:versionId/signers`,
 `POST .../signatures` (MFA, recent login), `GET .../signature-page` and
 `GET /me/signature-requests`.
 
+Pictures in the texts (P3.28 part C, migration 0245): `document_pictures`
+holds those of governing documents and of meetings' minutes,
+`![description](picture:<id>)`; `status` (`uploading`, `processing`, `ready`,
+`failed`), `document_id`, `activity_id` or `event_id` (whose text has it: the
+document, the meeting or both; none until it is saved), `uploaded_by_person_id`
+and `unused_since`. Whether a text has it is asked of the texts
+(`app.document_picture_used`): any version of the document, any item of the
+meeting, so an adopted version keeps its pictures. Deleted a day after no text
+has it by `documents:cleanup_pictures`, and its files by a trigger's event. A
+text can have its own pictures, its writer's new ones and, for minutes, the
+meeting's: at most 30 in a document and in an agenda. Their links come with
+the text to whoever reads it, from no other place. Endpoints:
+`POST /clubs/:clubId/document-pictures`,
+`POST /activities/:activityId/agenda/pictures`,
+`POST /events/:eventId/agenda/pictures` and
+`POST /clubs/:clubId/document-pictures/:pictureId/uploaded`. Record history.
+
 ### Meetings and tasks (P2.4 part B, ADR 0049, ADR 0052)
 Club-owned tables (tenant RLS, record history; migration 0046):
 
@@ -2032,7 +2049,8 @@ Club-owned tables (tenant RLS, record history; migration 0046):
   JSON); the country pack's defaults are not stored.
 - `meeting_agenda_items`: an activity's or an event's (exactly one),
   `position`, `title`, `presenter_person_id`, `duration_minutes`,
-  `minutes` (Markdown); `meeting_decisions` (per item, in order) and
+  `minutes` (Markdown, with pictures: `document_pictures` above);
+  `meeting_decisions` (per item, in order) and
   `agenda_item_documents` (papers, read like a notice's documents).
 - `meeting_minutes`: the governing document a meeting's minutes were
   assembled into (one per meeting).
@@ -2725,6 +2743,9 @@ at `/c/<slug>`. All tables are the club's, with row-level security.
 - `public_post_mentions`: who a text mentions. The text holds `@{token}`; the
   name is written when somebody reads it. `public_picture_people`: who is in a
   picture.
+- Pictures in the text about the club (P3.28 part C) are of its published
+  posts, by ID; `app.public_text_pictures` answers at every reading which of
+  them a visitor may see now.
 - Pictures in a post's text (P3.28 part B) are its `public_pictures`, by ID
   and without a description: what a picture shows is said by the picture, so
   nothing about it is left in the text when it goes. `withPicturesOf` takes

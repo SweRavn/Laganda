@@ -264,6 +264,10 @@ describe("tenant isolation of club-owned tables", () => {
       await tx.execute(sql`
         INSERT INTO announcement_pictures (club_id, announcement_id, content_type, size, unused_since)
         SELECT club_id, id, 'image/png', 1, NULL FROM announcements WHERE club_id = ${a.id} LIMIT 1`);
+      // A picture for a governing document's text (P3.28 part C).
+      await tx.execute(sql`
+        INSERT INTO document_pictures (club_id, uploaded_by_person_id, content_type, size)
+        VALUES (${a.id}, ${member.id}, 'image/png', 1)`);
       // Meetings and tasks (P2.4 part B): the event's agenda with a decision,
       // a paper and an action item, its minutes, and a template.
       await tx.execute(sql`
