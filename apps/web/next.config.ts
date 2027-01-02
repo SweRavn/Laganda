@@ -3,7 +3,8 @@ import { loadEnvFiles } from "@laganda/server-kit/env";
 import type { NextConfig } from "next";
 import { PHASE_DEVELOPMENT_SERVER, PHASE_PRODUCTION_SERVER } from "next/constants.js";
 
-import { SECURITY_HEADERS } from "./src/server/security-headers.ts";
+import { SITE_PREVIEW_SOURCE } from "./src/server/public-path.ts";
+import { FRAMED_HEADERS, SECURITY_HEADERS } from "./src/server/security-headers.ts";
 
 // Development: the repository's .env.local (pnpm dev). In production the
 // environment comes from the deployment.
@@ -109,7 +110,11 @@ const config: NextConfig = {
     ]);
   },
   headers() {
-    return Promise.resolve([{ source: "/:path*", headers: [...SECURITY_HEADERS] }]);
+    // The last that matches decides: one page may be framed, by this site only.
+    return Promise.resolve([
+      { source: "/:path*", headers: [...SECURITY_HEADERS] },
+      { source: SITE_PREVIEW_SOURCE, headers: [...FRAMED_HEADERS] },
+    ]);
   },
 };
 

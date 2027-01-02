@@ -3978,6 +3978,7 @@ export const USE_CONTROLS: readonly string[] = [
   "site-on",
   "site-posts",
   "site-preview",
+  "site-preview-frame",
   "site-turn-off",
   "site-turn-on",
   "site-will-show",

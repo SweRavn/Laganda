@@ -919,7 +919,10 @@ on the server. What an attacker reaches, by what they have taken over:
   only with the nonce (`'strict-dynamic'`) or, for the build's own style
   sheets, with their SHA-256 checksum, no `unsafe-inline` or
   `unsafe-eval`, Trusted Types for DOM script sinks, `frame-ancestors 'none'`
-  (except for explicit embeds, later), `object-src 'none'`, `base-uri 'none'`,
+  (except for explicit embeds, later, and for one page that only this site
+  may frame, `'self'`: the preview of a club's public page inside its
+  settings, signed in, inert and without forms; ADR 0077, amendment of
+  2027-01-02), `object-src 'none'`, `base-uri 'none'`,
   `form-action` limited to the site and the identity provider. Also
   `X-Frame-Options`, `nosniff`, `Referrer-Policy: same-origin`, COOP/CORP,
   `Permissions-Policy` and HSTS. `next dev` alone relaxes the policy (eval,

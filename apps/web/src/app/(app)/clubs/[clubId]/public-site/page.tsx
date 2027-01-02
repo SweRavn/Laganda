@@ -1,19 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// "Webbplats" (P3.11, ADR 0077): the club's public page on and off, its look
-// and content, what teams may show, contacts, and beside it the page as it
-// will be, from the same code as the page itself.
-import {
-  type AssessedFunction,
-  PUBLIC_ABOUT_MAX,
-  PUBLIC_ABOUT_PICTURES_MAX,
-  PUBLIC_POST_APPROVAL,
-  PUBLIC_SQUADS,
-  squadsFunction,
-  widensSquads,
-} from "@laganda/shared";
-import { foldClass, LinkButton, RowLink, TextLink } from "@laganda/ui/links";
-import { forbidden } from "next/navigation";
-import { getLocale, getTranslations } from "next-intl/server";
+// "Webbplats" (P3.11, ADR 0077): the club's public page on and off, the
+// board's decision to ask for names, where its look is chosen, who reads the
+// teams' posts first, and whether search engines may list it. Its content,
+// what teams may show and the contacts are parts of their own (sections.ts);
+// the page as it will be is beside them all (layout.tsx).
+import { PUBLIC_POST_APPROVAL } from "@laganda/shared";
+import { LinkButton, TextLink } from "@laganda/ui/links";
+import { getTranslations } from "next-intl/server";
 
 import {
   ActionForm,
@@ -23,26 +16,21 @@ import {
 } from "../../../../../components/action-form.tsx";
 import { Copy } from "../../../../../components/copy.tsx";
 import { AssessmentGate } from "../../../../../components/data-protection.tsx";
-import { DragRows } from "../../../../../components/drag-rows.tsx";
-import { EditorTexts } from "../../../../../components/editor/editor-texts.tsx";
-import { TextEditor } from "../../../../../components/editor/text-editor.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
-import { PublicFrame, PublicHome } from "../../../../../components/public-site.tsx";
-import { roleName } from "../../../../../components/roles.ts";
+import {
+  AskedToWrite,
+  sectionClass,
+  siteManager,
+} from "../../../../../components/public-site-settings.tsx";
 import { TapChoice } from "../../../../../components/tap-choice.tsx";
 import {
   getClubPrivacy,
-  getClubRolesIfAllowed,
-  getMyClubs,
-  getMyPermissions,
   getPrivacyAssessments,
   getPublicContactSettings,
-  getPublicSitePreview,
   getPublicSiteSettings,
 } from "../../../../../server/data.ts";
 import { siteUrl } from "../../../../../server/http.ts";
-import { availableGroupItems } from "../../../../../server/public-items.ts";
 import { publicPath } from "../../../../../server/public-path.ts";
 
 type Props = {
@@ -54,26 +42,18 @@ export async function generateMetadata() {
   return { title: (await getTranslations())("publicSiteAdmin.title") };
 }
 
-const sectionClass = "space-y-3 rounded-lg border border-border bg-raised p-4";
-
 export default async function PublicSiteSettingsPage({ params, searchParams }: Props) {
   const [{ clubId }, query] = await Promise.all([params, searchParams]);
-  const [t, tAll, locale, permissions] = await Promise.all([
+  const [t, tAll, has] = await Promise.all([
     getTranslations("publicSiteAdmin"),
     getTranslations(),
-    getLocale(),
-    getMyPermissions(clubId),
+    siteManager(clubId),
   ]);
-  const has = (p: string) => (permissions.permissions as readonly string[]).includes(p);
-  if (!has("club.public_pages.manage")) forbidden();
-  const [settings, preview, contacts, roles, assessments] = await Promise.all([
+  const [settings, contacts, assessments] = await Promise.all([
     getPublicSiteSettings(clubId),
-    getPublicSitePreview(clubId),
     getPublicContactSettings(clubId),
-    getClubRolesIfAllowed(clubId),
     getPrivacyAssessments(clubId),
   ]);
-  const mine = (await getMyClubs()).clubs.find((c) => c.club.id === clubId);
   const mayDecide = has("club.settings.update");
   const asked =
     settings.purposesNotAsked.length > 0 && mayDecide
@@ -81,538 +61,183 @@ export default async function PublicSiteSettingsPage({ params, searchParams }: P
       : [];
   const address = publicPath(settings.slug);
   const club = <input type="hidden" name="clubId" value={clubId} />;
-  const groupItems = availableGroupItems();
   const shownBlocks = settings.blocks.filter((b) => b.shown);
-  const shownGroups = settings.groups.filter((g) => g.shown);
-  const groupName = (id: string | null) => settings.groups.find((g) => g.id === id)?.name ?? null;
-  const roleItems = roles?.items ?? [];
-  // Assessments (P3.31 part B): asked for before more is shown, never in the way.
-  const statusOf = (fn: AssessedFunction | null) =>
-    assessments.items.find((a) => a.function === fn);
-  const cleared = (fn: AssessedFunction) => statusOf(fn)?.cleared ?? false;
-  const askedToWrite = (fn: AssessedFunction | null) =>
-    fn && statusOf(fn)?.asked ? (
-      <p className="text-sm" data-testid={`asked-${fn}`}>
-        {tAll("dataProtection.assessments.askedWhat")}{" "}
-        <TextLink href={`/clubs/${clubId}/data-protection/assessments/${fn}`}>
-          {tAll("dataProtection.assessments.write")}
-        </TextLink>
-      </p>
-    ) : null;
+  const assessed = assessments.items.find((a) => a.function === "public_page")?.cleared ?? false;
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-2">
+    <>
+      {/* Across both columns; below it the settings, and beside them the page as it will be (layout.tsx). */}
+      <div className="col-span-full min-w-0 space-y-2">
         <PageHeading helpTopic="public-site.club">{t("title")}</PageHeading>
         <p className="max-w-prose text-muted">{t("intro")}</p>
         <FormError code={query.error} />
         {query.decided ? <Notice>{tAll("privacy.decisionRecorded")}</Notice> : null}
       </div>
-      <div className="grid items-start gap-6 xl:grid-cols-2">
-        <div className="min-w-0 space-y-6">
-          <section aria-labelledby="site-on" className={sectionClass} data-testid="site-on">
-            <h2 id="site-on" className="text-lg font-semibold">
-              {settings.on ? t("on.title") : t("off.title")}
-            </h2>
-            {settings.on ? (
-              <p>
-                <TextLink href={address} className="break-all" data-testid="site-link">
-                  {address}
-                </TextLink>{" "}
-                <Copy text={siteUrl(address)} what={tAll("forms.address")} />
-              </p>
-            ) : (
-              <>
-                <p className="text-sm">{t("off.text")}</p>
-                <ul className="list-disc space-y-1 pl-6 text-sm" data-testid="site-will-show">
-                  {shownBlocks.map((b) => (
-                    <li key={b.key}>{t(`blockHints.${b.key}`)}</li>
-                  ))}
-                  <li>
-                    {t("off.people", {
-                      squads: settings.squads,
-                      contacts: contacts.items.length > 0 ? "yes" : "no",
-                    })}
-                  </li>
-                </ul>
-              </>
-            )}
-            {!settings.on && !cleared("public_page") ? (
-              <AssessmentGate
-                clubId={clubId}
-                fn="public_page"
-                action="public-site-turn"
-                name="on"
-                value="true"
-                label={tAll("dataProtection.assessments.gate.turnOn")}
-              >
-                {club}
-              </AssessmentGate>
-            ) : (
-              <ActionForm action="public-site-turn">
-                {club}
-                <button
-                  type="submit"
-                  name="on"
-                  value={settings.on ? "false" : "true"}
-                  className={settings.on ? secondaryButtonClass : buttonClass}
-                  data-testid={settings.on ? "site-turn-off" : "site-turn-on"}
-                >
-                  {settings.on ? t("on.button") : t("off.button")}
-                </button>
-              </ActionForm>
-            )}
-            {askedToWrite("public_page")}
-            {settings.on ? <p className="text-sm text-muted">{t("on.hint")}</p> : null}
-          </section>
-
-          {settings.purposesNotAsked.length > 0 ? (
-            <section
-              aria-labelledby="site-consents"
-              className={sectionClass}
-              data-testid="site-consents"
+      <div className="min-w-0 space-y-6">
+        <section aria-labelledby="site-on" className={sectionClass} data-testid="site-on">
+          <h2 id="site-on" className="text-lg font-semibold">
+            {settings.on ? t("on.title") : t("off.title")}
+          </h2>
+          {settings.on ? (
+            <p>
+              <TextLink href={address} className="break-all" data-testid="site-link">
+                {address}
+              </TextLink>{" "}
+              <Copy text={siteUrl(address)} what={tAll("forms.address")} />
+            </p>
+          ) : (
+            <>
+              <p className="text-sm">{t("off.text")}</p>
+              <ul className="list-disc space-y-1 pl-6 text-sm" data-testid="site-will-show">
+                {shownBlocks.map((b) => (
+                  <li key={b.key}>{t(`blockHints.${b.key}`)}</li>
+                ))}
+                <li>
+                  {t("off.people", {
+                    squads: settings.squads,
+                    contacts: contacts.items.length > 0 ? "yes" : "no",
+                  })}
+                </li>
+              </ul>
+            </>
+          )}
+          {!settings.on && !assessed ? (
+            <AssessmentGate
+              clubId={clubId}
+              fn="public_page"
+              action="public-site-turn"
+              name="on"
+              value="true"
+              label={tAll("dataProtection.assessments.gate.turnOn")}
             >
-              <h2 id="site-consents" className="text-lg font-semibold">
-                {t("consents.title")}
-              </h2>
-              <p className="text-sm">{t("consents.text")}</p>
-              {mayDecide ? (
-                <ActionForm action="record-decision" className="space-y-3">
-                  {club}
-                  <input type="hidden" name="change.consent_purposes" value="on" />
-                  {[...new Set([...asked, ...settings.purposesNotAsked])].map((p) => (
-                    <input key={p} type="hidden" name="value.consent_purposes" value={p} />
-                  ))}
-                  <div className="grid gap-2 sm:grid-cols-3">
-                    <label className="block space-y-1 text-sm">
-                      <span>{tAll("privacy.body")}</span>
-                      <select name="body" className={inputClass} defaultValue="board">
-                        {(["board", "annual_meeting", "extra_meeting"] as const).map((b) => (
-                          <option key={b} value={b}>
-                            {tAll(`privacy.bodies.${b}`)}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <label className="block space-y-1 text-sm">
-                      <span>{tAll("privacy.decidedOn")}</span>
-                      <input type="date" name="decidedOn" required className={inputClass} />
-                    </label>
-                    <label className="block space-y-1 text-sm">
-                      <span>{tAll("privacy.reference")}</span>
-                      <input name="reference" required maxLength={200} className={inputClass} />
-                    </label>
-                  </div>
-                  <button type="submit" className={buttonClass} data-testid="site-decide">
-                    {t("consents.button")}
-                  </button>
-                </ActionForm>
-              ) : (
-                <p className="text-sm text-muted">{t("consents.askManager")}</p>
-              )}
-            </section>
-          ) : null}
-
-          <section aria-labelledby="site-look" className={sectionClass}>
-            <h2 id="site-look" className="text-lg font-semibold">
-              {t("look.title")}
-            </h2>
-            {/* The colours, the header and the logo are the club's look, on every page (ADR 0092). */}
-            <p className="text-sm">{t("look.shared")}</p>
-            {mayDecide ? (
-              <p>
-                <LinkButton href={`/clubs/${clubId}/look`}>{tAll("clubLook.title")}</LinkButton>
-              </p>
-            ) : (
-              <p className="text-sm text-muted">{t("look.askManager")}</p>
-            )}
-          </section>
-
-          <section aria-labelledby="site-content" className={sectionClass}>
-            <h2 id="site-content" className="text-lg font-semibold">
-              {t("content.title")}
-            </h2>
-            <ActionForm action="public-site-about" className="space-y-2">
               {club}
-              <EditorTexts
-                pictures={{
-                  // Only those of its posts, which say who can be recognised (ADR 0077).
-                  upload: null,
-                  max: PUBLIC_ABOUT_PICTURES_MAX,
-                  rule: t("content.aboutPictures"),
-                  // The page's own address when it is on: a signed link is half a kilobyte.
-                  known: settings.aboutPictures.map((p) => ({
-                    id: p.id,
-                    alt: p.alt,
-                    src: settings.turnedOnAt ? `${address}/media/${p.id}/480` : p.url,
-                  })),
-                }}
+            </AssessmentGate>
+          ) : (
+            <ActionForm action="public-site-turn">
+              {club}
+              <button
+                type="submit"
+                name="on"
+                value={settings.on ? "false" : "true"}
+                className={settings.on ? secondaryButtonClass : buttonClass}
+                data-testid={settings.on ? "site-turn-off" : "site-turn-on"}
               >
-                <TextEditor
-                  name="about"
-                  label={t("content.about")}
-                  rows={5}
-                  maxLength={PUBLIC_ABOUT_MAX}
-                  defaultValue={settings.about ?? ""}
-                  headings
-                  pictures
-                  load="focus"
-                  testId="site-about"
-                  className={inputClass}
-                />
-              </EditorTexts>
-              <button type="submit" className={buttonClass} data-testid="site-about-save">
-                {t("content.saveAbout")}
+                {settings.on ? t("on.button") : t("off.button")}
               </button>
             </ActionForm>
-            <p className="text-sm text-muted">{t("content.order")}</p>
-            <ActionForm action="public-site-blocks" testId="site-blocks">
-              {club}
-              <DragRows>
-                {settings.blocks.map((b, i) => (
-                  <li
-                    key={b.key}
-                    // Sponsors stay last (P3.12).
-                    draggable={b.key !== "sponsors"}
-                    className="flex flex-wrap items-center gap-2 bg-raised px-3 py-2"
-                    data-testid={`block-row-${b.key}`}
-                  >
-                    <input type="hidden" name="block" value={`${b.key}:${b.shown}`} />
-                    <span className="min-w-0 flex-1">{t(`blocks.${b.key}`)}</span>
-                    <button
-                      type="submit"
-                      name="up"
-                      value={i}
-                      disabled={i === 0 || b.key === "sponsors"}
-                      aria-label={t("content.up", { block: t(`blocks.${b.key}`) })}
-                      className={`${secondaryButtonClass} disabled:opacity-40`}
-                    >
-                      ↑
-                    </button>
-                    <button
-                      type="submit"
-                      name="down"
-                      value={i}
-                      disabled={
-                        b.key === "sponsors" ||
-                        (settings.blocks[i + 1]?.key ?? "sponsors") === "sponsors"
-                      }
-                      aria-label={t("content.down", { block: t(`blocks.${b.key}`) })}
-                      className={`${secondaryButtonClass} disabled:opacity-40`}
-                    >
-                      ↓
-                    </button>
-                    <TapChoice
-                      name="toggle"
-                      value={String(i)}
-                      chosen={b.shown}
-                      testId={`block-toggle-${b.key}`}
-                    >
-                      {b.shown ? t("shown") : t("hidden")}
-                    </TapChoice>
-                  </li>
-                ))}
-              </DragRows>
-            </ActionForm>
-          </section>
+          )}
+          <AskedToWrite clubId={clubId} fn="public_page" assessments={assessments.items} />
+          {settings.on ? <p className="text-sm text-muted">{t("on.hint")}</p> : null}
+        </section>
 
-          <section aria-labelledby="site-teams" className={sectionClass}>
-            <h2 id="site-teams" className="text-lg font-semibold">
-              {t("teams.title")}
+        {settings.purposesNotAsked.length > 0 ? (
+          <section
+            aria-labelledby="site-consents"
+            className={sectionClass}
+            data-testid="site-consents"
+          >
+            <h2 id="site-consents" className="text-lg font-semibold">
+              {t("consents.title")}
             </h2>
-            <p className="text-sm">{t("teams.text")}</p>
-            <ul className="divide-y divide-border">
-              {groupItems.map((item) => {
-                const on = settings.groupItems.includes(item);
-                return (
-                  <li key={item} className="flex flex-wrap items-center gap-3 py-2">
-                    <div className="min-w-0 flex-1">
-                      <p>{t(`items.${item}.name`)}</p>
-                      <p className="text-sm text-muted">{t(`items.${item}.hint`)}</p>
-                    </div>
-                    <ActionForm action="public-site-group-item">
-                      {club}
-                      {settings.groupItems.map((i) => (
-                        <input key={i} type="hidden" name="current" value={i} />
-                      ))}
-                      <input type="hidden" name="item" value={item} />
-                      <TapChoice
-                        name="on"
-                        value={on ? "false" : "true"}
-                        chosen={on}
-                        testId={`allow-${item}`}
-                      >
-                        {on ? t("teams.allowed") : t("teams.notAllowed")}
-                      </TapChoice>
-                    </ActionForm>
-                  </li>
-                );
-              })}
-            </ul>
-            <h3 className="font-medium">{t("squads.title")}</h3>
-            <p className="text-sm">{t("squads.text")}</p>
-            <ActionForm action="public-site-squads" className="flex flex-wrap gap-2">
-              {club}
-              {PUBLIC_SQUADS.filter((value) => {
-                const fn = squadsFunction(value);
-                return !fn || !widensSquads(settings.squads, value) || cleared(fn);
-              }).map((value) => (
-                <TapChoice
-                  key={value}
-                  name="squads"
-                  value={value}
-                  chosen={settings.squads === value}
-                  testId={`squads-${value}`}
-                >
-                  {t(`squads.${value}`)}
-                </TapChoice>
-              ))}
-            </ActionForm>
-            {PUBLIC_SQUADS.map((value) => {
-              // More people than now, and nobody has assessed it: the reason first.
-              const fn = squadsFunction(value);
-              return fn && widensSquads(settings.squads, value) && !cleared(fn) ? (
-                <details key={value} data-testid={`squads-gate-${value}`}>
-                  <summary className={foldClass}>{t(`squads.${value}`)}</summary>
-                  <AssessmentGate
-                    clubId={clubId}
-                    fn={fn}
-                    action="public-site-squads"
-                    name="squads"
-                    value={value}
-                    label={tAll(
-                      `dataProtection.assessments.gate.squads.${fn === "public_squads" ? "adults" : "all"}`,
-                    )}
-                  >
-                    {club}
-                  </AssessmentGate>
-                </details>
-              ) : null;
-            })}
-            {askedToWrite(squadsFunction(settings.squads))}
-            {settings.squads === "all" ? (
-              <p className="rounded-md bg-notice px-3 py-2 text-sm text-notice-fg">
-                {t("squads.allWarning")}
-              </p>
-            ) : null}
-            <h3 className="font-medium">{t("teams.groups")}</h3>
-            {settings.groups.length === 0 ? (
-              <p className="text-sm text-muted">{t("teams.noGroups")}</p>
-            ) : (
-              <ul className="divide-y divide-border">
-                {settings.groups.map((g) => (
-                  <li key={g.id} className="flex flex-wrap items-center gap-3 py-2">
-                    <RowLink href={`/groups/${g.id}/public-page`} className="min-w-0 flex-1">
-                      {g.name}
-                    </RowLink>
-                    <ActionForm action="public-mark">
-                      {club}
-                      <input type="hidden" name="item" value="groups" />
-                      <input type="hidden" name="sourceId" value={g.id} />
-                      <TapChoice
-                        name="on"
-                        value={g.shown ? "false" : "true"}
-                        chosen={g.shown}
-                        testId={`group-shown-${g.slug}`}
-                      >
-                        {g.shown ? t("shown") : t("hidden")}
-                      </TapChoice>
-                    </ActionForm>
-                  </li>
+            <p className="text-sm">{t("consents.text")}</p>
+            {mayDecide ? (
+              <ActionForm action="record-decision" className="space-y-3">
+                {club}
+                <input type="hidden" name="change.consent_purposes" value="on" />
+                {[...new Set([...asked, ...settings.purposesNotAsked])].map((p) => (
+                  <input key={p} type="hidden" name="value.consent_purposes" value={p} />
                 ))}
-              </ul>
-            )}
-          </section>
-
-          <section aria-labelledby="site-posts" className={sectionClass} data-testid="site-posts">
-            <h2 id="site-posts" className="text-lg font-semibold">
-              {t("posts.title")}
-            </h2>
-            {has("club.public_posts.publish") ? (
-              <>
-                <p className="text-sm">{t("posts.text")}</p>
-                <p>
-                  <LinkButton href={`/clubs/${clubId}/public-posts`}>{t("posts.open")}</LinkButton>
-                </p>
-              </>
-            ) : null}
-            <h3 className="font-medium">{t("posts.approval")}</h3>
-            <p className="text-sm">{t("posts.approvalText")}</p>
-            <ActionForm action="public-site-approval" className="flex flex-wrap gap-2">
-              {club}
-              {PUBLIC_POST_APPROVAL.map((value) => (
-                <TapChoice
-                  key={value}
-                  name="postApproval"
-                  value={value}
-                  chosen={settings.postApproval === value}
-                  testId={`approval-${value}`}
-                >
-                  {t(`posts.${value}`)}
-                </TapChoice>
-              ))}
-            </ActionForm>
-          </section>
-
-          <section aria-labelledby="site-contacts" className={sectionClass}>
-            <h2 id="site-contacts" className="text-lg font-semibold">
-              {t("contacts.title")}
-            </h2>
-            <p className="text-sm">{t("contacts.text")}</p>
-            {contacts.items.length > 0 ? (
-              <ul className="divide-y divide-border">
-                {contacts.items.map((c) => (
-                  <li
-                    key={c.id}
-                    className="flex flex-wrap items-center gap-3 py-2"
-                    data-testid="contact-row"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <p>
-                        {c.label ??
-                          (c.role
-                            ? roleName(tAll, locale, {
-                                scope: c.groupId ? "group" : "club",
-                                templateKey: c.role.key,
-                                names: c.role.names,
-                              })
-                            : "")}
-                        {groupName(c.groupId) ? (
-                          <span className="text-muted"> · {groupName(c.groupId)}</span>
-                        ) : null}
-                      </p>
-                      <p className="text-sm break-words text-muted">
-                        {[c.email, c.phone].filter(Boolean).join(" · ")}
-                      </p>
-                    </div>
-                    <ActionForm action="public-contact-remove">
-                      {club}
-                      <input type="hidden" name="contactId" value={c.id} />
-                      <button type="submit" className={secondaryButtonClass}>
-                        {t("contacts.remove")}
-                      </button>
-                    </ActionForm>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            <ActionForm action="public-contact-add" className="space-y-3" testId="contact-add">
-              {club}
-              <input
-                type="hidden"
-                name="position"
-                value={Math.max(0, ...contacts.items.map((c) => c.position)) + 1}
-              />
-              <div className="grid gap-3 sm:grid-cols-2">
-                {roleItems.length > 0 ? (
+                <div className="grid gap-2 sm:grid-cols-3">
                   <label className="block space-y-1 text-sm">
-                    <span>{t("contacts.role")}</span>
-                    <select name="roleId" defaultValue="" className={inputClass}>
-                      <option value="">{t("contacts.noRole")}</option>
-                      {(["club", "group"] as const).map((scope) => (
-                        <optgroup key={scope} label={t(`contacts.scopes.${scope}`)}>
-                          {roleItems
-                            .filter((r) => r.scope === scope)
-                            .map((r) => (
-                              <option key={r.id} value={r.id}>
-                                {roleName(tAll, locale, r)}
-                              </option>
-                            ))}
-                        </optgroup>
+                    <span>{tAll("privacy.body")}</span>
+                    <select name="body" className={inputClass} defaultValue="board">
+                      {(["board", "annual_meeting", "extra_meeting"] as const).map((b) => (
+                        <option key={b} value={b}>
+                          {tAll(`privacy.bodies.${b}`)}
+                        </option>
                       ))}
                     </select>
                   </label>
-                ) : null}
-                <label className="block space-y-1 text-sm">
-                  <span>{t("contacts.label")}</span>
-                  <input
-                    name="label"
-                    maxLength={60}
-                    className={inputClass}
-                    data-testid="contact-label"
-                  />
-                </label>
-                <label className="block space-y-1 text-sm">
-                  <span>{t("contacts.group")}</span>
-                  <select name="groupId" defaultValue="" className={inputClass}>
-                    <option value="">{t("contacts.wholeClub")}</option>
-                    {shownGroups.map((g) => (
-                      <option key={g.id} value={g.id}>
-                        {g.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="block space-y-1 text-sm">
-                  <span>{t("contacts.email")}</span>
-                  <input
-                    type="email"
-                    name="email"
-                    maxLength={254}
-                    className={inputClass}
-                    data-testid="contact-email"
-                  />
-                </label>
-                <label className="block space-y-1 text-sm">
-                  <span>{t("contacts.phone")}</span>
-                  <input type="tel" name="phone" maxLength={30} className={inputClass} />
-                </label>
-              </div>
-              <button type="submit" className={buttonClass} data-testid="contact-save">
-                {t("contacts.add")}
-              </button>
-            </ActionForm>
-          </section>
-
-          <section aria-labelledby="site-search" className={sectionClass}>
-            <h2 id="site-search" className="text-lg font-semibold">
-              {t("search.title")}
-            </h2>
-            <p className="text-sm">{t("search.text")}</p>
-            <ActionForm action="public-site-indexed" className="flex flex-wrap gap-2">
-              {club}
-              <TapChoice name="on" value="true" chosen={settings.indexed} testId="indexed-on">
-                {t("search.yes")}
-              </TapChoice>
-              <TapChoice name="on" value="false" chosen={!settings.indexed} testId="indexed-off">
-                {t("search.no")}
-              </TapChoice>
-            </ActionForm>
-          </section>
-        </div>
-
-        <section className="min-w-0 space-y-2 xl:sticky xl:top-4" data-testid="site-preview">
-          <h2 id="site-preview" className="text-lg font-semibold">
-            {t("preview.title")}
-          </h2>
-          {preview ? (
-            <>
-              <p className="text-sm text-muted">{t("preview.text")}</p>
-              <div
-                className="max-h-[80vh] overflow-auto rounded-lg border border-border"
-                role="region"
-                aria-labelledby="site-preview"
-                tabIndex={0}
-              >
-                {/* Read, not used: its links lead to a page that may be off. */}
-                <div inert>
-                  <PublicFrame
-                    site={preview}
-                    links={(page) => publicPath(settings.slug, page)}
-                    logoUrl={settings.logoUrl}
-                    headerUrl={mine?.club.look?.headerPicture?.large}
-                    preview
-                  >
-                    <PublicHome site={preview} links={(page) => publicPath(settings.slug, page)} />
-                  </PublicFrame>
+                  <label className="block space-y-1 text-sm">
+                    <span>{tAll("privacy.decidedOn")}</span>
+                    <input type="date" name="decidedOn" required className={inputClass} />
+                  </label>
+                  <label className="block space-y-1 text-sm">
+                    <span>{tAll("privacy.reference")}</span>
+                    <input name="reference" required maxLength={200} className={inputClass} />
+                  </label>
                 </div>
-              </div>
-            </>
+                <button type="submit" className={buttonClass} data-testid="site-decide">
+                  {t("consents.button")}
+                </button>
+              </ActionForm>
+            ) : (
+              <p className="text-sm text-muted">{t("consents.askManager")}</p>
+            )}
+          </section>
+        ) : null}
+
+        <section aria-labelledby="site-look" className={sectionClass}>
+          <h2 id="site-look" className="text-lg font-semibold">
+            {t("look.title")}
+          </h2>
+          {/* The colours, the header and the logo are the club's look, on every page (ADR 0092). */}
+          <p className="text-sm">{t("look.shared")}</p>
+          {mayDecide ? (
+            <p>
+              <LinkButton href={`/clubs/${clubId}/look`}>{tAll("clubLook.title")}</LinkButton>
+            </p>
           ) : (
-            <p className="text-sm text-muted">{t("preview.none")}</p>
+            <p className="text-sm text-muted">{t("look.askManager")}</p>
           )}
         </section>
+
+        <section aria-labelledby="site-posts" className={sectionClass} data-testid="site-posts">
+          <h2 id="site-posts" className="text-lg font-semibold">
+            {t("posts.title")}
+          </h2>
+          {has("club.public_posts.publish") ? (
+            <>
+              <p className="text-sm">{t("posts.text")}</p>
+              <p>
+                <LinkButton href={`/clubs/${clubId}/public-posts`}>{t("posts.open")}</LinkButton>
+              </p>
+            </>
+          ) : null}
+          <h3 className="font-medium">{t("posts.approval")}</h3>
+          <p className="text-sm">{t("posts.approvalText")}</p>
+          <ActionForm action="public-site-approval" className="flex flex-wrap gap-2">
+            {club}
+            {PUBLIC_POST_APPROVAL.map((value) => (
+              <TapChoice
+                key={value}
+                name="postApproval"
+                value={value}
+                chosen={settings.postApproval === value}
+                testId={`approval-${value}`}
+              >
+                {t(`posts.${value}`)}
+              </TapChoice>
+            ))}
+          </ActionForm>
+        </section>
+
+        <section aria-labelledby="site-search" className={sectionClass}>
+          <h2 id="site-search" className="text-lg font-semibold">
+            {t("search.title")}
+          </h2>
+          <p className="text-sm">{t("search.text")}</p>
+          <ActionForm action="public-site-indexed" className="flex flex-wrap gap-2">
+            {club}
+            <TapChoice name="on" value="true" chosen={settings.indexed} testId="indexed-on">
+              {t("search.yes")}
+            </TapChoice>
+            <TapChoice name="on" value="false" chosen={!settings.indexed} testId="indexed-off">
+              {t("search.no")}
+            </TapChoice>
+          </ActionForm>
+        </section>
       </div>
-    </div>
+    </>
   );
 }

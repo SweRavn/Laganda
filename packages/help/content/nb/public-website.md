@@ -4,7 +4,7 @@ title: Slik fungerer klubbens åpne nettside
 summary: Slå på siden, velg hva som vises, vis bare navn på dem som har sagt ja, og fjern noen.
 guides: administrator 60, leader 80
 permissions: club.public_pages.manage, group.public_page.manage
-screens: /clubs/[clubId]/public-site, /groups/[groupId]/public-page
+screens: /clubs/[clubId]/public-site, /clubs/[clubId]/public-site/content, /clubs/[clubId]/public-site/teams, /clubs/[clubId]/public-site/contacts, /groups/[groupId]/public-page
 keywords: hjemmeside, nettsted, offentlig, tropp, logo, samtykke, fjerne navn
 related: club-look, write-for-website, protected-identity, roles
 updated: 2027-01-02
@@ -17,8 +17,8 @@ Nettsiden kan leses av alle på internett, uten innlogging. Den er slått av til
 Du trenger tillatelsen «Administrere klubbens nettside».
 
 1. Åpne «Administrasjon» og deretter «Nettside».
-2. Velg utseende. Farger og logo er [klubbens egne](help:club-look). Skriv noen linjer under «Om klubben».
-3. Se på «Slik ser siden ut». Der er forsiden slik andre kommer til å se den.
+2. Velg utseende. Farger og logo er [klubbens egne](help:club-look). Skriv noen linjer under «Om klubben», på fanen «Innhold».
+3. Se på «Slik ser siden ut». Der er forsiden slik andre kommer til å se den, med det du nettopp har valgt.
 4. Velg «Vis siden for alle».
 
 Teksten kan ha overskrifter, lister, lenker og bilder. Bildene velger du blant dem i klubbens publiserte nyheter, for der står det hvem som er på dem. Trekker noen på et bilde samtykket sitt, forsvinner det også her.
@@ -27,16 +27,16 @@ Med «Steng siden» forsvinner den med en gang. Kommer du til en side som ikke f
 
 ## Hva vises? {#shown}
 
-Siden fylles med det som allerede finnes i {product}. Under «Innhold» velger du deler og rekkefølge. Til å begynne med vises teksten om klubben, lagene og kontaktene. Arrangementer, ledige plasser og dokumenter legger du til der. Tomme deler vises ikke.
+Siden fylles med det som allerede finnes i {product}. På fanen «Innhold» velger du deler og rekkefølge. Til å begynne med vises teksten om klubben, lagene og kontaktene. Arrangementer, ledige plasser og dokumenter legger du til der. Tomme deler vises ikke.
 
-- **Lag og grupper** vises om du ikke velger dem bort under «Lag på siden».
+- **Lag og grupper** vises om du ikke velger dem bort under «Lag på siden», på fanen «Lagenes sider».
 - **Arrangementer** vises bare om noen har valgt «Vises» på arrangementets side.
 - **Dokumenter** vises bare om de er for «Alle (offentlig, også uten innlogging)».
 - **Nyheter** er det du og lagene skriver. [Slik skriver du for nettsiden](help:write-for-website).
-- **Kontakter** legger du inn selv. Bruk klubbens adresse, ikke noens private.
+- **Kontakter** legger du inn selv, på fanen «Kontakter». Bruk klubbens adresse, ikke noens private.
 - **Sponsorer** vises sist, hvis avtalen sier det. [Slik legger du inn sponsorer](help:sponsors).
 
-Under «Lagenes sider» velger du hva lagene får vise. Deretter bestemmer hvert lag selv.
+På fanen «Lagenes sider» velger du også hva lagene får vise. Deretter bestemmer hvert lag selv.
 
 ## Hvem sine navn vises? {#people}
 

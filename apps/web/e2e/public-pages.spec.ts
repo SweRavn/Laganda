@@ -91,8 +91,29 @@ test("the club's settings: one tap, seen in the preview and on the page", async 
     returnTo: `/clubs/${CLUBS.svk}/public-site`,
     mfa: true,
   });
-  const preview = page.getByTestId("site-preview").getByTestId("public-site");
+  // The page as it will be: a page of its own in a frame, which this site alone may show.
+  const frame = page.getByTestId("site-preview-frame");
+  const preview = frame.contentFrame().getByTestId("public-site");
   await expect(preview).toHaveAttribute("data-look", "bold");
+  const framed = await page.evaluate(async (address) => {
+    const answer = await fetch(address);
+    return {
+      frame: answer.headers.get("x-frame-options"),
+      policy: answer.headers.get("content-security-policy"),
+      text: await answer.text(),
+    };
+  }, `/clubs/${CLUBS.svk}/public-site/preview`);
+  expect(framed.frame).toBe("SAMEORIGIN");
+  expect(framed.policy).toContain("frame-ancestors 'self'");
+  expect(framed.text).toContain('name="robots" content="noindex, nofollow"');
+  // It shows a choice when it is made, on every part of the settings.
+  await page.goto(`/clubs/${CLUBS.svk}/public-site/content`);
+  await expect(preview.getByTestId("public-contact").first()).toBeVisible();
+  await tap(page, "block-toggle-contacts");
+  await expect(preview).toBeVisible();
+  await expect(preview.getByTestId("public-contact")).toHaveCount(0);
+  await tap(page, "block-toggle-contacts");
+  await expect(preview.getByTestId("public-contact").first()).toBeVisible();
   // The header is the club's look, the same on every page (ADR 0092).
   await page.goto(`/clubs/${CLUBS.svk}/look`);
   await tap(page, "header-classic");

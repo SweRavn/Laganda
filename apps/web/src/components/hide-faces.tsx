@@ -75,7 +75,15 @@ export function HideFaces({
     <div className="space-y-3">
       <input type="hidden" name="newMasks" value={JSON.stringify(boxes)} />
       <div ref={frame} className="relative inline-block max-w-full touch-none">
-        <img src={url} alt={alt} width={width} height={height} className="h-auto max-w-full" />
+        {/* Lazy: the section is closed at first, and React would preload it before the style sheet. */}
+        <img
+          src={url}
+          alt={alt}
+          width={width}
+          height={height}
+          loading="lazy"
+          className="h-auto max-w-full"
+        />
         {boxes.map((box, i) => (
           <div
             key={i}

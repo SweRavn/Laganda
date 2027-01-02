@@ -5,6 +5,8 @@
 // scripts or styles without the nonce, no eval (except `next dev`), no
 // framing, and Trusted Types for DOM script sinks (production; `next dev`
 // evaluates code for hot reloading, which Trusted Types would block).
+// One page may be framed, by this site only: the preview of a club's public
+// page, which its settings show beside them (server/public-path.ts).
 
 export interface CspOptions {
   nonce: string;
@@ -31,6 +33,8 @@ export interface CspOptions {
   publicForms?: boolean;
   /** A page with a map (P3.30): the map library's own policy for its worker. */
   map?: boolean;
+  /** The preview of a club's public page: this site's own pages may show it in a frame. */
+  framedBySelf?: boolean;
 }
 
 export function contentSecurityPolicy({
@@ -45,6 +49,7 @@ export function contentSecurityPolicy({
   publicForm = false,
   publicForms = false,
   map = false,
+  framedBySelf = false,
 }: CspOptions): string {
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],
@@ -66,7 +71,7 @@ export function contentSecurityPolicy({
     "object-src": ["'none'"],
     "base-uri": ["'none'"],
     "form-action": ["'self'", ...formActions],
-    "frame-ancestors": ["'none'"],
+    "frame-ancestors": [framedBySelf ? "'self'" : "'none'"],
     "manifest-src": ["'self'"],
     "worker-src": ["'self'"],
     "upgrade-insecure-requests": [],
@@ -103,9 +108,8 @@ export function contentSecurityPolicy({
     .join("; ");
 }
 
-/** Headers on every response (also static files and route handlers). */
-export const SECURITY_HEADERS: readonly { key: string; value: string }[] = [
-  { key: "X-Frame-Options", value: "DENY" },
+type Header = { key: string; value: string };
+const OTHER_HEADERS: readonly Header[] = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "same-origin" },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
@@ -115,6 +119,17 @@ export const SECURITY_HEADERS: readonly { key: string; value: string }[] = [
     value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
   },
   { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
+];
+
+/** Headers on every response (also static files and route handlers). */
+export const SECURITY_HEADERS: readonly Header[] = [
+  { key: "X-Frame-Options", value: "DENY" },
+  ...OTHER_HEADERS,
+];
+/** The same for the one page that this site shows in a frame. */
+export const FRAMED_HEADERS: readonly Header[] = [
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  ...OTHER_HEADERS,
 ];
 
 /** A random nonce (128 bits, base64). */

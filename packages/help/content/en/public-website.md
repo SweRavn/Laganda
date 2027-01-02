@@ -4,7 +4,7 @@ title: How the club's public website works
 summary: Turn the page on, choose what is shown, show only the names of those who said yes, and remove someone.
 guides: administrator 60, leader 80
 permissions: club.public_pages.manage, group.public_page.manage
-screens: /clubs/[clubId]/public-site, /groups/[groupId]/public-page
+screens: /clubs/[clubId]/public-site, /clubs/[clubId]/public-site/content, /clubs/[clubId]/public-site/teams, /clubs/[clubId]/public-site/contacts, /groups/[groupId]/public-page
 keywords: home page, web page, public, squad, logo, consent, remove a name
 related: club-look, write-for-website, protected-identity, roles
 updated: 2027-01-02
@@ -17,8 +17,8 @@ The website can be read by everyone on the internet, without logging in. It is o
 You need the permission “Manage the club's website”.
 
 1. Open “Administration” and then “Website”.
-2. Choose the look. The colours and the logo are [the club's own](help:club-look). Write a few lines under “About the club”.
-3. Look at “This is how the page looks”. It is the home page as others will see it.
+2. Choose the look. The colours and the logo are [the club's own](help:club-look). Write a few lines under “About the club”, on the tab “Content”.
+3. Look at “This is how the page looks”. It is the home page as others will see it, with what you have just chosen.
 4. Choose “Show the page to everyone”.
 
 The text can have headings, lists, links and pictures. You choose the pictures among those in the club's published news, because it says there who is in them. If somebody in a picture withdraws their yes, it disappears here too.
@@ -27,16 +27,16 @@ With “Close the page” it is gone at once. Do you get to a page that does not
 
 ## What is shown? {#shown}
 
-The page fills itself with what is already in {product}. Under “Content” you choose the parts and their order. To begin with, the text about the club, the teams and the contacts are shown. You add events, open places and documents there. Empty parts are not shown.
+The page fills itself with what is already in {product}. On the tab “Content” you choose the parts and their order. To begin with, the text about the club, the teams and the contacts are shown. You add events, open places and documents there. Empty parts are not shown.
 
-- **Teams and groups** are shown unless you hide them under “Teams on the page”.
+- **Teams and groups** are shown unless you hide them under “Teams on the page”, on the tab “The teams' pages”.
 - **Events** are shown only if someone has chosen “Shown” on the event's page.
 - **Documents** are shown only if they are for “Everyone (public, also without logging in)”.
 - **News** is what you and the teams write. [How to write for the website](help:write-for-website).
-- **Contacts** you add yourself. Use the club's address, not somebody's private one.
+- **Contacts** you add yourself, on the tab “Contacts”. Use the club's address, not somebody's private one.
 - **Sponsors** are shown last, if the agreement says so. [How to add sponsors](help:sponsors).
 
-Under “The teams' pages” you choose what the teams may show. Then each team decides for itself.
+On the tab “The teams' pages” you also choose what the teams may show. Then each team decides for itself.
 
 ## Whose names are shown? {#people}
 
