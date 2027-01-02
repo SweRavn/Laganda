@@ -23,6 +23,7 @@ import {
   WorkoutFields,
 } from "../../../components/my-training.tsx";
 import { useIdParam } from "../../../components/route-id.ts";
+import { WorkoutSplits } from "../../../components/splits.tsx";
 import {
   Body,
   Button,
@@ -134,6 +135,7 @@ function WorkoutPage({ workoutId }: { workoutId: string }) {
           ))}
         </Section>
       ) : null}
+      <WorkoutSplits form={workout.form} splits={workout.splits} />
       {workout.note ? <Body testID="workout-note-text">{workout.note}</Body> : null}
       {workout.activityId ? (
         <LinkButton
@@ -227,6 +229,7 @@ function EditWorkout({
         remote={remote}
         personId={personId}
         workoutId={workout.id}
+        splits={workout.splits}
       />
       <FormError errors={remote.form ? remote : { form: null, fields: errors }} />
       <Button

@@ -17114,14 +17114,11 @@
     "turnedOff": "Det er slått av, og valget ditt er slettet.",
     "offBody": "Valget ditt slettes med én gang. Øktene blir liggende.",
     "onlyYou": "Regnet ut av det du selv har skrevet inn. Bare du ser det.",
-    "forms": "Velg treningsform",
-    "exercises": "Styrke",
     "exercisesBody": "Tyngste sett og flest ganger står på siden til hver øvelse.",
     "empty": "Her er det ikke noe å vise ennå.",
     "longest": "Lengste strekning",
     "shortest": "Korteste tid",
     "shortestHint": "En tid teller når hele økten, en mellomtid eller et intervall var nøyaktig så langt.",
-    "noShortest": "Ingen tider ennå.",
     "split": "Mellomtid",
     "open": "Vis økten",
     "months": "Måned for måned",
@@ -19722,5 +19719,9 @@
       "text": "Du er ikke på wifi. Filmen er {size} MB og lagres ikke på telefonen.",
       "noSize": "Du er ikke på wifi. Filmen lagres ikke på telefonen."
     }
+  },
+  "appTrainingDevelopment": {
+    "chart": "Diagram: {what}. Tallene står i listen nedenfor.",
+    "updateApp": "Teksten er endret. Oppdater appen for å kunne lese den og svare."
   }
 }

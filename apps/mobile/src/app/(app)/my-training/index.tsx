@@ -22,6 +22,7 @@ import {
   useMyTraining,
 } from "../../../api/my-training.ts";
 import { usePendingWrites } from "../../../api/outbox.ts";
+import { usePrefetchDevelopment } from "../../../api/training-development.ts";
 import { useFriendsOn, usePrefetchFriends } from "../../../api/training-friends.ts";
 import { usePrefetchProgrammes } from "../../../api/training-programmes.ts";
 import { usePrefetchShares } from "../../../api/workout-sharing.ts";
@@ -190,6 +191,11 @@ function Overview({
   // From 13 years (part E); "guardians" is for those under.
   const friends = useFriendsOn() === true && person.audience !== "guardians";
   usePrefetchFriends(friends && person.self);
+  // One's own figures over time (P3.38 part D): only about oneself, never while
+  // acting for a child, and nothing at all where the server says nothing.
+  const development = person.self && !viewingAs ? (data.development ?? null) : null;
+  usePrefetchDevelopment(development?.on === true);
+  const openDevelopment = () => router.push("/my-training/development");
   const change = useChangeTraining();
   const { formName, facts, rowFacts, hours } = useTrainingLabels();
   const saved = new Set(data.workouts.map((w) => w.clientId));
@@ -398,12 +404,27 @@ function Overview({
         onPress={() => router.push(`/my-training/sharing${query}`)}
         testID="training-sharing"
       />
+      {/* Once it is on; while it is off it is a row among the settings below. */}
+      {development?.on ? (
+        <LinkButton
+          label={t("trainingDevelopment.title")}
+          onPress={openDevelopment}
+          testID="training-development"
+        />
+      ) : null}
       {friends ? (
         <LinkButton
           label={t("appTrainingFriends.title")}
           onPress={() => router.push(`/my-training/friends${query}`)}
           testID="training-friends"
         />
+      ) : null}
+      {development?.on === false ? (
+        <Section title={t("myTraining.settings")} testID="training-development-settings">
+          <Row last onPress={openDevelopment} testID="training-development">
+            <Body>{t("trainingDevelopment.title")}</Body>
+          </Row>
+        </Section>
       ) : null}
       {person.canConsent ? (
         <View style={{ gap: theme.space(2) }}>

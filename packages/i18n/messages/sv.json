@@ -17114,14 +17114,11 @@
     "turnedOff": "Det är avstängt, och ditt val är borttaget.",
     "offBody": "Ditt val tas bort direkt. Passen finns kvar.",
     "onlyYou": "Räknat på det du själv har skrivit in. Bara du ser det.",
-    "forms": "Välj träningsform",
-    "exercises": "På gymmet",
     "exercisesBody": "Tyngsta set och flest gånger står på varje övnings sida.",
     "empty": "Här finns inget att visa än.",
     "longest": "Längsta sträcka",
     "shortest": "Kortaste tid",
     "shortestHint": "En tid räknas när hela passet, en mellantid eller en intervall var precis så långt.",
-    "noShortest": "Inga tider än.",
     "split": "Mellantid",
     "open": "Visa passet",
     "months": "Månad för månad",
@@ -19722,5 +19719,9 @@
       "text": "Du är inte på wifi. Filmen är {size} MB och sparas inte i telefonen.",
       "noSize": "Du är inte på wifi. Filmen sparas inte i telefonen."
     }
+  },
+  "appTrainingDevelopment": {
+    "chart": "Diagram: {what}. Siffrorna står i listan nedanför.",
+    "updateApp": "Texten har ändrats. Uppdatera appen för att kunna läsa den och svara."
   }
 }

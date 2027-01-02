@@ -5,6 +5,7 @@
 import { enumKey } from "@laganda/i18n";
 import {
   FEELINGS,
+  hasSplits,
   localDate,
   localTime,
   SWIM_STROKES,
@@ -15,6 +16,7 @@ import {
   typedNumber,
   WORKOUT_NOTE_MAX,
   WORKOUT_TITLE_MAX,
+  type WorkoutSplit,
   zonedTime,
 } from "@laganda/shared";
 import { type ReactNode, useState } from "react";
@@ -25,6 +27,7 @@ import type { Workout, WorkoutDraft } from "../api/my-training.ts";
 import { useTheme } from "../theme.ts";
 import { Choice, DateTimeField, type FormErrors, mergeErrors, TextField } from "./form.tsx";
 import { GymFields, readExercises, type TypedExercise, typedExercises } from "./gym.tsx";
+import { readSplits, SplitFields, type TypedSplit, typedSplits } from "./splits.tsx";
 import { Body, LinkButton, Muted } from "./ui.tsx";
 
 /** Names and figures of workouts in the reader's language. */
@@ -72,6 +75,12 @@ export interface TypedWorkout {
   note: string;
   /** At the gym (part C). */
   exercises: TypedExercise[];
+  /**
+   * Splits and intervals (P3.38 part D), once somebody has touched them on this
+   * phone. Null, or not there in a draft from before them: as the workout has
+   * them, and not sent.
+   */
+  splits?: TypedSplit[] | null;
 }
 
 const text = (value: unknown): string =>
@@ -107,6 +116,7 @@ export function typedWorkout(
     pulse: text(workout?.pulse),
     note: workout?.note ?? "",
     exercises: typedExercises(workout?.exercises, locale),
+    splits: null,
   };
 }
 
@@ -139,6 +149,8 @@ export function readWorkout(
   const lengths = has.has("pool") ? whole("lengths", typed.lengths) : null;
   const pulse = whole("pulse", typed.pulse);
   const exercises = has.has("exercises") ? readExercises(typed.exercises, errors) : null;
+  // Left out they stay as they are on the server; an empty list removes them.
+  const splits = hasSplits(form) && typed.splits ? readSplits(typed.splits, errors) : null;
   if (Object.keys(errors).length > 0 || !started) return { errors };
   return {
     workout: {
@@ -158,6 +170,7 @@ export function readWorkout(
       feeling: (typed.feeling || null) as WorkoutDraft["feeling"],
       pulse,
       ...(exercises ? { exercises } : {}),
+      ...(splits ? { splits } : {}),
     },
   };
 }
@@ -181,8 +194,14 @@ export function WorkoutFields({
   personId,
   workoutId,
   guide,
+  splits,
 }: {
   form: string;
+  /**
+   * The splits the workout has; none for a new one. Undefined: not known, as
+   * when it was opened from a list, and then there are no fields for them.
+   */
+  splits: readonly WorkoutSplit[] | undefined;
   /** Whose; null for one's own. */
   personId: string | null;
   /** The one that is being changed. */
@@ -207,7 +226,7 @@ export function WorkoutFields({
     }
   }
   const field = (
-    name: Exclude<keyof TypedWorkout, "exercises">,
+    name: Exclude<keyof TypedWorkout, "exercises" | "splits">,
     label: string,
     options: {
       keyboardType?: "number-pad" | "decimal-pad";
@@ -281,6 +300,13 @@ export function WorkoutFields({
         </View>
       </View>
       {measures.has("climb") ? field("climb", t("myTraining.form.climb"), digits) : null}
+      {measures.has("splits") && (splits || typed.splits) ? (
+        <SplitFields
+          rows={typed.splits ?? typedSplits(splits)}
+          onChange={(rows) => onChange({ splits: rows })}
+          errors={errors}
+        />
+      ) : null}
       {measures.has("stroke") ? (
         <Choice<string>
           label={t("myTraining.form.stroke")}

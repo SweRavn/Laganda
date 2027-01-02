@@ -17114,14 +17114,11 @@
     "turnedOff": "It is turned off, and your choice is deleted.",
     "offBody": "Your choice is deleted at once. Your workouts stay.",
     "onlyYou": "Worked out from what you have entered yourself. Only you see it.",
-    "forms": "Choose a form of training",
-    "exercises": "At the gym",
     "exercisesBody": "The heaviest set and the most times are on each exercise’s page.",
     "empty": "There is nothing to show yet.",
     "longest": "Longest distance",
     "shortest": "Shortest time",
     "shortestHint": "A time counts when the whole workout, a split or an interval was exactly that far.",
-    "noShortest": "No times yet.",
     "split": "Split",
     "open": "Show the workout",
     "months": "Month by month",
@@ -19722,5 +19719,9 @@
       "text": "You are not on Wi-Fi. The film is {size} MB and is not saved on the phone.",
       "noSize": "You are not on Wi-Fi. The film is not saved on the phone."
     }
+  },
+  "appTrainingDevelopment": {
+    "chart": "Chart: {what}. The figures are in the list below.",
+    "updateApp": "The text has changed. Update the app to read it and answer."
   }
 }
