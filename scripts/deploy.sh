@@ -109,6 +109,10 @@ if [ "$target" = main ]; then
   git fetch --quiet --tags "$remote" main || fail "git fetch failed"
   commit="$(git rev-parse --verify "${commit_arg:-$remote/main}^{commit}" 2>/dev/null)" ||
     fail "unknown commit ${commit_arg:-$remote/main}"
+  # A commit left in somebody's own script installs the same version for ever, and "ok" each time.
+  newer="$(git rev-list --count "$commit..$remote/main" 2>/dev/null || echo 0)"
+  [ "$newer" = 0 ] ||
+    warn "this is not the newest main: $newer commits are newer. Leave out --commit to install the newest"
 else
   [[ "$target" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]] ||
     fail "production deploys release tags (vX.Y.Z) only; a test machine may deploy main"
