@@ -7,7 +7,7 @@ import { localeOf, negotiateLocale } from "@laganda/i18n";
 import { type NextRequest, NextResponse } from "next/server";
 
 import { oidcConfigured, webConfig } from "../../../../server/config.ts";
-import { FLOW_COOKIE, flowCookieOptions } from "../../../../server/cookies.ts";
+import { FLOW_COOKIE, flowCookieOptions, LOGIN_FLOW_SECONDS } from "../../../../server/cookies.ts";
 import { redirectTo } from "../../../../server/http.ts";
 import { client, oidcClient, redirectUri, scopes } from "../../../../server/oidc.ts";
 import { allowAuthRequest, clientIp } from "../../../../server/rate-limit.ts";
@@ -41,7 +41,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     invitation: params.get("invitation")?.slice(0, 200) ?? null,
   };
   try {
-    await valkey().set(flowKey(state), JSON.stringify(flow), "EX", 600);
+    await valkey().set(flowKey(state), JSON.stringify(flow), "EX", LOGIN_FLOW_SECONDS);
   } catch (error) {
     if (!isValkeyUnavailable(error)) throw error;
     return redirectTo(`${UNAVAILABLE_PATH}?returnTo=/login`);
