@@ -19,6 +19,7 @@ import {
   exerciseNameKey,
   type ExerciseSet,
   hasExercises,
+  hasSplits,
   TRAINING_CONSENT_TEXT_VERSION,
   TRAINING_WORKOUTS_MAX,
   type TrainingSums,
@@ -27,6 +28,7 @@ import {
   UpdateWorkoutSchema,
   uuidv7,
   type WorkoutAudience,
+  type WorkoutSplit,
 } from "@laganda/shared";
 
 import type { FieldEncryption } from "../../platform/crypto/field-encryption.ts";
@@ -36,6 +38,7 @@ import type { ActivitiesService, TrainingSessionRow } from "../activities/index.
 import type { TrainingRights } from "../authorization/index.ts";
 import * as repo from "./my-training.repository.ts";
 import { openProgramme } from "./programme-content.ts";
+import { choiceOf, type DevelopmentChoice } from "./training-development.repository.ts";
 import { findProgramme, lockConsent } from "./training-programmes.repository.ts";
 import {
   assertMaySayYes,
@@ -62,8 +65,11 @@ export interface ExerciseView {
   sets: ExerciseSet[];
 }
 
-export interface WorkoutView extends Omit<repo.WorkoutRow, "sealed" | "exercises">, SealedPart {
+export interface WorkoutView
+  extends Omit<repo.WorkoutRow, "sealed" | "exercises" | "splits">, SealedPart {
   exercises?: ExerciseView[];
+  /** Forms that have them, on the workout itself. */
+  splits?: WorkoutSplit[];
   audience: WorkoutAudience;
   canManage: boolean;
   /** Null also for whoever may not open the programme. */
@@ -95,6 +101,8 @@ export interface TrainingView {
   more: boolean;
   sessions: TrainingSessionRow[];
   sums: TrainingSums;
+  /** Only about the caller themselves, and when they may turn it on (P3.38 part D). */
+  development: { on: boolean } | null;
 }
 
 /** Exercises one person is shown; nobody has so many. */
@@ -148,7 +156,7 @@ export class MyTrainingService {
     query: { personId?: string | undefined; from: string; to: string },
   ): Promise<TrainingView> {
     return this.db.withActor(context, async (tx) => {
-      const people = await this.people(tx, context);
+      const people = await trainingSubjects(tx, actorPersonId(context), this.now(), true);
       const subject = pickSubject(context, people, query.personId);
       const view: TrainingView = {
         people,
@@ -157,8 +165,10 @@ export class MyTrainingService {
         more: false,
         sessions: [],
         sums: { forms: [], sessions: { count: 0, durationS: 0 } },
+        development: null,
       };
       if (!subject.consentedAt) return view;
+      if (!context.onBehalfOf) view.development = subject.development ?? null;
       const rows = await repo.workoutsBetween(
         tx,
         subject.personId,
@@ -402,7 +412,13 @@ export class MyTrainingService {
     tx: Tx,
     personId: string,
     requesterId: string,
-  ): Promise<{ textVersion: number; consentedAt: Date; workouts: WorkoutView[] } | null> {
+  ): Promise<{
+    textVersion: number;
+    consentedAt: Date;
+    workouts: WorkoutView[];
+    /** Only in one's own file: a guardian is not told that it is on. */
+    development: DevelopmentChoice | null;
+  } | null> {
     const subjects = await this.subjects(tx, requesterId);
     const subject = subjects.find((s) => s.personId === personId);
     const consent = subject ? await repo.consentOf(tx, personId) : null;
@@ -414,7 +430,11 @@ export class MyTrainingService {
       workouts.push(...(await this.open(tx, rows, subject)));
       cursor = rows.length === 500 ? rows.at(-1)!.id : null;
     } while (cursor);
-    return { ...consent, workouts };
+    return {
+      ...consent,
+      workouts,
+      development: subject.self ? await choiceOf(tx, personId) : null,
+    };
   }
 
   /** The caller and the children whose training they reach, with what they may do. */
@@ -468,6 +488,8 @@ export class MyTrainingService {
       distanceM: distanceOf(data),
       climbM: data.climbM,
       measures: data.measures,
+      // Left out: as they are, but for a form that has none.
+      splits: hasSplits(data.form) ? data.splits : null,
       sealed: empty
         ? null
         : await this.encryption.encrypt(tx, null, JSON.stringify(part), workoutAad(id)),
@@ -551,7 +573,7 @@ export class MyTrainingService {
     access: { rights: TrainingRights; audience: WorkoutAudience },
   ): Promise<WorkoutView[]> {
     const views: WorkoutView[] = [];
-    for (const { sealed, exercises, ...row } of rows) {
+    for (const { sealed, exercises, splits, ...row } of rows) {
       const part = sealed ? await openWorkoutPart(this.encryption, tx, row.id, sealed) : EMPTY_PART;
       views.push({
         ...row,
@@ -564,6 +586,7 @@ export class MyTrainingService {
         ...(exercises
           ? { exercises: await this.exerciseViews(tx, exercises, access.rights.personal) }
           : {}),
+        ...(splits !== undefined && hasSplits(row.form) ? { splits: splits ?? [] } : {}),
       });
     }
     return views;

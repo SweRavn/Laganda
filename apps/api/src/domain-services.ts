@@ -34,7 +34,11 @@ import {
   DevelopmentPlansService,
 } from "./modules/development-plans/index.ts";
 import { DietaryService } from "./modules/dietary/index.ts";
-import { DocumentsService, GoverningService } from "./modules/documents/index.ts";
+import {
+  DocumentPicturesService,
+  DocumentsService,
+  GoverningService,
+} from "./modules/documents/index.ts";
 import { DutiesService } from "./modules/duties/index.ts";
 import { DutyBuyoutsService } from "./modules/duty-buyouts/index.ts";
 import { EventsService } from "./modules/events/index.ts";
@@ -74,6 +78,7 @@ import {
   GivenProgrammeReportsService,
   GivenProgrammesService,
   MyTrainingService,
+  TrainingDevelopmentService,
   TrainingFriendsService,
   TrainingProgrammesService,
   WorkoutSharingService,
@@ -171,6 +176,7 @@ export interface CoreServices {
   subjectForums: SubjectForumService;
   workoutSharing: WorkoutSharingService;
   /** Friends (P3.25 part E): on here, whatever the installation has chosen. */
+  trainingDevelopment: TrainingDevelopmentService;
   trainingFriends: TrainingFriendsService;
   friendProgrammes: FriendProgrammesService;
   trainingProgrammes: TrainingProgrammesService;
@@ -328,7 +334,9 @@ export function createCoreServices(
   const occasions = new OccasionsService(db, { activities, clubs, events, groups, memberships });
   const consents = new ConsentsService(db, { clubs });
   const clubPrivacy = new ClubPrivacyService(db, { clubs });
+  const documentPictures = new DocumentPicturesService(db, { storage: options.storage ?? null });
   const governing = new GoverningService(db, {
+    pictures: documentPictures,
     privacy: clubPrivacy,
     signer: inAppSignatureProvider(),
     storage: options.storage ?? null,
@@ -349,7 +357,12 @@ export function createCoreServices(
     roles: clubRoles,
     realtime: new RealtimePublisher(new RealtimeBus(undefined)),
   });
-  const meetings = new MeetingsService(db, { clubs, memberships, governing });
+  const meetings = new MeetingsService(db, {
+    clubs,
+    memberships,
+    governing,
+    pictures: documentPictures,
+  });
   const accounting = new AccountingService(db);
   // Money (P3.6–P3.9): every bundled plugin, the fake payments too.
   const registry = new PluginRegistry(bundledPlugins(false));
@@ -484,6 +497,7 @@ export function createCoreServices(
       roles: clubRoles,
       looks: clubLooks,
       assessments: privacyAssessments,
+      storage: options.storage ?? null,
     }),
     clubLooks,
     payouts,
@@ -568,6 +582,7 @@ export function createCoreServices(
       assessments: privacyAssessments,
       switchedOn: true,
     }),
+    trainingDevelopment: new TrainingDevelopmentService(db, { switchedOn: true }),
     trainingFriends: new TrainingFriendsService(db, { encryption, switchedOn: true }),
     friendProgrammes: new FriendProgrammesService(db, {
       encryption,

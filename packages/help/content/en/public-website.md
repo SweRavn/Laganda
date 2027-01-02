@@ -7,7 +7,7 @@ permissions: club.public_pages.manage, group.public_page.manage
 screens: /clubs/[clubId]/public-site, /groups/[groupId]/public-page
 keywords: home page, web page, public, squad, logo, consent, remove a name
 related: club-look, write-for-website, protected-identity, roles
-updated: 2026-12-27
+updated: 2027-01-02
 ---
 
 The website can be read by everyone on the internet, without logging in. It is off until someone in the club turns it on.
@@ -20,6 +20,8 @@ You need the permission “Manage the club's website”.
 2. Choose the look. The colours and the logo are [the club's own](help:club-look). Write a few lines under “About the club”.
 3. Look at “This is how the page looks”. It is the home page as others will see it.
 4. Choose “Show the page to everyone”.
+
+The text can have headings, lists, links and pictures. You choose the pictures among those in the club's published news, because it says there who is in them. If somebody in a picture withdraws their yes, it disappears here too.
 
 With “Close the page” it is gone at once. Do you get to a page that does not exist when you choose “Website”? Then public websites are turned off for every club on this server.
 

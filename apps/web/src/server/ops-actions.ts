@@ -85,7 +85,10 @@ const message = (form: FormData) => ({
   allClubs: text(form, "clubs") !== "chosen",
   texts: Object.fromEntries(
     PLATFORM_MESSAGE_LOCALES.flatMap((l) => {
-      const written = { title: text(form, `title.${l}`), body: text(form, `body.${l}`) };
+      const written = {
+        title: text(form, `title.${l}`),
+        body: text(form, `body.${l}`).replaceAll("\r\n", "\n"),
+      };
       return written.title || written.body ? [[l, written] as const] : [];
     }),
   ),

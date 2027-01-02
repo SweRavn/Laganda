@@ -36,6 +36,7 @@ import { Choice, FormError, formErrorsOf, SavedMark, SwitchField, useOnline } fr
 import { useSetLabels } from "./gym.tsx";
 import { useTrainingLabels } from "./my-training.tsx";
 import { PersonName } from "./person-name.tsx";
+import { WorkoutSplits } from "./splits.tsx";
 import { Body, Button, Heading, LinkButton, Muted, Row, Section } from "./ui.tsx";
 
 const isKind = (kind: string): kind is ShareKind =>
@@ -67,7 +68,8 @@ type SharedBody = Pick<
   SharedWorkoutDetail,
   "form" | "day" | "durationS" | "distanceM" | "climbM" | "exercises"
 > &
-  Partial<Pick<SharedWorkoutDetail, "measures" | "pulse" | "feeling">>;
+  // The splits only for a leader who is given that kind (P3.38 part D).
+  Partial<Pick<SharedWorkoutDetail, "measures" | "pulse" | "feeling" | "splits">>;
 
 /**
  * What there is, and nothing about what there is not: a null is not shown at
@@ -120,6 +122,7 @@ export function SharedWorkoutBody({ workout }: { workout: SharedBody }) {
           ))}
         </Section>
       ) : null}
+      <WorkoutSplits form={workout.form} splits={workout.splits} />
     </>
   );
 }

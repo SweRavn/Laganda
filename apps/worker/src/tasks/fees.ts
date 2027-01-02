@@ -303,6 +303,7 @@ export async function runFeesDaily(
   now: Date,
 ): Promise<{ notices: number; overdue: number }> {
   // Clubs with pending invoices due within the longest notice period (30 days).
+  // eslint-disable-next-line laganda/no-utc-today -- a limit with a day to spare; each club is then asked by its own day
   const horizon = new Date(now.getTime() + 31 * 86_400_000).toISOString().slice(0, 10);
   const { rows: clubs } = await db.withSystem(DAILY, {}, (tx) =>
     tx.execute<{ club_id: string }>(sql`
@@ -457,6 +458,7 @@ export async function runFeesRetention(
   storage: Pick<ObjectStorage, "deleteObject"> | null,
   now: Date,
 ): Promise<{ invoices: number }> {
+  // eslint-disable-next-line laganda/no-utc-today -- a retention limit in whole years, run at night UTC
   const cutoff = `${now.getUTCFullYear() - FEE_RETENTION_YEARS}-01-01`;
   const result = await retentionDb.withSystem(RETENTION, {}, async (tx) => {
     const { rows } = await tx.execute<{ id: string }>(sql`

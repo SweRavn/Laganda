@@ -7,6 +7,8 @@
 // follow it through their foreign key (ON UPDATE CASCADE, migration 0200).
 // A picture or film goes with its programme (migration 0202): one that is left
 // is in a programme that the kept person has too.
+// The choice to see one's figures over time follows the consent through its
+// foreign key (ON UPDATE CASCADE, migration 0246).
 import type { PersonReference } from "../../platform/domain/person-references.ts";
 
 const one = { where: "true", end: null, restore: [] } as const;

@@ -126,6 +126,7 @@ export class MyTrainingController {
         endsAt: s.endsAt.toISOString(),
       })),
       sums: view.sums,
+      development: view.development,
     };
   }
 

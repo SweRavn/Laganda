@@ -25,11 +25,10 @@ import type { ComputedRun } from "./fees.service.ts";
 
 const DAY_MS = 86_400_000;
 
-/** The day a year before. */
+/** The day a year before; 28 February for 29 February, which the year before does not have. */
 const yearBefore = (day: string): string => {
-  const date = new Date(`${day}T00:00:00Z`);
-  date.setUTCFullYear(date.getUTCFullYear() - 1);
-  return date.toISOString().slice(0, 10);
+  const year = String(Number(day.slice(0, 4)) - 1).padStart(4, "0");
+  return day.endsWith("-02-29") ? `${year}-02-28` : `${year}${day.slice(4)}`;
 };
 
 /**

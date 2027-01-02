@@ -7,7 +7,7 @@ permissions: group.activities.manage, club.governing_documents.manage
 screens: /activities/[activityId]/agenda, /events/[eventId]/agenda
 keywords: styrelsemöte, årsmöte, dagordning, protokoll, beslut, åtgärder, sekreterare
 related: board-group, governing-documents
-updated: 2026-12-28
+updated: 2027-01-02
 ---
 
 ## Före mötet {#agenda}
@@ -20,6 +20,8 @@ updated: 2026-12-28
 ## Under mötet {#during}
 
 Skriv vid varje punkt vad som sades och beslutades. Skriv ett beslut på varje rad.
+
+I ”Protokoll” finns knappar för rubriker, listor och länkar. Med ”Bild” lägger du in en bild, till exempel av en skiss som ni tittade på. Den följer med till protokollet.
 
 Ska någon göra något? Skriv det under ”Åtgärder” med ansvarig och sista dag. Det dyker upp hos personen under ”Mina uppgifter”.
 

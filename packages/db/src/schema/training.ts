@@ -51,6 +51,26 @@ export const trainingConsents = pgTable(
   ],
 );
 
+/**
+ * That somebody from 16 sees their own figures over time (P3.38 part D). Only the
+ * person reads it; deleted when they turn it off. The figures are never stored.
+ */
+export const trainingDevelopmentChoices = pgTable(
+  "training_development_choices",
+  {
+    id: id(),
+    /** The consent's person: deleted with it, and moved with it at a merge. */
+    personId: uuid()
+      .notNull()
+      .references(() => trainingConsents.personId, { onUpdate: "cascade", onDelete: "cascade" }),
+    /** Which text was agreed to (consentTexts.training_detail). */
+    textVersion: integer().notNull(),
+    chosenAt: timestamp(tz).notNull().defaultNow(),
+    ...timestamps,
+  },
+  (t) => [unique("training_development_choices_person_unique").on(t.personId)],
+);
+
 /** One's own programmes (P3.38 part A, ADR 0100): the content is one sealed value. */
 export const trainingProgrammes = pgTable(
   "training_programmes",
@@ -144,6 +164,9 @@ export const workouts = pgTable(
     climbM: integer(),
     /** What only this form has; checked per form (TRAINING_FORMS). */
     measures: jsonb().$type<Record<string, unknown>>().notNull().default({}),
+    /** Splits and intervals in order, at most 100 (P3.38 part D); null without any. */
+    splits:
+      jsonb().$type<{ distanceM: number | null; durationS: number | null; rest: boolean }[]>(),
     /** Title, note, feeling and pulse. */
     sealed: text(),
     /** A club's session it is the person's own result of. */
@@ -163,6 +186,12 @@ export const workouts = pgTable(
     unique("workouts_client_unique").on(t.personId, t.clientId),
     unique("workouts_id_person_unique").on(t.id, t.personId),
     index("workouts_person_idx").on(t.personId, t.startedAt.desc(), t.id, t.activityClubId),
+    index("workouts_distance_idx")
+      .on(t.personId, t.form, t.distanceM, t.durationS)
+      .where(sql`${t.distanceM} IS NOT NULL`),
+    index("workouts_splits_idx")
+      .on(t.personId, t.form, t.startedAt.desc())
+      .where(sql`${t.splits} IS NOT NULL`),
     index("workouts_activity_idx")
       .on(t.activityId)
       .where(sql`${t.activityId} IS NOT NULL`),

@@ -7,7 +7,7 @@ permissions: club.automations.manage
 screens: /clubs/[clubId]/automations, /clubs/[clubId]/automations/[automationId], /clubs/[clubId]/automations/catalogue, /clubs/[clubId]/automations/catalogue/[appletId], /clubs/[clubId]/automations/applets, /clubs/[clubId]/automations/applets/[appletId], /clubs/[clubId]/automations/applets/new
 keywords: automate, welcome letter, reminder, applet, rule, bot
 related: team-automations, applet-files
-updated: 2026-12-28
+updated: 2027-01-02
 ---
 
 An automation does something when something happens. It can, for example, send a letter to every new member.
@@ -19,6 +19,8 @@ An automation does something when something happens. It can, for example, send a
 3. Write the texts to be sent and choose to install it.
 
 It runs in your name and may only do what you may do.
+
+The buttons above the letter make **bold** text, lists and links. Under “Insert a variable” is what is filled in for each person, for example the club's name. It is one unit in the text and can only be removed as a whole. A letter cannot have pictures, because it is also sent as email.
 
 ## Try it first {#test}
 

@@ -13,6 +13,7 @@ import {
   type TestServerUserPage,
 } from "@laganda/shared";
 
+import { defaultToday } from "../../platform/domain/default-day.ts";
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import type { AccountsService } from "../accounts/index.ts";
 import type { PeopleService } from "../people/index.ts";
@@ -22,7 +23,7 @@ const RESOURCE = "test_server_user";
 
 /** An unknown birth date is not an adult's: the right is for adults only. */
 const isAdult = (birthDate: string | null) =>
-  birthDate !== null && ageOn(birthDate) >= TEST_SERVER_ADULT_AGE;
+  birthDate !== null && ageOn(birthDate, defaultToday()) >= TEST_SERVER_ADULT_AGE;
 
 export class TestServerService {
   private readonly db: Database;

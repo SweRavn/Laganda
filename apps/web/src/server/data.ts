@@ -142,6 +142,7 @@ import {
   EventDetailSchema,
   EventPageSchema,
   EventPaymentsSchema,
+  ExerciseDevelopmentSchema,
   ExerciseProgressSchema,
   ExpenseClaimPageSchema,
   FamilyDuplicatesSchema,
@@ -167,6 +168,7 @@ import {
   FiscalYearListSchema,
   FolderContentSchema,
   FolderPageSchema,
+  FormDevelopmentSchema,
   ForumChatMessagePageSchema,
   ForumClubsToInviteSchema,
   ForumDecisionPageSchema,
@@ -246,6 +248,7 @@ import {
   LeavePreviewSchema,
   LedgerAccountPageSchema,
   LedgerSchema,
+  localDate,
   LocationConflictsSchema,
   type LocationList,
   LocationListSchema,
@@ -439,6 +442,7 @@ import {
   TeamDevelopmentPlansSchema,
   TeamDevelopmentSettingsSchema,
   TestServerUserPageSchema,
+  TrainingDevelopmentSchema,
   TrainingFriendCandidatePageSchema,
   TrainingFriendsSchema,
   TrainingItemListSchema,
@@ -1190,10 +1194,19 @@ export const getMemberImportRows = cache((clubId: string, importId: string, quer
     MemberImportRowPageSchema,
   ),
 );
+/**
+ * The latest birth year of an adult where the club is: the year is the club's
+ * (its zone comes with the viewer's clubs, read for the menu), not UTC's, which
+ * on New Year's night in Sweden is still last year.
+ */
+async function adultBornTo(clubId: string, now: Date = new Date()): Promise<number> {
+  const zone = (await getMyClubs()).clubs.find((c) => c.club.id === clubId)?.club.timeZone;
+  return Number(localDate(now, zone ?? "UTC").slice(0, 4)) - 18;
+}
 /** Adult members for the guardian picker of "Add member" (the first 200 by name). */
-export const getAdultMembers = cache((clubId: string) =>
+export const getAdultMembers = cache(async (clubId: string) =>
   required(
-    `/api/v1/clubs/${requireId(clubId)}/members?limit=200&bornTo=${new Date().getUTCFullYear() - 18}`,
+    `/api/v1/clubs/${requireId(clubId)}/members?limit=200&bornTo=${await adultBornTo(clubId)}`,
     RegisterPageSchema,
   ),
 );
@@ -1877,9 +1890,9 @@ export const getMySignatureRequests = cache(() =>
   required("/api/v1/me/signature-requests", MySignatureRequestListSchema),
 );
 /** The club's adult members to pick signers from, or null without access to the register. */
-export const getAdultMembersIfAllowed = cache((clubId: string) =>
+export const getAdultMembersIfAllowed = cache(async (clubId: string) =>
   apiGet(
-    `/api/v1/clubs/${requireId(clubId)}/members?limit=200&bornTo=${new Date().getUTCFullYear() - 18}`,
+    `/api/v1/clubs/${requireId(clubId)}/members?limit=200&bornTo=${await adultBornTo(clubId)}`,
     RegisterPageSchema,
     { nullOn: [403] },
   ),
@@ -2136,6 +2149,19 @@ export const getExerciseProgress = cache(
       ExerciseProgressSchema,
     );
   },
+);
+// One's own figures over time (P3.38 part D). Not there under 16, nor while it is off.
+export const getTrainingDevelopment = cache(() =>
+  required("/api/v1/me/training/development", TrainingDevelopmentSchema),
+);
+export const getFormDevelopment = cache((form: string) =>
+  required(`/api/v1/me/training/development/${encodeURIComponent(form)}`, FormDevelopmentSchema),
+);
+/** Null while it is off: the exercise's page is the same without it. */
+export const getExerciseDevelopment = cache((exerciseId: string) =>
+  apiGet(`/api/v1/me/exercises/${requireId(exerciseId)}/development`, ExerciseDevelopmentSchema, {
+    nullOn: [404],
+  }),
 );
 // Sharing workouts with a team's leaders (P3.25 part D).
 /** What I share, or my child does, team by team. */

@@ -450,6 +450,7 @@ export async function runBillingRetention(
   storage: ObjectStorage | null,
   now: Date,
 ): Promise<{ invoices: number; accounts: number }> {
+  // eslint-disable-next-line laganda/no-utc-today -- a retention limit in whole years, run at night UTC
   const cutoffYear = now.getUTCFullYear() - 7;
   const cutoff = `${cutoffYear}-01-01`;
   return retentionDb.withSystem("billing:retention", {}, async (tx) => {
@@ -653,13 +654,13 @@ export async function runProviderEvent(
     });
   } else if (event.kind === "payment_succeeded") {
     try {
-      await db.withSystem("billing:provider_event", { clubId: event.clubId }, (tx) =>
+      await db.withSystem("billing:provider_event", { clubId: event.clubId }, async (tx) =>
         ledger.recordPayment(tx, {
           invoiceId: event.invoiceId,
           provider: "card",
           reference: event.reference,
           amountMinor: event.amountMinor,
-          receivedOn: now.toISOString().slice(0, 10),
+          receivedOn: await ledger.clubDay(tx, event.clubId, now),
           status: "succeeded",
           now,
         }),

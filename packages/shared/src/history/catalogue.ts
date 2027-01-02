@@ -158,6 +158,7 @@ const CATEGORY_RULES: readonly [AuditCategory, readonly string[]][] = [
       "privacy_assessment.",
       "privacy_breach.",
       "training.consent.",
+      "training_development.",
       "workout.",
       "workout_share.",
       "workout_comment.",
@@ -571,6 +572,9 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "platform.secret.changed",
   "platform.mail_server.tried",
   "platform.mail_server.changed",
+  // One's own figures over time (P3.38 part D).
+  "training_development.given",
+  "training_development.withdrawn",
   // Sharing workouts with a team's leaders (P3.25 part D).
   "workout_share.changed",
   "workout_share.ended",
@@ -672,9 +676,15 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
 
 /**
  * Audit resources that the club's own log leaves out: that a member has a
- * plan, or was offered one, is told to nobody at the club (DPIA R1).
+ * plan, or was offered one, is told to nobody at the club (DPIA R1), and that
+ * somebody sees their own figures over time to nobody at all (the latter is in
+ * no club's log either).
  */
-export const UNSHOWN_AUDIT_RESOURCES = ["development_plan", "development_plan_offer"] as const;
+export const UNSHOWN_AUDIT_RESOURCES = [
+  "development_plan",
+  "development_plan_offer",
+  "training_development_choice",
+] as const;
 
 /** The verb of an action (`audit.verbs.<verb>`): its last segment. */
 export const auditVerbOf = (action: string): string => action.slice(action.lastIndexOf(".") + 1);

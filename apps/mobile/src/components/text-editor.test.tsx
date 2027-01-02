@@ -112,6 +112,19 @@ describe("the web view", () => {
     expect(mockView!.source.html).toMatch(/^<!doctype html>/);
   });
 
+  it("gives the detectors as a list: a word by itself crashes the whole app on Android", async () => {
+    await begin();
+    expect(mockView!.dataDetectorTypes).toEqual(["none"]);
+  });
+
+  it("leaves a swipe to the screen around it, unless the text is higher than the field", async () => {
+    await begin();
+    await say({ type: "height", height: 200 });
+    expect(mockView!.nestedScrollEnabled).toBe(false);
+    await say({ type: "height", height: 5000 });
+    expect(mockView!.nestedScrollEnabled).toBe(true);
+  });
+
   it("rule 2: goes nowhere, and opens nothing outside the app either", async () => {
     const open = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
     jest.spyOn(Linking, "canOpenURL").mockResolvedValue(true);

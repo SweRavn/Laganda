@@ -202,6 +202,7 @@ export interface ObjectionRow {
   clubId: string;
   clubName: string;
   country: string;
+  timeZone: string;
   objected: boolean;
 }
 /** The clubs a person is in that film, or where they have said no (withActor). */
@@ -210,9 +211,10 @@ export async function objections(tx: Tx, personId: string): Promise<ObjectionRow
     club_id: string;
     name: string;
     country: string;
+    time_zone: string;
     objected: boolean;
   }>(sql`
-    SELECT c.id AS club_id, c.name, c.country, o.id IS NOT NULL AS objected
+    SELECT c.id AS club_id, c.name, c.country, c.time_zone, o.id IS NOT NULL AS objected
     FROM public.clubs c
     LEFT JOIN public.film_objections o ON o.club_id = c.id AND o.person_id = ${personId}
     LEFT JOIN public.video_settings s ON s.club_id = c.id AND s.group_id IS NULL
@@ -223,6 +225,7 @@ export async function objections(tx: Tx, personId: string): Promise<ObjectionRow
     clubId: r.club_id,
     clubName: r.name,
     country: r.country,
+    timeZone: r.time_zone,
     objected: r.objected,
   }));
 }

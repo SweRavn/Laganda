@@ -1,16 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One exercise over time (P3.25 part C): each time it was done, newest first,
 // with a bar for its top set beside the words, as on the web. No records and
-// no verdicts (ADR 0082).
+// no verdicts (ADR 0082). Whoever has turned on their own figures over time
+// (P3.38 part D) has the heaviest set and the most times with each weight
+// above them; nobody else, and never about a child.
 import { isUuid, progressMeasure, topSet } from "@laganda/shared";
 import { router, useLocalSearchParams } from "expo-router";
 import { View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { useExerciseProgress } from "../../../../api/my-training.ts";
+import { useExerciseDevelopment } from "../../../../api/training-development.ts";
 import { ErrorView } from "../../../../components/error-view.tsx";
 import { useSetLabels } from "../../../../components/gym.tsx";
 import { useIdParam } from "../../../../components/route-id.ts";
+import { ExerciseBests } from "../../../../components/training-development.tsx";
 import {
   Body,
   Button,
@@ -40,6 +44,7 @@ function ExercisePage({ exerciseId, personId }: { exerciseId: string; personId: 
   const format = useFormatter();
   const labels = useSetLabels();
   const found = useExerciseProgress(exerciseId, personId);
+  const development = useExerciseDevelopment(exerciseId, personId === null);
   const pages = found.data?.pages ?? [];
   const exercise = pages[0]?.exercise;
   if (!exercise) {
@@ -62,6 +67,7 @@ function ExercisePage({ exerciseId, personId }: { exerciseId: string; personId: 
       onRefresh={() => void found.refetch()}
     >
       <Heading>{exercise.name}</Heading>
+      {development ? <ExerciseBests development={development} /> : null}
       <Muted>{t(`myTraining.exercises.bars.${measure}`)}</Muted>
       <Section>
         {items.map((item, i) => (

@@ -23,6 +23,8 @@ import { GivenProgrammesController } from "./given-programmes.controller.ts";
 import { GivenProgrammesService } from "./given-programmes.service.ts";
 import { MyTrainingController } from "./my-training.controller.ts";
 import { MyTrainingService } from "./my-training.service.ts";
+import { TrainingDevelopmentController } from "./training-development.controller.ts";
+import { TrainingDevelopmentService } from "./training-development.service.ts";
 import { TrainingFriendsController } from "./training-friends.controller.ts";
 import { TrainingFriendsService } from "./training-friends.service.ts";
 import { TrainingProgrammesController } from "./training-programmes.controller.ts";
@@ -44,6 +46,7 @@ import { WorkoutSharingService } from "./workout-sharing.service.ts";
   ],
   controllers: [
     MyTrainingController,
+    TrainingDevelopmentController,
     TrainingProgrammesController,
     WorkoutSharingController,
     TrainingTipsController,
@@ -67,6 +70,14 @@ import { WorkoutSharingService } from "./workout-sharing.service.ts";
         new MyTrainingService(requireDatabase(db), {
           encryption,
           activities,
+          switchedOn: () => features.isOn("my_training"),
+        }),
+    },
+    {
+      provide: TrainingDevelopmentService,
+      inject: [DATABASE, FEATURES],
+      useFactory: (db: OptionalDatabase, features: InstallationFeatures) =>
+        new TrainingDevelopmentService(requireDatabase(db), {
           switchedOn: () => features.isOn("my_training"),
         }),
     },

@@ -4,7 +4,9 @@
 // her gym sessions of the weeks before, so that the exercises show progress,
 // Oskar's (14, decides himself; his guardians read them without the note),
 // a yes from Sara for her daughter Alva, and a training programme of Anna's
-// (P3.38) that her latest gym session was done from. Its picture is written as
+// (P3.38) that her latest gym session was done from. She sees her own figures
+// over time (part D): nine months of runs and rides, some with splits, and a
+// month without any, which is a gap there. Its picture is written as
 // the worker would have made it, only when the seed has object storage. Erik gives
 // his team F2017 a programme (part B), which nobody has answered. Seen where FEATURE_MY_TRAINING
 // is on; the people are made up, so they are there also when it is off.
@@ -17,6 +19,7 @@ import {
   type AddWorkoutInput,
   type ProgrammeContentInput,
   TRAINING_CONSENT_TEXT_VERSION,
+  TRAINING_DETAIL_TEXT_VERSION,
   TRAINING_MEDIA_SIZES,
   trainingMediaPictureKey,
   type TrainingMediaSize,
@@ -42,6 +45,36 @@ const exercises = (week: number): NonNullable<AddWorkoutInput["exercises"]> => {
 };
 /** Anna's sessions before the last two weeks, a week apart. */
 const GYM_WEEKS = 5;
+
+/** Six times a kilometre with a minute and a half between, `faster` seconds quicker each time. */
+const intervals = (first: number, faster: number): NonNullable<AddWorkoutInput["splits"]> =>
+  Array.from({ length: 11 }, (_, i) =>
+    i % 2 === 1
+      ? { distanceM: null, durationS: 90, rest: true }
+      : { distanceM: 1000, durationS: first - (i / 2) * faster, rest: false },
+  );
+
+/** Anna's runs and rides before the last weeks: days ago, and what. None between day 110 and 180. */
+const EARLIER: readonly (readonly [
+  number,
+  Omit<AddWorkoutInput, "clientId" | "startedAt" | "timeZone">,
+])[] = [
+  [28, { form: "run", distanceM: 10_000, durationS: 3390, title: "Stadsloppet" }],
+  [37, { form: "run", distanceM: 7500, durationS: 2790, splits: intervals(318, 2) }],
+  [46, { form: "run", distanceM: 5000, durationS: 1584 }],
+  [55, { form: "run", distanceM: 8200, durationS: 2810, climbM: 90 }],
+  [64, { form: "bike", distanceM: 32_000, durationS: 4700, climbM: 210 }],
+  [73, { form: "run", distanceM: 7500, durationS: 2850, splits: intervals(324, 2) }],
+  [82, { form: "run", distanceM: 12_400, durationS: 4430, climbM: 120 }],
+  [93, { form: "bike", distanceM: 40_000, durationS: 5760, climbM: 260 }],
+  [104, { form: "run", distanceM: 6100, durationS: 2120 }],
+  [184, { form: "run", distanceM: 5000, durationS: 1650 }],
+  [195, { form: "bike", distanceM: 24_500, durationS: 3780 }],
+  [207, { form: "run", distanceM: 7200, durationS: 2760, splits: intervals(330, 1) }],
+  [221, { form: "run", distanceM: 10_000, durationS: 3520 }],
+  [236, { form: "run", distanceM: 4300, durationS: 1530 }],
+  [252, { form: "run", distanceM: 5600, durationS: 2010, climbM: 40 }],
+];
 
 const workouts = (n: number): Omit<AddWorkoutInput, "clientId" | "startedAt" | "timeZone">[] =>
   [
@@ -234,6 +267,15 @@ export const myTrainingDemoStep: DemoStep = {
         timeZone: TIME_ZONE,
       });
     }
+    for (const [i, [days, workout]] of EARLIER.entries()) {
+      await s.myTraining.add(as("anna"), {
+        ...workout,
+        clientId: `0199a000-0000-7000-8082-0000000004${String(i).padStart(2, "0")}`,
+        startedAt: new Date(env.clock.now.getTime() - days * DAY_MS).toISOString(),
+        timeZone: TIME_ZONE,
+      });
+    }
+    await s.trainingDevelopment.turnOn(as("anna"), TRAINING_DETAIL_TEXT_VERSION);
     const team = { clubId: id("svk"), groupId: id("svk-f2017") };
     await s.givenProgrammes.give({ ...as("erik"), clubId: team.clubId }, team, null, {
       clientId: DEMO_GIVEN,

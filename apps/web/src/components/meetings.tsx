@@ -8,7 +8,14 @@
 // group (a board meeting) or the club's adult members (the annual meeting).
 import type { HelpTopic } from "@laganda/help";
 import { enumKey } from "@laganda/i18n";
-import { type Agenda, type PersonSummary, TASK_ASSIGNMENT_STATUSES } from "@laganda/shared";
+import {
+  type Agenda,
+  AGENDA_MINUTES_MAX,
+  DOCUMENT_PICTURES_MAX,
+  type PersonSummary,
+  pictureReferences,
+  TASK_ASSIGNMENT_STATUSES,
+} from "@laganda/shared";
 import { personLabel } from "@laganda/ui";
 import { TextLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
@@ -16,9 +23,12 @@ import { Fragment } from "react";
 
 import { ActionForm, buttonClass, inputClass, secondaryButtonClass } from "./action-form.tsx";
 import { MeetingBudget } from "./budget-meeting.tsx";
+import { DocumentText, knownInTexts } from "./document-text.tsx";
+import { EditorTexts } from "./editor/editor-texts.tsx";
+import { TextEditor } from "./editor/text-editor.tsx";
 import { FormError, Notice } from "./form-error.tsx";
-import { Markdown } from "./markdown.tsx";
 import { PageHeading } from "./page-heading.tsx";
+import { RefreshWhile } from "./refresh-while.tsx";
 
 export async function MeetingAgenda({
   helpTopic,
@@ -90,6 +100,7 @@ export async function MeetingAgenda({
           </p>
         ) : null}
       </div>
+      {agenda.pictures.some((p) => p.status === "processing") ? <RefreshWhile /> : null}
       <FormError code={query.error} />
       {query.saved ? <Notice>{t("governing.saved")}</Notice> : null}
 
@@ -110,7 +121,9 @@ export async function MeetingAgenda({
                     {t("meetings.presenter")}: {personLabel(item.presenter)}
                   </p>
                 ) : null}
-                {item.minutes ? <Markdown source={item.minutes} /> : null}
+                {item.minutes ? (
+                  <DocumentText source={item.minutes} pictures={agenda.pictures} />
+                ) : null}
                 {item.decisions.length > 0 ? (
                   <ul className="list-disc pl-6 text-sm">
                     {item.decisions.map((d) => (
@@ -156,136 +169,155 @@ export async function MeetingAgenda({
           ) : null}
           <ActionForm action="agenda-save" className="space-y-6" testId="agenda-editor">
             {hidden}
-            {[...agenda.items, null].map((item, n) => (
-              <fieldset
-                key={item?.id ?? "new"}
-                className="space-y-2 rounded-md border border-border p-3"
-                data-testid="agenda-item"
-              >
-                <legend className="px-1 text-sm font-medium">
-                  {item ? t("meetings.item", { position: item.position }) : t("meetings.newItem")}
-                </legend>
-                {item ? <input type="hidden" name={`item.${n}.id`} value={item.id} /> : null}
-                <label className="block text-sm">
-                  {t("meetings.title")}
-                  <input
-                    name={`item.${n}.title`}
-                    defaultValue={item?.title ?? ""}
-                    maxLength={200}
-                    className={inputClass}
-                  />
-                </label>
-                <label className="block text-sm">
-                  {t("meetings.presenter")}
-                  {personSelect(`item.${n}.presenter`, item?.presenter?.id ?? null)}
-                </label>
-                <label className="block text-sm">
-                  {t("meetings.minutes")}
-                  <textarea
-                    name={`item.${n}.minutes`}
-                    rows={3}
-                    defaultValue={item?.minutes ?? ""}
-                    className={inputClass}
-                  />
-                </label>
-                <label className="block text-sm">
-                  {t("meetings.decisions")}
-                  <textarea
-                    name={`item.${n}.decisions`}
-                    rows={2}
-                    defaultValue={item?.decisions.map((d) => d.text).join("\n") ?? ""}
-                    className={inputClass}
-                  />
-                </label>
-                {item && item.papers.length > 0 ? (
-                  <div className="text-sm">
-                    <input type="hidden" name={`item.${n}.papersShown`} value="1" />
-                    {t("meetings.papers")}:{" "}
-                    {item.papers.map((p) => (
-                      <span key={p.id} className="mr-3 inline-flex items-center gap-1">
-                        <input
-                          type="checkbox"
-                          name={`item.${n}.paper`}
-                          value={p.id}
-                          defaultChecked
-                          aria-label={p.name}
-                        />
-                        <TextLink href={`/clubs/${clubId}/documents/${p.id}`}>{p.name}</TextLink>
-                      </span>
-                    ))}
-                  </div>
-                ) : null}
-                <div className="space-y-2">
-                  <input type="hidden" name={`item.${n}.actionsShown`} value="1" />
-                  <p className="text-sm font-medium">{t("meetings.actions")}</p>
-                  {[...(item?.actions ?? []), null].map((a, m) => {
-                    const assignee = a?.assignees[0];
-                    return (
-                      <div
-                        key={a?.taskId ?? "new"}
-                        className="grid gap-2 sm:grid-cols-4"
-                        data-testid="agenda-action"
-                      >
-                        {a ? (
-                          <input
-                            type="hidden"
-                            name={`item.${n}.action.${m}.taskId`}
-                            value={a.taskId}
-                          />
-                        ) : null}
-                        <input
-                          name={`item.${n}.action.${m}.title`}
-                          defaultValue={a?.title ?? ""}
-                          placeholder={a ? undefined : t("meetings.newAction")}
-                          aria-label={t("meetings.actionTitle")}
-                          maxLength={200}
-                          className={inputClass}
-                        />
-                        <input
-                          type="date"
-                          name={`item.${n}.action.${m}.dueDate`}
-                          defaultValue={a?.dueDate ?? ""}
-                          aria-label={t("meetings.dueDate")}
-                          className={inputClass}
-                        />
-                        {personSelect(
-                          `item.${n}.action.${m}.assignee`,
-                          assignee?.person?.id ?? null,
-                        )}
-                        <select
-                          name={`item.${n}.action.${m}.status`}
-                          defaultValue={assignee?.status ?? "planned"}
-                          aria-label={t("meetings.status")}
-                          className={inputClass}
-                        >
-                          {TASK_ASSIGNMENT_STATUSES.map((s) => (
-                            <option key={s} value={s}>
-                              {t(enumKey("meetings.statuses", s))}
-                            </option>
-                          ))}
-                        </select>
-                        {a ? (
-                          <label className="flex items-center gap-1 text-sm">
-                            <input
-                              type="checkbox"
-                              name={`item.${n}.action.${m}.remove`}
-                              value="1"
-                            />
-                            {t("meetings.remove")}
-                          </label>
-                        ) : null}
-                      </div>
-                    );
-                  })}
-                </div>
-                {item ? (
-                  <label className="flex items-center gap-1 text-sm">
-                    <input type="checkbox" name={`item.${n}.remove`} value="1" />
-                    {t("meetings.remove")}
+            <EditorTexts
+              pictures={{
+                upload: `/clubs/${clubId}/governing/pictures?${kind}Id=${agenda.meeting.id}`,
+                max: DOCUMENT_PICTURES_MAX,
+                rule: t("meetings.pictureRule"),
+                known: knownInTexts(
+                  agenda.pictures,
+                  new Map(
+                    agenda.items
+                      .flatMap((item) => pictureReferences(item.minutes ?? ""))
+                      .map((p) => [p.id, p.alt]),
+                  ),
+                ),
+              }}
+            >
+              {[...agenda.items, null].map((item, n) => (
+                <fieldset
+                  key={item?.id ?? "new"}
+                  className="space-y-2 rounded-md border border-border p-3"
+                  data-testid="agenda-item"
+                >
+                  <legend className="px-1 text-sm font-medium">
+                    {item ? t("meetings.item", { position: item.position }) : t("meetings.newItem")}
+                  </legend>
+                  {item ? <input type="hidden" name={`item.${n}.id`} value={item.id} /> : null}
+                  <label className="block text-sm">
+                    {t("meetings.title")}
+                    <input
+                      name={`item.${n}.title`}
+                      defaultValue={item?.title ?? ""}
+                      maxLength={200}
+                      className={inputClass}
+                    />
                   </label>
-                ) : null}
-              </fieldset>
-            ))}
+                  <label className="block text-sm">
+                    {t("meetings.presenter")}
+                    {personSelect(`item.${n}.presenter`, item?.presenter?.id ?? null)}
+                  </label>
+                  <TextEditor
+                    name={`item.${n}.minutes`}
+                    label={t("meetings.minutes")}
+                    rows={3}
+                    maxLength={AGENDA_MINUTES_MAX}
+                    defaultValue={item?.minutes ?? ""}
+                    headings
+                    pictures
+                    // A meeting has many items: each editor comes when it is used.
+                    load="focus"
+                    className={inputClass}
+                  />
+                  <label className="block text-sm">
+                    {t("meetings.decisions")}
+                    <textarea
+                      name={`item.${n}.decisions`}
+                      rows={2}
+                      defaultValue={item?.decisions.map((d) => d.text).join("\n") ?? ""}
+                      className={inputClass}
+                    />
+                  </label>
+                  {item && item.papers.length > 0 ? (
+                    <div className="text-sm">
+                      <input type="hidden" name={`item.${n}.papersShown`} value="1" />
+                      {t("meetings.papers")}:{" "}
+                      {item.papers.map((p) => (
+                        <span key={p.id} className="mr-3 inline-flex items-center gap-1">
+                          <input
+                            type="checkbox"
+                            name={`item.${n}.paper`}
+                            value={p.id}
+                            defaultChecked
+                            aria-label={p.name}
+                          />
+                          <TextLink href={`/clubs/${clubId}/documents/${p.id}`}>{p.name}</TextLink>
+                        </span>
+                      ))}
+                    </div>
+                  ) : null}
+                  <div className="space-y-2">
+                    <input type="hidden" name={`item.${n}.actionsShown`} value="1" />
+                    <p className="text-sm font-medium">{t("meetings.actions")}</p>
+                    {[...(item?.actions ?? []), null].map((a, m) => {
+                      const assignee = a?.assignees[0];
+                      return (
+                        <div
+                          key={a?.taskId ?? "new"}
+                          className="grid gap-2 sm:grid-cols-4"
+                          data-testid="agenda-action"
+                        >
+                          {a ? (
+                            <input
+                              type="hidden"
+                              name={`item.${n}.action.${m}.taskId`}
+                              value={a.taskId}
+                            />
+                          ) : null}
+                          <input
+                            name={`item.${n}.action.${m}.title`}
+                            defaultValue={a?.title ?? ""}
+                            placeholder={a ? undefined : t("meetings.newAction")}
+                            aria-label={t("meetings.actionTitle")}
+                            maxLength={200}
+                            className={inputClass}
+                          />
+                          <input
+                            type="date"
+                            name={`item.${n}.action.${m}.dueDate`}
+                            defaultValue={a?.dueDate ?? ""}
+                            aria-label={t("meetings.dueDate")}
+                            className={inputClass}
+                          />
+                          {personSelect(
+                            `item.${n}.action.${m}.assignee`,
+                            assignee?.person?.id ?? null,
+                          )}
+                          <select
+                            name={`item.${n}.action.${m}.status`}
+                            defaultValue={assignee?.status ?? "planned"}
+                            aria-label={t("meetings.status")}
+                            className={inputClass}
+                          >
+                            {TASK_ASSIGNMENT_STATUSES.map((s) => (
+                              <option key={s} value={s}>
+                                {t(enumKey("meetings.statuses", s))}
+                              </option>
+                            ))}
+                          </select>
+                          {a ? (
+                            <label className="flex items-center gap-1 text-sm">
+                              <input
+                                type="checkbox"
+                                name={`item.${n}.action.${m}.remove`}
+                                value="1"
+                              />
+                              {t("meetings.remove")}
+                            </label>
+                          ) : null}
+                        </div>
+                      );
+                    })}
+                  </div>
+                  {item ? (
+                    <label className="flex items-center gap-1 text-sm">
+                      <input type="checkbox" name={`item.${n}.remove`} value="1" />
+                      {t("meetings.remove")}
+                    </label>
+                  ) : null}
+                </fieldset>
+              ))}
+            </EditorTexts>
             <button type="submit" className={buttonClass} data-testid="save-agenda">
               {t("meetings.save")}
             </button>

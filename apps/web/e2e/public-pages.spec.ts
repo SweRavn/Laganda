@@ -210,8 +210,12 @@ test("a leader writes a report with a picture, in the browser's own words", asyn
   });
   // Hidden with the keyboard; the stored picture is made again.
   await page.getByTestId("picture-hide").click();
-  await page.getByTestId("face-add").click();
   const box = page.getByTestId("face-box");
+  // The button is there before its script is.
+  await expect(async () => {
+    if ((await box.count()) === 0) await page.getByTestId("face-add").click();
+    await expect(box).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 20_000 });
   const before = (await box.boundingBox())!.x;
   await box.focus();
   await page.keyboard.press("ArrowRight");

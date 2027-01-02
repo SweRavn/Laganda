@@ -27,6 +27,7 @@ import { type FastifyReply, type FastifyRequest, LogController } from "fastify";
 
 import { AppModule } from "./app.module.ts";
 import type { ApiConfig } from "./config.ts";
+import { setDefaultCountry } from "./platform/domain/default-day.ts";
 import { hasBearer } from "./platform/http/endpoint.ts";
 import { API_PREFIX, UNPREFIXED_PATHS } from "./platform/http/prefix.ts";
 import { countRequest } from "./platform/http/request-counts.ts";
@@ -72,6 +73,7 @@ export async function createApp(
     options.logger ?? createLogger({ service: "laganda-api", level: config.LOG_LEVEL });
 
   setProductName(config.PRODUCT_NAME);
+  setDefaultCountry(config.DEFAULT_COUNTRY);
 
   if (config.DEV_AUTH) logger.warn(DEV_AUTH_WARNING);
   if (config.LOAD_TEST) logger.warn(LOAD_TEST_WARNING);

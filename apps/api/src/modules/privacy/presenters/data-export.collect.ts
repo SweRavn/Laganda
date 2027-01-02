@@ -446,6 +446,18 @@ async function trainingSections(
         : [],
     },
     {
+      // Empty also in a guardian's file, whether the child has turned it on or not.
+      key: "trainingDevelopment",
+      rows: training?.development
+        ? [
+            {
+              textVersion: training.development.textVersion,
+              chosenAt: training.development.chosenAt.toISOString(),
+            },
+          ]
+        : [],
+    },
+    {
       key: "workouts",
       rows: (training?.workouts ?? []).map((w) => ({
         id: w.id,
@@ -473,6 +485,7 @@ async function trainingSections(
               })),
             }
           : {}),
+        ...(w.splits?.length ? { splits: w.splits } : {}),
       })),
     },
   ];

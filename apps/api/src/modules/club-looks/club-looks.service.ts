@@ -85,6 +85,7 @@ export class ClubLooksService {
    */
   private links(id: string, [small, large]: readonly [number, number]): ClubLook["logo"] {
     if (!this.storage) return null;
+    // eslint-disable-next-line laganda/no-utc-today -- a day-long bucket that keeps a signed address the same, nobody's date
     const signedAt = new Date(`${new Date().toISOString().slice(0, 10)}T00:00:00Z`);
     const url = (size: number) =>
       this.storage!.presignView(publicPictureKey(id, size), {

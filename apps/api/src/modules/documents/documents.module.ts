@@ -11,6 +11,7 @@ import { EntitlementsService } from "../entitlements/index.ts";
 import { MembershipsModule, MembershipsService } from "../memberships/index.ts";
 import { PeopleModule } from "../people/index.ts";
 import { ClubPrivacyService } from "../privacy/index.ts";
+import { DocumentPicturesService } from "./document-pictures.service.ts";
 import { DocumentsController } from "./documents.controller.ts";
 import { DocumentsService } from "./documents.service.ts";
 import { GoverningController } from "./governing.controller.ts";
@@ -44,24 +45,39 @@ const MB = 1024 * 1024;
         }),
     },
     {
+      // Pictures in governing documents and minutes (P3.28).
+      provide: DocumentPicturesService,
+      inject: [DATABASE, OBJECT_STORAGE],
+      useFactory: (db: OptionalDatabase, storage: OptionalObjectStorage) =>
+        new DocumentPicturesService(requireDatabase(db), { storage }),
+    },
+    {
       // Governing documents (P2.4): adopting records board decisions (ClubPrivacyService, global).
       provide: GoverningService,
-      inject: [DATABASE, ClubPrivacyService, OBJECT_STORAGE, MembershipsService],
+      inject: [
+        DATABASE,
+        ClubPrivacyService,
+        OBJECT_STORAGE,
+        MembershipsService,
+        DocumentPicturesService,
+      ],
       useFactory: (
         db: OptionalDatabase,
         privacy: ClubPrivacyService,
         storage: OptionalObjectStorage,
         memberships: MembershipsService,
+        pictures: DocumentPicturesService,
       ) =>
         new GoverningService(requireDatabase(db), {
           privacy,
           // Simple electronic signatures in the app (BankID, Freja later: ADR 0049).
           signer: inAppSignatureProvider(),
           storage,
+          pictures,
           isMember: (tx, clubId, personId) => memberships.isMemberInTx(tx, clubId, personId),
         }),
     },
   ],
-  exports: [DocumentsService, GoverningService],
+  exports: [DocumentsService, GoverningService, DocumentPicturesService],
 })
 export class DocumentsModule {}

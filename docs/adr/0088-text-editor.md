@@ -113,6 +113,68 @@ own that must agree with the first.
   not, since who may see it can change. The app's plain field shows a
   picture's line and says to leave it; saving there keeps the pictures.
 
+## As built: part C, documents, minutes, the public page and letters (2027-01-02)
+
+- **Governing documents and minutes share one table, `document_pictures`.**
+  Part B asked for a new decision. They share it because minutes become a
+  governing document: a meeting's items are put together into its text, which
+  then shows the same pictures. A picture can belong to a document, a meeting
+  (an activity or an event), or both, each with a foreign key. The links are
+  still handed out only by the code that has just let somebody read the text:
+  a document's version, or the agenda.
+- **Whether a picture is used is asked of the texts themselves**
+  (`app.document_picture_used`): any version of its document, or any item of
+  its meeting. So a picture that an adopted version shows is there for as long
+  as the version is, also when the next draft or the agenda no longer has it.
+  The nightly cleaning asks again before it deletes. A deleted draft lets its
+  pictures go.
+- **Which pictures a text may have** is checked as in part B: its own, its
+  writer's new ones, and for minutes the meeting's. Everything else is refused
+  with one answer. At most 30 in a document, and 30 in a whole agenda, since
+  it becomes one document.
+- **The signed document.** The prompt says WeasyPrint, which makes only the
+  invoices of fees; there was no PDF of minutes, only a page with the
+  signatures (ADR 0049). That PDF now has the text with its pictures first,
+  then the signatures. The worker reads the images from the storage and draws
+  them with the library that it had, so nothing in the file points to where
+  they are kept. The PDF has a structure in which a picture's description is
+  its alternative text. A picture that cannot be shown is a line with its
+  description. PDFs made before are not made again. The names of the key and
+  the endpoint (`signature_page`) are unchanged.
+- **A draft's PDF** is for those who may read the draft. Before, whoever could
+  read the document could ask for the page of a version that was not adopted.
+- **Settings markers** `{{setting key = value}}` are one unit in the editor.
+  One that is written by hand becomes a unit at once; one that is wrong stays
+  text, as where it is read. The value is changed by taking it out and
+  writing a new one.
+- **Headings**: governing documents, minutes and the text about the club have
+  them. On the public page they start one level below the page's own, as the
+  Markdown component already did.
+- **The text about the club** can have pictures only from the club's published
+  posts, at most six. An upload there would pass the question of who is in the
+  picture (ADR 0077). At every reading the database answers with the same rule
+  that gives the image itself, so a withdrawn consent takes the picture out
+  of this text too. The text holds the ID; the description is the picture's. The
+  pictures to choose from are the latest 24, asked for all at once.
+- **Letters**: a trigger's placeholders are units with their name in words,
+  from the menu or written by hand, and can be a link's address. No pictures
+  and no headings. The text stored is the one that was there before, so the
+  emails are the same. The text of a step in a club's own automation has the
+  editor whatever the step does; a message in a chat and a task show it with
+  its signs, which the page says. The page's preview shows a letter and an
+  announcement as they are read; the text beside the fields, which fills in
+  the placeholders while one writes, still has the signs.
+- **Messages to the clubs** from the operator have the editor too, without
+  pictures.
+- **Line breaks** of these forms are stored as they were: a form sends each
+  as two characters, which the server now puts back.
+- **"Templates of governing documents"** do not exist: an agenda's template is
+  a list of titles.
+- **What stays a plain field**: every text that is shown as it is written
+  (reasons, notes, descriptions of events and activities, consent texts, an
+  automation's description in the catalogue, a team's few lines on the public
+  page), short fields and the chat.
+
 ## As built: part D, writing in the app (2027-01-02)
 
 - **The editor is a package of its own, `packages/editor`.** The web uses it

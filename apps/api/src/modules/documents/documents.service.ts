@@ -700,11 +700,8 @@ export class DocumentsService {
         deleteAfter?: string | null;
       } = {};
       if (input.deleteAfter !== undefined) {
-        // A deletion date is a day after today (the worker deletes on it).
-        if (
-          input.deleteAfter !== null &&
-          input.deleteAfter <= new Date().toISOString().slice(0, 10)
-        ) {
+        // A deletion date is a day after the club's today (the worker deletes on it).
+        if (input.deleteAfter !== null && input.deleteAfter <= document.today) {
           throw new DomainError("delete_after_past");
         }
         changes.deleteAfter = input.deleteAfter;

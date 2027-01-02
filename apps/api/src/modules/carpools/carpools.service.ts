@@ -39,12 +39,14 @@ import {
   type CarpoolDirection,
   type CreateCarpoolOfferInput,
   CreateCarpoolOfferSchema,
+  localDate,
   type PersonalCarpoolSettings,
   PersonalCarpoolSettingsSchema,
   type UpdateCarpoolOfferInput,
   UpdateCarpoolOfferSchema,
 } from "@laganda/shared";
 
+import { defaultToday } from "../../platform/domain/default-day.ts";
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";
 import type { GuardianshipsService } from "../guardianships/index.ts";
@@ -107,9 +109,10 @@ class People {
   private readonly facts: Map<string, repo.PersonFacts>;
   private readonly adultAge: number;
   private readonly defaultAge: number;
-  private readonly on: Date;
+  private readonly on: string;
 
-  constructor(facts: Map<string, repo.PersonFacts>, country: string, on: Date) {
+  /** `on`: the day the activity starts where the club is. */
+  constructor(facts: Map<string, repo.PersonFacts>, country: string, on: string) {
     this.facts = facts;
     const rules = isSupportedCountry(country) ? getCountryPack(country).ageRules : null;
     this.adultAge = rules?.adultAge ?? 18;
@@ -205,7 +208,11 @@ export class CarpoolsService {
         activities.map((a) => a.id),
       );
       return activities.flatMap((activity) => {
-        const people = new People(facts, activity.country, activity.startsAt);
+        const people = new People(
+          facts,
+          activity.country,
+          localDate(activity.startsAt, activity.timeZone),
+        );
         const taking = new Set(
           roster.filter((r) => r.activityId === activity.id).map((r) => r.personId),
         );
@@ -720,7 +727,7 @@ export class CarpoolsService {
 
   private async isAdult(tx: Tx, personId: string): Promise<boolean> {
     const facts = (await repo.personFacts(tx, [personId])).get(personId);
-    return Boolean(facts?.birthDate && ageOn(facts.birthDate, this.now()) >= 18);
+    return Boolean(facts?.birthDate && ageOn(facts.birthDate, defaultToday(this.now())) >= 18);
   }
 
   /** The driver's own minutes after the end (their profile), if any. */
@@ -757,7 +764,11 @@ export class CarpoolsService {
     const activity = await this.activity(tx, activityId);
     const roster = await repo.roster(tx, activityId);
     const facts = await repo.personFacts(tx, [...roster.map((r) => r.personId), ...extra]);
-    const people = new People(facts, activity.country, activity.startsAt);
+    const people = new People(
+      facts,
+      activity.country,
+      localDate(activity.startsAt, activity.timeZone),
+    );
     const eligible = new Set(roster.map((r) => r.personId));
     for (const r of roster) {
       if (r.role === "participant") for (const g of people.guardiansOf(r.personId)) eligible.add(g);

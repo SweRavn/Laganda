@@ -24,6 +24,7 @@ import {
 import { Body, Controller, Param, Query, Req } from "@nestjs/common";
 import type { FastifyRequest } from "fastify";
 
+import { defaultYear } from "../../platform/domain/default-day.ts";
 import { Endpoint } from "../../platform/http/endpoint.ts";
 import {
   CurrentAuthorization,
@@ -75,11 +76,7 @@ export class GrantsController {
     @Req() request: FastifyRequest,
   ): Promise<GrantSchemeList> {
     const locale = negotiateLocale(request.headers["accept-language"]);
-    return this.grants.schemes(
-      tenantContext(authz, params.clubId),
-      locale,
-      new Date().getUTCFullYear(),
-    );
+    return this.grants.schemes(tenantContext(authz, params.clubId), locale, defaultYear());
   }
 
   @Endpoint({

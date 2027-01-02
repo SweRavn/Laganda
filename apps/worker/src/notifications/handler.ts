@@ -2418,7 +2418,8 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
               params: {},
               dedupeKey:
                 type === "given_programme.changed"
-                  ? `${type}:${givenProgrammeId}:${new Date().toISOString().slice(0, 10)}`
+                  ? // eslint-disable-next-line laganda/no-utc-today -- a key for "once a day", nobody's date
+                    `${type}:${givenProgrammeId}:${new Date().toISOString().slice(0, 10)}`
                   : `${type}:${event.idempotencyKey}`,
             })),
           );
@@ -2477,6 +2478,7 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
             event.payload,
           );
           await useClub(tx, clubId);
+          // eslint-disable-next-line laganda/no-utc-today -- a key for "once a day", nobody's date
           const day = new Date().toISOString().slice(0, 10);
           await notify(
             tx,

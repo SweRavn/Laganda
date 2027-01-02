@@ -68,6 +68,7 @@ const key = (k: string) => {
 const LOAD_CLUBS = 40;
 /** What the operator has written down (D.1): a cost that repeats, and one that does not. */
 const PICTURED_ANNOUNCEMENT_ID = uuidv7();
+const PICTURED_DOCUMENT_ID = uuidv7();
 const COST_SERIES_ID = uuidv7();
 const COST_ENTRY_ID = uuidv7();
 const COST_MONTH = new Date().toISOString().slice(0, 7);
@@ -3600,25 +3601,27 @@ const CASES: Case[] = [
     settled: 120,
   },
   {
-    // Measured 60→104 pages.
+    // Measured 359→515 pages.
+    // P3.28 part C: +1 statement, which of the posts' latest 24 pictures a visitor may see now,
+    // for the editor of the text about the club: all of them at once, never more.
     route: "GET /api/v1/clubs/{clubId}/public-site",
     persona: "anna",
     method: "GET",
     url: () => `/api/v1/clubs/${key("svk")}/public-site`,
     mfa: true,
-    statements: 5,
-    pages: 150,
+    statements: 6,
+    pages: 600,
   },
   {
-    // Measured 63→107 pages.
+    // Measured 358→475 pages (+1 statement as above: the answer is the same).
     route: "PATCH /api/v1/clubs/{clubId}/public-site",
     persona: "anna",
     method: "PATCH",
     url: () => `/api/v1/clubs/${key("svk")}/public-site`,
     body: () => ({ theme: "bold" }),
     mfa: true,
-    statements: 6,
-    pages: 150,
+    statements: 7,
+    pages: 600,
   },
   {
     // Measured 383→838 pages.
@@ -4004,6 +4007,15 @@ const CASES: Case[] = [
     method: "GET",
     url: () => `/api/v1/clubs/${key("ikn")}/governing-documents/${ids.minutes}`,
     statements: 11,
+    pages: 90,
+  },
+  {
+    // With pictures in the text (P3.28 part C): one question more, by the document.
+    route: "GET /api/v1/clubs/{clubId}/governing-documents/{documentId}",
+    persona: "peter",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("ikn")}/governing-documents/${PICTURED_DOCUMENT_ID}`,
+    statements: 12,
     pages: 90,
   },
   // Announcements (P2.3, ADR 0053): Erik in IK Norrbacka's F2015.
@@ -7184,6 +7196,37 @@ const CASES: Case[] = [
     statements: 2,
     pages: 90,
   },
+  // One's own figures over time (P3.38 part D): Mikael has trained every other
+  // day for more than three years, with ten splits and four exercises each time.
+  {
+    route: "GET /api/v1/me/training/development",
+    persona: "mikael",
+    method: "GET",
+    url: () => "/api/v1/me/training/development",
+    statements: 2,
+    pages: 60,
+  },
+  {
+    route: "GET /api/v1/me/training/development/{form}",
+    persona: "mikael",
+    method: "GET",
+    url: () => "/api/v1/me/training/development/run",
+    statements: 3,
+    pages: 250,
+    // Measured 43→230 pages with 3 and 603 workouts of ten splits: one's own, by the
+    // indexes, two years of them for the months and at most the 5,000 newest with splits.
+    settled: 130,
+  },
+  {
+    route: "GET /api/v1/me/exercises/{exerciseId}/development",
+    persona: "mikael",
+    method: "GET",
+    url: () => `/api/v1/me/exercises/${OVER_TIME_EXERCISE}/development`,
+    statements: 2,
+    pages: 150,
+    // Measured 32→137 pages with 3 and 603 times: at most the 5,000 newest are read.
+    settled: 60,
+  },
   // Own programmes (P3.38): the list, one with its picture and when its
   // sessions were done, saving, and a session done from it.
   {
@@ -8020,6 +8063,40 @@ async function resetProgrammes(): Promise<void> {
   );
 }
 
+const OVER_TIME_EXERCISE = uuidv7();
+/**
+ * Mikael sees his own figures over time (P3.38 part D): `count` workouts, every
+ * other day, one after the other in the table as they are written down. Without
+ * triggers: their history would only fill the disk.
+ */
+async function addOverTime(from: number, count: number): Promise<void> {
+  const me = `'${key("mikael")}'`;
+  await t.query(
+    "admin",
+    `BEGIN; SET LOCAL session_replication_role = replica;
+     INSERT INTO training_consents (person_id, text_version, consented_by_person_id)
+       VALUES (${me}, ${TRAINING_CONSENT_TEXT_VERSION}, ${me}) ON CONFLICT DO NOTHING;
+     INSERT INTO training_development_choices (person_id, text_version)
+       VALUES (${me}, 1) ON CONFLICT DO NOTHING;
+     INSERT INTO workouts (person_id, client_id, form, started_at, time_zone, duration_s, distance_m,
+       splits)
+     SELECT ${me}, uuidv7(), 'run', now() - make_interval(days => 2 * n), 'Europe/Stockholm', 1800,
+       4000 + n, (SELECT jsonb_agg(jsonb_build_object('distanceM', 1000, 'durationS', 240 + k,
+         'rest', false)) FROM generate_series(1, 10) k)
+     FROM generate_series(${from + count}, ${from + 1}, -1) n;
+     INSERT INTO workout_exercises (workout_id, person_id, started_at, sort_order, exercise_key,
+       from_library, sealed_name, sets)
+     SELECT w.id, w.person_id, w.started_at, k, CASE WHEN k = 1 THEN '${OVER_TIME_EXERCISE}'::uuid
+         ELSE uuidv7() END, false, 'load',
+       '[{"reps": 5, "weightG": 60000, "seconds": null}, {"reps": 8, "weightG": 50000, "seconds": null}]'
+     FROM workouts w, generate_series(1, 4) k
+     WHERE w.person_id = ${me} AND w.splits IS NOT NULL
+       AND w.started_at < now() - make_interval(days => ${2 * from + 1})
+     ORDER BY w.started_at, k;
+     COMMIT`,
+  );
+}
+
 /** Alva's newest workout, shared with F2017, and a tip for the team (P3.25 part D). */
 const sharedWorkout = { id: uuidv7(), tip: uuidv7(), aside: uuidv7() };
 /**
@@ -8624,6 +8701,10 @@ const NOT_HERE: Record<string, string> = {
   "POST /api/v1/clubs/{clubId}/safeguarding/workout-comments/{reportId}/close":
     "seldom: one case by key (workout-sharing tests)",
   "DELETE /api/v1/me/workouts/{workoutId}": "the workout by key, as changing it (measured above)",
+  "PUT /api/v1/me/training/development":
+    "once: what the page reads (measured above), the consent by key and one row (training-development tests)",
+  "DELETE /api/v1/me/training/development":
+    "once: one row by the person's index (training-development tests)",
   "DELETE /api/v1/me/training/consent":
     "once, by the person's index; as long as they have workouts (my-training tests)",
   "POST /api/v1/ops/server-updates":
@@ -10349,6 +10430,38 @@ beforeAll(async () => {
     trainingSession: planned.rows[0]!.session,
     programmePicture: uuidv7(),
   };
+  // Adopted minutes with two pictures in their text (P3.28 part C).
+  const [inMinutes, alsoInMinutes] = [uuidv7(), uuidv7()];
+  await t.query(
+    "admin",
+    `WITH d AS (
+       INSERT INTO documents (id, club_id, folder_id, group_id, kind, governing_status, name)
+       SELECT $1, club_id, folder_id, group_id, kind, 'draft', 'Med bilder'
+       FROM documents WHERE id = $2 RETURNING id, club_id),
+     v AS (
+       INSERT INTO document_versions (club_id, document_id, number, file_name, body, size, sha256,
+         content_type, status, adopted_on, effective_from, adopted_at)
+       SELECT club_id, id, 1, 'Med bilder.md', $5, 1, repeat('a', 64), 'text/markdown', 'clean',
+         current_date, current_date, now()
+       FROM d)
+     INSERT INTO document_pictures (id, club_id, document_id, content_type, size, status, width,
+       height, unused_since)
+     SELECT p, d.club_id, d.id, 'image/png', 1000, 'ready', 800, 600, NULL
+     FROM d, unnest(ARRAY[$3, $4]::uuid[]) p`,
+    [
+      PICTURED_DOCUMENT_ID,
+      ids.minutes,
+      inMinutes,
+      alsoInMinutes,
+      [inMinutes, alsoInMinutes].map((id) => `![Kartan](picture:${id})`).join("\n\n"),
+    ],
+  );
+  await t.query(
+    "admin",
+    `UPDATE documents d SET governing_status = 'adopted', current_version_id = v.id
+     FROM document_versions v WHERE v.document_id = d.id AND d.id = $1`,
+    [PICTURED_DOCUMENT_ID],
+  );
   await t.query(
     "admin",
     `INSERT INTO training_media (id, person_id, programme_id, kind, state, shows, content_type,
@@ -10429,6 +10542,7 @@ beforeAll(async () => {
   await addPublicPosts(1, 20);
   await addSharedWorkouts(false);
   await addFriends(false);
+  await addOverTime(0, 3);
   await addGivenProgrammes(false);
   await readDevelopmentPlan(env.services);
   await addTeamsPlans(`'${key("svk-f2017")}'`);
@@ -10480,6 +10594,7 @@ beforeAll(async () => {
   await addMatchMoves();
   await addSharedWorkouts(true);
   await addFriends(true);
+  await addOverTime(3, 600);
   await addGivenProgrammes(true);
   await addDevelopmentPlans();
   // Everybody has two programmes (P3.38) with four pictures each. Anna's list has
@@ -10511,7 +10626,9 @@ beforeAll(async () => {
        SELECT exercise_key, row_number() OVER (ORDER BY exercise_key) AS n
        FROM workout_exercises WHERE person_id = '${key("anna")}' GROUP BY exercise_key) k
      WHERE w.source = 'manual' AND w.sealed IS NULL AND w.form = 'run'
-       AND w.started_at < now() - interval '41 days';
+       AND w.splits IS NULL AND w.started_at < now() - interval '41 days'
+     -- As they are written down: one workout after the other.
+     ORDER BY w.person_id, w.started_at, k.n;
      COMMIT`,
   );
   // Badges (P3.23 part C): the load clubs' members have twenty each. Not the demo

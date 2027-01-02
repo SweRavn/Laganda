@@ -154,6 +154,7 @@ export const HELP_TOPICS = {
   "money.settings": { page: "where-the-money-goes", section: "settings" },
   "my-training.add": { page: "my-training", section: "add" },
   "my-training.club": { page: "turn-on-workout-sharing", section: null },
+  "my-training.development": { page: "my-training", section: "development" },
   "my-training.friend-code": { page: "training-friends", section: "code" },
   "my-training.friend-give": { page: "friend-programmes", section: "give" },
   "my-training.friend-programmes": { page: "friend-programmes", section: null },

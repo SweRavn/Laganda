@@ -16,6 +16,7 @@ import {
   automationAccess,
   reasonText,
 } from "../../../../../../components/automations.tsx";
+import { Markdown } from "../../../../../../components/markdown.tsx";
 import {
   getAutomation,
   getAutomationPreview,
@@ -91,7 +92,13 @@ export default async function AutomationPage({ params, searchParams }: Props) {
                               <p className="text-muted">{t("automations.stepOff")}</p>
                             ) : null}
                             {s.title ? <p className="font-medium">{s.title}</p> : null}
-                            {s.body ? <p className="whitespace-pre-wrap">{s.body}</p> : null}
+                            {!s.body ? null : s.action === "message" ||
+                              s.action === "announcement" ? (
+                              // As its recipient reads it; the others show it with its signs.
+                              <Markdown source={s.body} />
+                            ) : (
+                              <p className="whitespace-pre-wrap">{s.body}</p>
+                            )}
                             {s.skipped ? (
                               <p className="text-muted">{reasonText(t, s.skipped)}</p>
                             ) : null}

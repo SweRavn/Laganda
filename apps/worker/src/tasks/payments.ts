@@ -149,6 +149,7 @@ export async function runPaymentsRetention(
   now: Date,
   storage: Pick<ObjectStorage, "deleteObject"> | null = null,
 ): Promise<{ requests: number; buyouts: number }> {
+  // eslint-disable-next-line laganda/no-utc-today -- a retention limit in whole years, run at night UTC
   const cutoff = `${now.getUTCFullYear() - PAYMENT_RETENTION_YEARS}-01-01`;
   const result = await retentionDb.withSystem(JOB, {}, async (tx) => {
     const { rows } = await tx.execute<{ id: string }>(sql`

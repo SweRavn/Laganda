@@ -935,6 +935,8 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
   "public.workout_exercises":
     "the exercises of a person's own workouts, as the workouts themselves",
   "public.training_consents": "the consent to keep one's own workouts; no club has it",
+  "public.training_development_choices":
+    "that somebody sees their own figures over time: told to nobody else, guardians included",
   "public.training_programmes":
     "a person's own training programmes (ADR 0100): no club has them, and the history redacts what is in them",
   "public.training_media":
@@ -1007,6 +1009,8 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
   "public.forum_threads": "questions, wishes and news in the forum; no club has them",
   "public.forum_posts":
     "what somebody wrote in the forum or in a forum's chat: their own, and no club's",
+  "public.document_pictures":
+    "pictures in governing documents and minutes (their state and size): on the document's page",
   "public.announcement_pictures":
     "pictures in announcements' texts (their state and size): on the announcement's page",
   "public.forum_pictures": "the pictures of posts in the forum, as the posts themselves",

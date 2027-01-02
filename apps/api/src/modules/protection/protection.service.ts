@@ -66,7 +66,7 @@ export class ProtectionService {
     const rules = await this.db.withActor(authz.context, (tx) =>
       this.d.accounts.ageRulesInTx(tx, person.id),
     );
-    return ageOn(person.birthDate) >= rules.consentAge;
+    return ageOn(person.birthDate, rules.today) >= rules.consentAge;
   }
 
   private requireRecentLogin(authz: RequestAuthorization): void {

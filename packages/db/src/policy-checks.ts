@@ -60,6 +60,9 @@ export const LOOKS_UP_EACH_ROW: ReadonlySet<string> = new Set([
   "public.public_post_mentions.own_appearances",
   "public.public_posts.insider_read",
   "public.public_posts.own_appearances",
+  // Only for deleting, one forum by its ID: the answer for a set of them read
+  // the threads of every forum that the person moderates.
+  "public.forums.own_moderators_delete",
 ]);
 
 const MIGRATIONS = fileURLToPath(new URL("../migrations/", import.meta.url));

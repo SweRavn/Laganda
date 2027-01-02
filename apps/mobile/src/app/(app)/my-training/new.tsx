@@ -270,6 +270,7 @@ function NewWorkout({
             errors={errors}
             // As it was fetched beforehand: "viewing as" is in the request itself.
             personId={viewing ? null : personId}
+            splits={[]}
             {...(programme ? { guide: programme.guide } : {})}
           />
           <FormError errors={{ form: null, fields: errors }} />

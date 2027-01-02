@@ -18,6 +18,7 @@ import {
 import { day, money, period } from "../../../../../../components/billing.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
 import { ClubNoteFields } from "../../../../../../components/ops.tsx";
+import { myToday } from "../../../../../../server/club-today.ts";
 import {
   getBillingAccount,
   getInvoices,
@@ -48,7 +49,7 @@ export default async function OpsClubBillingPage({ params, searchParams }: Props
   );
   const club = listed?.items[0]?.club;
   if (!club || !subscription) notFound();
-  const today = new Date().toISOString().slice(0, 10);
+  const today = await myToday();
 
   return (
     <div className="space-y-8" data-testid="ops-club-billing">

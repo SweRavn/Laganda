@@ -15,6 +15,7 @@ import type { ReactNode } from "react";
 
 import { inputClass } from "./action-form.tsx";
 import { ExerciseSection } from "./exercises.tsx";
+import { SplitSection } from "./splits.tsx";
 import { trainingLabels } from "./training-labels.ts";
 
 function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
@@ -198,6 +199,7 @@ export async function WorkoutFields({
           </select>
         </Field>
       ) : null}
+      {measures.has("splits") ? <SplitSection workout={workout} /> : null}
       <details open={extras}>
         <summary className={foldClass} data-testid="workout-more">
           {t("myTraining.form.more")}

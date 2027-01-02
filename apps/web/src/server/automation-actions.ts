@@ -63,7 +63,7 @@ type Localized = Partial<Record<(typeof AUTOMATION_LOCALES)[number], string>>;
 export function localizedField(form: FormData, name: string, max: number): Localized | null {
   const out: Localized = {};
   for (const l of AUTOMATION_LOCALES) {
-    const value = text(form, `${name}.${l}`).slice(0, max);
+    const value = text(form, `${name}.${l}`).replaceAll("\r\n", "\n").slice(0, max);
     if (value !== "") out[l] = value;
   }
   return Object.keys(out).length > 0 ? out : null;

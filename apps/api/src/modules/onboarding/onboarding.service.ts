@@ -6,7 +6,7 @@
 // people and accounts. Who may call what is decided by the authorization
 // layer; the service enforces the invariants.
 
-import { getCountryPack, isSupportedCountry } from "@laganda/country-packs";
+import { ageOn, countryTimeZone, getCountryPack, isSupportedCountry } from "@laganda/country-packs";
 import {
   type ActorContext,
   audit,
@@ -24,6 +24,7 @@ import {
   CompleteProfileSchema,
   type CreateClubInput,
   CreateClubSchema,
+  localDate,
   type MailDelivery,
   type OperatorNote,
   type UndeliveredEmail,
@@ -72,14 +73,6 @@ const administratorsToInvite = (input: {
 import * as repo from "./onboarding.repository.ts";
 
 export type ClubCreationRequest = repo.CreationRequestRow;
-
-const ageOn = (birthDate: string, today: Date): number => {
-  const [y, m, d] = birthDate.split("-").map(Number) as [number, number, number];
-  const age = today.getUTCFullYear() - y;
-  const before =
-    today.getUTCMonth() + 1 < m || (today.getUTCMonth() + 1 === m && today.getUTCDate() < d);
-  return before ? age - 1 : age;
-};
 
 export class OnboardingService {
   private readonly db: Database;
@@ -215,7 +208,8 @@ export class OnboardingService {
     const minAge = getCountryPack(
       isSupportedCountry(this.defaultCountry) ? this.defaultCountry : "SE",
     ).ageRules.ownAccountMinAge;
-    if (ageOn(data.birthDate, new Date()) < minAge) throw new DomainError("too_young_for_account");
+    if (ageOn(data.birthDate, localDate(new Date(), countryTimeZone(this.defaultCountry))) < minAge)
+      throw new DomainError("too_young_for_account");
     const me = actorPersonId(context);
     const current = await people.getPerson(context, me);
     // The birth date is set once here; later changes go through the profile.

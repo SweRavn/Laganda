@@ -6,6 +6,7 @@
 // person, so signing out or switching person drops them.
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { todayDate } from "../components/today.ts";
 import { useSession } from "../state/session.tsx";
 import { data } from "./queries.ts";
 
@@ -201,14 +202,12 @@ export interface DutyScope {
   groupId: string | null;
 }
 
-const isoDay = (date: Date) => date.toISOString().slice(0, 10);
-
-/** Two weeks back (to mark done or missed) and six weeks ahead. */
+/** Two weeks back (to mark done or missed) and six weeks ahead, by the phone's day. */
 export function dutyPeriod(now = new Date()): { from: string; to: string } {
   const day = 86_400_000;
   return {
-    from: isoDay(new Date(now.getTime() - 14 * day)),
-    to: isoDay(new Date(now.getTime() + 42 * day)),
+    from: todayDate(new Date(now.getTime() - 14 * day)),
+    to: todayDate(new Date(now.getTime() + 42 * day)),
   };
 }
 

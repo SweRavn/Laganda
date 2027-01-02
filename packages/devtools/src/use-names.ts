@@ -94,13 +94,17 @@ export function useNames(): { topics: string[]; controls: string[] } {
     }
   }
   return {
-    // The operators' own pages are never counted.
-    topics: [...topics].filter((topic) => !topic.startsWith("ops.")).sort(),
+    // The operators' own pages are never counted, nor one's own figures over time
+    // (docs/dpia-my-training.md, R38).
+    topics: [...topics]
+      .filter((topic) => !topic.startsWith("ops.") && topic !== "my-training.development")
+      .sort(),
     // "other" is what the API says of a control that is not here.
     controls: [...controls]
       .filter(
         (name) =>
           name !== "other" &&
+          !name.startsWith("training-development") &&
           name.length <= STATISTICS_CONTROL_MAX &&
           STATISTICS_CONTROL.test(name),
       )

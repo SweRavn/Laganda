@@ -764,6 +764,9 @@ export const DOMAIN_EVENTS = {
   /** A picture in an announcement's text (P3.28 part B), likewise. */
   "announcement.picture.uploaded": z.object({ clubId: id, pictureId: id }),
   "announcement.picture.deleted": z.object({ pictureId: id }),
+  /** A picture in a governing document or a meeting's minutes (P3.28 part C), likewise. */
+  "document.picture.uploaded": z.object({ clubId: id, pictureId: id }),
+  "document.picture.deleted": z.object({ pictureId: id }),
   /** Pictures of the public page are gone: their files go too. */
   "public_pictures.deleted": z.object({
     clubId: id,

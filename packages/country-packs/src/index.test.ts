@@ -5,6 +5,8 @@ import { describe, expect, it } from "vitest";
 
 import {
   ageOn,
+  countryTimeZone,
+  dayIn,
   getCountryPack,
   isSupportedCountry,
   NO,
@@ -95,9 +97,36 @@ describe("packs", () => {
   });
 
   it("computes ages", () => {
-    expect(ageOn("2013-06-15", TODAY)).toBe(13);
-    expect(ageOn("2013-06-16", TODAY)).toBe(12);
-    expect(ageOn("2008-02-29", new Date("2026-02-28T00:00:00Z"))).toBe(17);
+    expect(ageOn("2013-06-15", "2026-06-15")).toBe(13);
+    expect(ageOn("2013-06-16", "2026-06-15")).toBe(12);
+    // Born on 29 February: a year older on 1 March in other years, on the day itself in a leap year.
+    expect(ageOn("2008-02-29", "2026-02-28")).toBe(17);
+    expect(ageOn("2008-02-29", "2026-03-01")).toBe(18);
+    expect(ageOn("2008-02-29", "2028-02-28")).toBe(19);
+    expect(ageOn("2008-02-29", "2028-02-29")).toBe(20);
+    // New Year: one day apart, one year apart.
+    expect(ageOn("2009-01-01", "2026-12-31")).toBe(17);
+    expect(ageOn("2009-01-01", "2027-01-01")).toBe(18);
+  });
+
+  it("counts a day where the country is, not in UTC", () => {
+    expect(countryTimeZone("se")).toBe("Europe/Stockholm");
+    expect(countryTimeZone("NO")).toBe("Europe/Oslo");
+    expect(countryTimeZone("DK")).toBe("Europe/Stockholm");
+    // 23:30 and 00:30 in Sweden around a winter and a summer midnight (22:30 UTC both times).
+    expect(dayIn(new Date("2026-12-31T22:30:00Z"), "Europe/Stockholm")).toBe("2026-12-31");
+    expect(dayIn(new Date("2026-12-31T23:30:00Z"), "Europe/Stockholm")).toBe("2027-01-01");
+    expect(dayIn(new Date("2026-06-14T21:30:00Z"), "Europe/Stockholm")).toBe("2026-06-14");
+    expect(dayIn(new Date("2026-06-14T22:30:00Z"), "Europe/Stockholm")).toBe("2026-06-15");
+    expect(dayIn(new Date("2028-02-28T23:30:00Z"), "Europe/Stockholm")).toBe("2028-02-29");
+  });
+
+  it("reads a two-digit year by the country's day on New Year's night", () => {
+    // 00:30 on 1 January 2027 in Sweden: somebody born that night is not a hundred years old.
+    const night = new Date("2026-12-31T23:30:00Z");
+    expect(SE.personalIdFormat.parse("270101-2391", night)?.birthDate).toBe("2027-01-01");
+    const evening = new Date("2026-12-31T22:30:00Z");
+    expect(SE.personalIdFormat.parse("270101-2391", evening)?.birthDate).toBe("1927-01-01");
   });
 });
 

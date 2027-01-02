@@ -3,10 +3,10 @@ id: my-training
 title: Write down your own training
 summary: Your workouts and your club's training in one place.
 guides: member 44
-screens: /me/training, /me/training/new, /me/training/[workoutId], /me/training/exercises, /me/training/exercises/[exerciseId]
-keywords: workout, running, walking, skiing, gym, swimming, training diary, result, exercise, set, weight
+screens: /me/training, /me/training/new, /me/training/[workoutId], /me/training/exercises, /me/training/exercises/[exerciseId], /me/training/development, /me/training/development/[form]
+keywords: workout, running, walking, cycling, skiing, gym, swimming, training diary, result, exercise, set, weight, split, interval, development
 related: share-workouts, training-friends, answer-activity, family
-updated: 2026-12-31
+updated: 2027-01-02
 ---
 
 “My training” is there only if whoever runs the server has switched it on. It is then under “My profile”.
@@ -22,11 +22,13 @@ Choose “Week” or “Month” and move with “Earlier” and “Later”.
 ## Add a workout {#add}
 
 1. Choose “Add workout”.
-2. Choose what you did: running, walking, skiing, gym or swimming.
+2. Choose what you did: running, walking, cycling, skiing, gym or swimming.
 3. Fill in the day and the time, and the rest if you like.
 4. Choose “Save”.
 
 Was it training at the club? Choose “Add result” beside it. It does not change the attendance, and the club is not told.
+
+Do you want to write down splits? Open “Splits and intervals” and fill in one row for each stretch. Tick “Rest” for the rest between two intervals.
 
 ## Train at the gym {#gym}
 
@@ -37,6 +39,16 @@ Fill in times, kilos or seconds for each set. In the app you can do it while you
 Under “My exercises” you see each exercise over time.
 
 Do you lead a group at a club? Then you can also choose exercises from the club's training library.
+
+## See your development over time {#development}
+
+If you have turned 16, you can turn on “My development over time” yourself. It is at the bottom of “My training”. You need to have a date of birth under “My profile”.
+
+For each form of training you then see the longest distance, the shortest time for some usual distances and two years month by month. A time counts only when the whole workout, a split or an interval was exactly that far. On an exercise's page you see the heaviest set and the most times with each weight.
+
+It is worked out when you open the page and is not stored. Only you see it, and nobody else is told that it is on.
+
+Figures can spur you on, but they can also make training feel like a demand. Then choose “Turn off” on the same page. Your workouts stay.
 
 ## Who sees it? {#who}
 

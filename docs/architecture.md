@@ -766,6 +766,9 @@ shutdown with the API through `@laganda/server-kit`.
 | `announcements:process_picture` | per uploaded picture for an announcement (outbox handler `announcement-pictures`) | Scans it and makes two images without metadata; the upload is deleted either way (P3.28 part B) |
 | `announcements:delete_picture_objects` | per deleted one (trigger on `announcement_pictures`) | Deletes its files from the files bucket |
 | `announcements:cleanup_pictures` | daily 03:21 UTC | Deletes announcements' pictures that no text has had for a day |
+| `documents:process_picture` | per uploaded picture for a governing document or a meeting's minutes (outbox handler `document-pictures`) | As for announcements (P3.28 part C) |
+| `documents:delete_picture_objects` | per deleted one (trigger on `document_pictures`) | Deletes its files from the files bucket |
+| `documents:cleanup_pictures` | daily 03:27 UTC | Deletes the pictures that no version of a governing document and no meeting's minutes has had for a day |
 | `forum:process_picture` | per uploaded picture in the forum (outbox handler `forum-pictures`) | Scans it and makes two images without metadata; the upload is deleted either way (P3.42 part B) |
 | `forum:delete_picture_objects` | per deleted one (trigger on `forum_pictures`) | Deletes its files from the files bucket |
 | `forum:retention` | daily 03:57 UTC | Deletes threads three years after their last post, but for those with a marked answer; messages in forums' chats after 12 months; reports and decisions 12 months after they were closed; pictures never sent, after a day; for forums on other subjects also unanswered requests, invitations and questions to moderate, forums that never opened, and closed ones that are empty |
@@ -892,6 +895,23 @@ pack's exempt VAT code).
   viewer's own time added, and the zone named, only when it differs
   (`DateTime` in `packages/ui`). One date style and one time style:
   `docs/word-list.md`.
+- "Today", this year and somebody's age are counted on the day where the
+  club is, never on the clock's UTC date (between midnight and 01:00 in
+  Sweden, 02:00 in summer, that is still yesterday, and on New Year's night
+  last year): `localDate(now, club.timeZone)` (`packages/shared`), in the web
+  `clubToday(clubId)`. Without a club: a person's age by the earliest day
+  among their clubs (`AccountsService.ageRulesInTx(...).today`, in step with
+  the strictest age rules), anything else by the default country's day
+  (`defaultToday()`, `countryTimeZone()`), in the web by the viewer's
+  (`myToday()`), in the app by the phone's (`todayDate()`). `ageOn(birthDate,
+  day)` takes a day, not an instant. The lint rule `laganda/no-utc-today`
+  refuses `new Date().toISOString().slice(0, 10)`, `now.getUTCFullYear()` and
+  their like; what counts in UTC days on purpose is listed in
+  `packages/config/eslint/index.js` or says why where it stands. Still in
+  UTC, until a migration moves both sides together: the ages in the database
+  functions of My training, development plans, the forum and the chat
+  (`app.training_age()` and their like), and `trainingAge()` in the API,
+  which must agree with them.
 - Catalogues: `packages/i18n/messages/{sv,en,nb}.json`, ICU message format,
   nested by namespace. A unit test (part of `pnpm test`) fails if `sv` and
   `en` do not have the same keys, if a message is not valid ICU or uses other

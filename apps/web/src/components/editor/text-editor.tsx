@@ -75,6 +75,10 @@ export function TextEditor({
   headings = false,
   pictures = false,
   settings = false,
+  variables,
+  typeAt,
+  lang,
+  testId,
   mentions,
   describedBy,
   load = "page",
@@ -90,6 +94,14 @@ export function TextEditor({
   /** The text can have the form's pictures (EditorProvider's). */
   pictures?: boolean;
   settings?: boolean;
+  /** The placeholders of an automatic letter, by name, with what they are called. */
+  variables?: Readonly<Record<string, string>>;
+  /** Is given what writes at the cursor, in the editor or in the textarea. */
+  typeAt?: (type: (text: string) => void) => void;
+  /** The text's own language, when it is not the page's. */
+  lang?: string;
+  /** The textarea's. */
+  testId?: string;
   /** The names that are suggested after "@". */
   mentions?: Mentions;
   /** The ID of the page's own text on what to write. */
@@ -145,7 +157,16 @@ export function TextEditor({
     });
     return () => cancelAnimationFrame(frame);
   }, []);
-  useLayoutEffect(() => setTextarea(area.current), []);
+  useLayoutEffect(() => {
+    setTextarea(area.current);
+    typeAt?.((text) => {
+      const field = area.current;
+      if (!field) return;
+      field.focus();
+      field.setRangeText(text, field.selectionStart, field.selectionEnd, "end");
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  }, []);
 
   const on = state === "on";
   return (
@@ -172,13 +193,19 @@ export function TextEditor({
             headings={headings}
             settings={settings}
             {...(mentions ? { onCursor: look } : {})}
-            onReady={() => setState("on")}
+            variables={variables}
+            onReady={(type) => {
+              typeAt?.(type);
+              setState("on");
+            }}
           />
         ) : load === "page" && state !== "failed" ? (
           <Room headings={headings ? shared.headings : []} buttons={shared.pictures ? 8 : 7} />
         ) : null}
         <textarea
           ref={area}
+          data-testid={testId}
+          lang={lang}
           id={id}
           name={name}
           rows={rows}

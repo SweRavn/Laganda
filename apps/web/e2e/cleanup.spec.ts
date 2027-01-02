@@ -9,6 +9,9 @@ import { expect, test } from "@playwright/test";
 
 import { CLUBS, GROUPS, loginAs, openInGroup, PERSONAS } from "./personas.ts";
 
+// Well ahead of today, whenever the tests run: a fixed date is one day in the past.
+const day = (ahead: number) => new Date(Date.now() + ahead * 86_400_000).toISOString().slice(0, 10);
+
 test("an event needs only a name and a start date; an end before the start is caught at once", async ({
   page,
 }) => {
@@ -18,8 +21,8 @@ test("an event needs only a name and a start date; an end before the start is ca
   const form = page.getByTestId("new-event-form");
   await expect(form.getByTestId("event-publish")).toBeChecked();
   await form.getByTestId("event-title").fill("Lagfest");
-  await form.getByTestId("event-startDate").fill("2031-06-14");
-  await form.getByTestId("event-endDate").fill("2031-06-13");
+  await form.getByTestId("event-startDate").fill(day(400));
+  await form.getByTestId("event-endDate").fill(day(399));
   await expect(page.getByTestId("event-period-error")).toBeVisible();
   await expect(form.getByTestId("event-create")).toBeDisabled();
   await form.getByTestId("event-endDate").fill("");

@@ -16,6 +16,8 @@ import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { inputClass } from "./action-form.tsx";
 import { minuteValue } from "./data-protection.tsx";
+import { EditorTexts } from "./editor/editor-texts.tsx";
+import { TextEditor } from "./editor/text-editor.tsx";
 
 export async function languageNames(): Promise<(locale: PlatformMessageLocale) => string> {
   const names = new Intl.DisplayNames([await getLocale()], { type: "language" });
@@ -136,35 +138,39 @@ export async function MessageFields({
         </div>
       </fieldset>
       <p className="text-sm text-muted">{t("form.languageHelp")}</p>
-      {PLATFORM_MESSAGE_LOCALES.map((locale) => (
-        <fieldset key={locale} className="space-y-2" data-testid={`ops-message-${locale}`}>
-          <legend className="text-sm font-medium">
-            {t("form.text", { language: language(locale) })}
-          </legend>
-          <label className="block text-sm">
-            {t("form.subject")}
-            <input
-              name={`title.${locale}`}
-              lang={locale}
-              maxLength={PLATFORM_MESSAGE_TITLE_MAX}
-              defaultValue={texts[locale]?.title ?? ""}
-              className={inputClass}
-            />
-          </label>
-          <label className="block text-sm">
-            {t("form.body")}
-            <textarea
+      <EditorTexts>
+        {PLATFORM_MESSAGE_LOCALES.map((locale) => (
+          <fieldset key={locale} className="space-y-2" data-testid={`ops-message-${locale}`}>
+            <legend className="text-sm font-medium">
+              {t("form.text", { language: language(locale) })}
+            </legend>
+            <label className="block text-sm">
+              {t("form.subject")}
+              <input
+                name={`title.${locale}`}
+                lang={locale}
+                maxLength={PLATFORM_MESSAGE_TITLE_MAX}
+                defaultValue={texts[locale]?.title ?? ""}
+                className={inputClass}
+              />
+            </label>
+            <TextEditor
               name={`body.${locale}`}
+              label={t("form.body")}
               lang={locale}
               rows={8}
               maxLength={PLATFORM_MESSAGE_BODY_MAX}
               defaultValue={texts[locale]?.body ?? ""}
+              describedBy="ops-message-body-help"
+              load="focus"
               className={inputClass}
             />
-          </label>
-        </fieldset>
-      ))}
-      <p className="text-xs text-muted">{t("form.bodyHelp")}</p>
+          </fieldset>
+        ))}
+      </EditorTexts>
+      <p id="ops-message-body-help" className="text-xs text-muted">
+        {t("form.bodyHelp")}
+      </p>
     </>
   );
 }

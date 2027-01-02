@@ -1793,6 +1793,9 @@
     "forum_daily_limit": "Det blev mycket på en dag. Fortsätt i morgon.",
     "forum_picture_unknown": "Någon av bilderna kom inte med. Ta bort den och lägg till den igen.",
     "announcement_picture_unknown": "Någon av bilderna går inte att använda. Ta bort den och lägg till den igen.",
+    "document_picture_unknown": "Någon av bilderna går inte att använda. Ta bort den och lägg till den igen.",
+    "agenda_pictures_full": "Mötets protokoll har plats för högst 30 bilder. Ta bort någon först.",
+    "public_text_picture_unknown": "Texten om föreningen kan bara ha bilder från föreningens publicerade nyheter. Ta bort bilden och välj en av dem.",
     "forum_post_gone": "Det du svarar på finns inte kvar.",
     "forum_not_a_wish": "Det går bara att rösta på önskemål.",
     "forum_not_an_answer": "Det går bara att markera ett svar på din egen fråga.",
@@ -4072,6 +4075,9 @@
       "v3": "Jag går med på att det som skrivs in i ”Min träning” sparas. Dels passen: vad jag gjorde, när, hur långt och hur länge, på gymmet också övningar, set och vikter, och det jag själv väljer att skriva om puls, hur det kändes och annat. Dels träningsprogram som skrivs för mig, med texter, bilder och korta filmer där jag själv kan synas. Allt detta kan säga något om min hälsa, även övningar, vikter och program. Uppgifterna är mina (eller mitt barns) och hör inte till någon förening. Bara jag kan läsa dem, och för den som är under 18 år också vårdnadshavarna. Från 13 år ser de inte hur det kändes, pulsen, anteckningen eller namn på övningar som barnet har skrivit självt. Av barnets egna träningsprogram ser de då bara att de finns, inte vad som står i dem och inga bilder eller filmer. Den som driver servern ansvarar för uppgifterna men läser dem inte. Jag kan när som helst ta tillbaka samtycket. Då tas alla pass och träningsprogram bort, med bilder och filmer.",
       "v4": "Jag går med på att det som skrivs in i ”Min träning” sparas. Dels passen: vad jag gjorde, när, hur långt och hur länge, på gymmet också övningar, set och vikter, och det jag själv väljer att skriva om puls, hur det kändes och annat. Dels träningsprogram som skrivs för mig, med texter, bilder och korta filmer där jag själv kan synas. Allt detta kan säga något om min hälsa, även övningar, vikter och program. Uppgifterna är mina (eller mitt barns) och hör inte till någon förening. Bara jag kan läsa dem, och för den som är under 18 år också vårdnadshavarna. Från 13 år ser vårdnadshavarna inte hur det kändes, pulsen, anteckningen eller namn på övningar som barnet har skrivit självt. Av barnets egna träningsprogram ser de då bara att de finns, inte vad som står i dem och inga bilder eller filmer. Vill jag visa pass för ledarna i ett lag väljer jag det själv, lag för lag, med ett eget samtycke. Den som driver servern ansvarar för uppgifterna men läser dem inte. Jag kan när som helst ta tillbaka samtycket. Då tas alla pass och träningsprogram bort, med bilder och filmer."
     },
+    "training_detail": {
+      "v1": "Jag vill se min utveckling över tid: mina längsta och snabbaste pass, tyngsta set och hur tempot ändras månad för månad. Det räknas ut av det jag redan har skrivit in och sparas inte. Sådant kan säga något om min hälsa. Bara jag ser det. Jag kan stänga av det när jag vill."
+    },
     "training_share": {
       "v1": "Jag går med på att de som leder laget eller gruppen får läsa det jag har valt av mina träningspass (eller mitt barns). Det är frivilligt. Jag väljer för varje lag om ingenting, ett pass i taget eller alla pass ska visas, och vad av dem: hur långt och hur länge, höjd, set och vikter, namn på övningar jag har skrivit själv, puls eller hur det kändes. Allt sådant kan säga något om min hälsa. Mina anteckningar, var jag har varit, pass med en annan förening och mina egna träningsprogram visas aldrig. De som leder laget kan bytas ut. Får någon ny den rollen kan den också läsa, och jag får veta det. De som leder kan skriva till mig om ett pass. Är jag under 18 år läser mina vårdnadshavare också det som vuxna skriver. Jag kan när som helst sluta dela. Då kan ingen ledare läsa något mer, men det de redan har läst går inte att ta tillbaka. Lämnar jag laget slutar delningen av sig själv."
     },
@@ -4301,7 +4307,7 @@
       },
       "data": {
         "title": "Vad vi sparar",
-        "body": "Namn, födelsedatum, e-postadress för inloggningen, de kontaktuppgifter du väljer att dela, medlemskap, grupper, svar på aktiviteter, närvaro, meddelanden, avgifter och betalningar och det du själv lägger in. Det kan vara allergier, klädstorlekar, kvitton eller din egen träning. Sådant väljer du själv, och bara de som behöver det ser det. Använder du Min träning kan du välja att visa pass för ledarna i ett lag. Du väljer lag för lag och kan sluta när som helst. För barn under 13 år väljer en vårdnadshavare. Föreningens ledare ser då det du har valt, aldrig dina anteckningar.\n\nEn ledare kan ge ett träningsprogram till laget, eller till en enda person om föreningen har slagit på det. Ett program till en person kan säga något om hälsan. Det läses bara av ledaren som skrev det, personen och vårdnadshavarna till den som är under 18 år, och av den som tar hand om anmälningar om någon anmäler det. Du väljer själv om du vill lägga till det. För den som är under 13 år väljer en vårdnadshavare. Ledaren ser hur många i laget som har lagt till ett program, men aldrig vem som inte har gjort det. Ett program till en person som ingen svarar på tas bort efter 30 dagar.\n\nOm du vill kan du ha vänner i ”Min träning”. De ser ditt namn och det du väljer av dina träningspass, aldrig puls, hur det kändes, anteckningar eller klockslag, och ni kan skriva till varandra om passen. Den som är 13–17 år kan bara vara vän med andra i samma ålder i ett gemensamt lag, och vårdnadshavarna på båda sidor läser vad som visas och skrivs. Anmäls en kommentar läses den av föreningens trygghetsansvariga om någon av er är under 18 år, annars av den som driver tjänsten. Vi gör det med ditt samtycke, och allt utom de programkopior som en vän redan har lagt till tas bort när du tar tillbaka det. En avslutad anmälan sparas i 12 månader.\n\nDu kan också ge en vän en kopia av ett träningsprogram som du har skrivit själv. Vännen väljer om det ska läggas till, och du får inte veta vad vännen valde. Är du under 18 år följer bilder och filmer inte med. För den som är 13–17 år läser vårdnadshavarna på båda sidor de program som ges och tas emot. Ett anmält program läses av samma personer som en anmäld kommentar. Texten i det du gav tas bort efter 30 dagar. Har vännen lagt till programmet får vännen behålla sin kopia, men utan ditt namn, dina bilder och dina filmer när ni inte längre är vänner.\n\nEn förening kan välja att få en påminnelse innan den skickar avgifter, om någon har kommit mer sällan än en gräns som föreningen har satt. Den som sköter avgifterna ser då namnet, gruppen och att personen ligger under gränsen, men aldrig hur ofta någon har kommit. Gruppens ledare kan få frågan om personen är kvar. Det är alltid en människa som bestämmer, och ingen förlorar sitt medlemskap av det här. Uppgiften tas bort när avgifterna skickas eller förslaget tas bort. Om någon lämnades utanför sparas det, med ledarnas svar, lika länge som faktureringen.\n\nAnvänder ditt lag utvecklingsplaner kan du välja att ha en. I den skriver du och lagets ledare om dina mål och hur det går. Du, alla som leder de lag du väljer och, om du är under 18 år, dina vårdnadshavare läser den. Ingen annan i föreningen gör det. Under 13 år är det en vårdnadshavare som säger ja, och från 13 till 15 år både du och en vårdnadshavare. Du kan avsluta planen när som helst. Då tas den bort efter 30 dagar. Annars tas det som har skrivits bort senast efter tre år, och hela planen 12 månader efter att du har lämnat föreningen.\n\nI en utvecklingsplan finns ett samtal om planen. Där sparas meddelandena, vem som skrev dem och när, vilket mål de handlar om och hur långt var och en har läst. De som läser planen läser samtalet: personen själv, vårdnadshavarna tills personen fyller 18 år och ledarna i de lag planen är med. En ny ledare läser det som skrivs från och med sin första dag som ledare i laget. Den som är under 18 år är aldrig ensam med en vuxen i samtalet: finns ingen vårdnadshavare med kan ingen skriva i det.\n\nMeddelandena sparas krypterade och finns inte i chattens sökning. Den som har skrivit ett meddelande kan ändra det eller ta bort det. Det som stod förut kan alla i samtalet se. Ett borttaget meddelande döljs men sparas lika länge som de andra. Meddelandena tas bort med planen, och senast tre år efter att de skrevs. Om något i samtalet är anmält sparas de tills ärendet är avslutat. Föreningens trygghetsansvariga läser ett anmält samtal bara när två av dem är överens, och varje läsning loggas. Den som anmäls får inte veta vem som anmälde.\n\nNär flera lag gör något ihop, till exempel åker på en cup, kan de ha en tillfällig grupp. Säger lagets ledare ja ser den gruppens ledare vilka spelare som är kallade, vad de svarar och vilka som var där. De ser inget annat om spelarna, och bara så länge gruppen finns och laget är med.\n\nVi räknar hur ofta olika funktioner används, på webben och i appen, och var någon trycker flera gånger på samma knapp utan att något händer. Det gör vi för att se vad som behöver bli bättre. Vi sparar bara antal per dag, i högst 24 månader. Vi sparar inte vem du är, vilken förening det gäller eller vilken telefon eller dator du har. Räkningen lägger inget på din telefon eller dator, och siffrorna skickas inte till någon annan.\n\nUppgifterna används för att driva föreningen. De säljs aldrig och används inte för reklam eller spårning."
+        "body": "Namn, födelsedatum, e-postadress för inloggningen, de kontaktuppgifter du väljer att dela, medlemskap, grupper, svar på aktiviteter, närvaro, meddelanden, avgifter och betalningar och det du själv lägger in. Det kan vara allergier, klädstorlekar, kvitton eller din egen träning. Sådant väljer du själv, och bara de som behöver det ser det. Använder du Min träning kan du välja att visa pass för ledarna i ett lag. Du väljer lag för lag och kan sluta när som helst. För barn under 13 år väljer en vårdnadshavare. Föreningens ledare ser då det du har valt, aldrig dina anteckningar.\n\nDen som har fyllt 16 kan välja att se sin utveckling över tid. Den räknas ut när sidan öppnas, sparas inte och visas inte för någon annan, inte heller för vårdnadshavare.\n\nEn ledare kan ge ett träningsprogram till laget, eller till en enda person om föreningen har slagit på det. Ett program till en person kan säga något om hälsan. Det läses bara av ledaren som skrev det, personen och vårdnadshavarna till den som är under 18 år, och av den som tar hand om anmälningar om någon anmäler det. Du väljer själv om du vill lägga till det. För den som är under 13 år väljer en vårdnadshavare. Ledaren ser hur många i laget som har lagt till ett program, men aldrig vem som inte har gjort det. Ett program till en person som ingen svarar på tas bort efter 30 dagar.\n\nOm du vill kan du ha vänner i ”Min träning”. De ser ditt namn och det du väljer av dina träningspass, aldrig puls, hur det kändes, anteckningar eller klockslag, och ni kan skriva till varandra om passen. Den som är 13–17 år kan bara vara vän med andra i samma ålder i ett gemensamt lag, och vårdnadshavarna på båda sidor läser vad som visas och skrivs. Anmäls en kommentar läses den av föreningens trygghetsansvariga om någon av er är under 18 år, annars av den som driver tjänsten. Vi gör det med ditt samtycke, och allt utom de programkopior som en vän redan har lagt till tas bort när du tar tillbaka det. En avslutad anmälan sparas i 12 månader.\n\nDu kan också ge en vän en kopia av ett träningsprogram som du har skrivit själv. Vännen väljer om det ska läggas till, och du får inte veta vad vännen valde. Är du under 18 år följer bilder och filmer inte med. För den som är 13–17 år läser vårdnadshavarna på båda sidor de program som ges och tas emot. Ett anmält program läses av samma personer som en anmäld kommentar. Texten i det du gav tas bort efter 30 dagar. Har vännen lagt till programmet får vännen behålla sin kopia, men utan ditt namn, dina bilder och dina filmer när ni inte längre är vänner.\n\nEn förening kan välja att få en påminnelse innan den skickar avgifter, om någon har kommit mer sällan än en gräns som föreningen har satt. Den som sköter avgifterna ser då namnet, gruppen och att personen ligger under gränsen, men aldrig hur ofta någon har kommit. Gruppens ledare kan få frågan om personen är kvar. Det är alltid en människa som bestämmer, och ingen förlorar sitt medlemskap av det här. Uppgiften tas bort när avgifterna skickas eller förslaget tas bort. Om någon lämnades utanför sparas det, med ledarnas svar, lika länge som faktureringen.\n\nAnvänder ditt lag utvecklingsplaner kan du välja att ha en. I den skriver du och lagets ledare om dina mål och hur det går. Du, alla som leder de lag du väljer och, om du är under 18 år, dina vårdnadshavare läser den. Ingen annan i föreningen gör det. Under 13 år är det en vårdnadshavare som säger ja, och från 13 till 15 år både du och en vårdnadshavare. Du kan avsluta planen när som helst. Då tas den bort efter 30 dagar. Annars tas det som har skrivits bort senast efter tre år, och hela planen 12 månader efter att du har lämnat föreningen.\n\nI en utvecklingsplan finns ett samtal om planen. Där sparas meddelandena, vem som skrev dem och när, vilket mål de handlar om och hur långt var och en har läst. De som läser planen läser samtalet: personen själv, vårdnadshavarna tills personen fyller 18 år och ledarna i de lag planen är med. En ny ledare läser det som skrivs från och med sin första dag som ledare i laget. Den som är under 18 år är aldrig ensam med en vuxen i samtalet: finns ingen vårdnadshavare med kan ingen skriva i det.\n\nMeddelandena sparas krypterade och finns inte i chattens sökning. Den som har skrivit ett meddelande kan ändra det eller ta bort det. Det som stod förut kan alla i samtalet se. Ett borttaget meddelande döljs men sparas lika länge som de andra. Meddelandena tas bort med planen, och senast tre år efter att de skrevs. Om något i samtalet är anmält sparas de tills ärendet är avslutat. Föreningens trygghetsansvariga läser ett anmält samtal bara när två av dem är överens, och varje läsning loggas. Den som anmäls får inte veta vem som anmälde.\n\nNär flera lag gör något ihop, till exempel åker på en cup, kan de ha en tillfällig grupp. Säger lagets ledare ja ser den gruppens ledare vilka spelare som är kallade, vad de svarar och vilka som var där. De ser inget annat om spelarna, och bara så länge gruppen finns och laget är med.\n\nVi räknar hur ofta olika funktioner används, på webben och i appen, och var någon trycker flera gånger på samma knapp utan att något händer. Det gör vi för att se vad som behöver bli bättre. Vi sparar bara antal per dag, i högst 24 månader. Vi sparar inte vem du är, vilken förening det gäller eller vilken telefon eller dator du har. Räkningen lägger inget på din telefon eller dator, och siffrorna skickas inte till någon annan.\n\nUppgifterna används för att driva föreningen. De säljs aldrig och används inte för reklam eller spårning."
       },
       "phone": {
         "title": "Vad appen får använda i telefonen",
@@ -4582,6 +4588,7 @@
       "privacyCases": "Frågor om personuppgifter",
       "postFollows": "Bloggar personen följer",
       "trainingConsent": "Samtycke till Min träning",
+      "trainingDevelopment": "Min utveckling över tid",
       "workouts": "Mina pass",
       "trainingProgrammes": "Mina träningsprogram",
       "trainingMedia": "Bilder och filmer i träningsprogram",
@@ -5475,6 +5482,8 @@
       "friend_programme_report_closed": "{actor} avslutade en anmälan om ett träningsprogram mellan vänner",
       "training_tip_sent": "{actor} skickade ett träningstips",
       "training_tip_removed": "{actor} tog bort ett träningstips",
+      "training_development_given": "{actor} valde att se sin utveckling över tid",
+      "training_development_withdrawn": "{actor} slutade se sin utveckling över tid",
       "club_workout_sharing_changed": "{actor} ändrade om medlemmar kan dela träningspass med ledare",
       "given_programme_given": "{actor} gav ett träningsprogram",
       "given_programme_changed": "{actor} ändrade ett träningsprogram som är givet",
@@ -7357,6 +7366,9 @@
     "hash": "SHA-256 för den signerade texten:",
     "explanation": "Signaturerna gäller exakt den text som har denna kontrollsumma. Ändras texten stämmer summan inte längre.",
     "hidden": "(skyddad identitet)",
+    "pictureMissing": "[Bilden kan inte visas: {alt}]",
+    "pictureMissingNoText": "[En bild kan inte visas]",
+    "pictureNoText": "Bild utan beskrivning",
     "signed": "{role} · signerade {at} · {level} ({provider})",
     "roles": {
       "chair": "Ordförande",
@@ -7388,7 +7400,8 @@
     "newDocument": "Nytt dokument",
     "documentName": "Namn",
     "body": "Text",
-    "bodyHelp": "Markdown: # Rubrik, **fet**, *kursiv*, listor med -. En inställning som texten bestämmer markeras '{{'setting nyckel = värde'}}'.",
+    "bodyHelp": "En inställning som texten bestämmer skrivs '{{'setting nyckel = värde'}}' och blir en enhet i texten. Ta bort den och skriv en ny för att byta värde.",
+    "pictureRule": "Alla som får läsa dokumentet ser bilden, och en antagen version behåller sina bilder. Fråga först om någon på bilden går att känna igen.",
     "create": "Skapa utkast",
     "statuses": {
       "draft": "Utkast",
@@ -7439,7 +7452,7 @@
     "signedAt": "Signerade {date}",
     "waiting": "Väntar",
     "signedNotice": "Du har signerat.",
-    "signaturePage": "Signatursida (PDF)",
+    "signaturePage": "Signerat dokument (PDF)",
     "waitingForMe": "Väntar på min signatur",
     "noWaiting": "Inget väntar på din signatur.",
     "hash": "Kontrollsumma (SHA-256): {hash}",
@@ -7455,6 +7468,7 @@
     "presenter": "Föredragande",
     "nobody": "Ingen",
     "minutes": "Protokoll",
+    "pictureRule": "Alla som får läsa protokollet ser bilden. Fråga först om någon på bilden går att känna igen.",
     "decisions": "Beslut (ett per rad)",
     "papers": "Handlingar",
     "actions": "Åtgärder",
@@ -9798,6 +9812,7 @@
       "groups": "Grupper",
       "title": "Rubrik",
       "body": "Text",
+      "bodyHelp": "Brev och notiser visar formateringen. Ett inlägg i en chatt och en uppgift visar texten som den är skriven, med tecknen.",
       "insertVariable": "Infoga variabel",
       "preview": "Så här blir det (med exempel)",
       "more": "Fler inställningar för steget",
@@ -12486,6 +12501,7 @@
     "content": {
       "title": "Innehåll",
       "about": "Om föreningen",
+      "aboutPictures": "Här går det att använda bilder från föreningens publicerade nyheter. Där är det angivet vilka som syns, och en bild försvinner härifrån när den inte längre får visas.",
       "saveAbout": "Spara texten",
       "order": "Delarna på startsidan, uppifrån och ned. Dra i dem eller använd pilarna. Det som är tomt visas inte.",
       "up": "Flytta {block} uppåt",
@@ -13265,6 +13281,7 @@
       "given": "Du väljer själv. Ingen ledare får veta om du svarar Inte nu.",
       "given-media": "Du ser bilderna, men inte vilka som har dem.",
       "club": "Om medlemmar får dela pass.",
+      "development": "Dina egna pass över tid, från 16 år. Bara du ser det, och du slår på och stänger av det själv.",
       "friends": "Vänner får se de pass du väljer. Båda måste säga ja, och du kan sluta när du vill. Vänner finns från 13 år.",
       "friend-code": "Med en kod blir du vän med den som visade den. Den fungerar en gång, i 24 timmar.",
       "friend-workouts": "Här är de pass som dina vänner har valt att visa. Du kan säga ”Heja!” och skriva till vännen. Ingen annan vän ser det.",
@@ -15327,7 +15344,7 @@
         "text": "Text på {language}",
         "subject": "Rubrik",
         "body": "Meddelande",
-        "bodyHelp": "**fet**, listor med - och länkar fungerar. Texten går att läsa direkt i mejlet. Skriv inga namn på medlemmar.",
+        "bodyHelp": "Hela texten står i mejlet. Skriv inga namn på medlemmar.",
         "languageHelp": "Skriv på de språk som mottagarna har. Lämna de andra tomma.",
         "create": "Spara utkastet",
         "save": "Spara",
@@ -16954,6 +16971,7 @@
     "forms": {
       "run": "Löpning",
       "walk": "Promenad",
+      "bike": "Cykling",
       "ski": "Skidor",
       "gym": "Gym",
       "swim": "Simning"
@@ -16974,7 +16992,7 @@
       "very_hard": "Mycket tungt"
     },
     "consent": {
-      "what": "Här skriver du upp dina egna pass: löpning, promenader, skidor, gym och simning. Bredvid ser du träningarna i dina föreningar.",
+      "what": "Här skriver du upp dina egna pass: löpning, promenader, cykling, skidor, gym och simning. Bredvid ser du träningarna i dina föreningar.",
       "stored": "Vi sparar det du skriver in: vad du gjorde, när, hur långt och hur länge, övningar och vikter på gymmet, och om du vill hur det kändes, din puls och en anteckning. Vi sparar också dina träningsprogram med bilder och filmer.",
       "who": "Bara du kan se dina pass, om du inte själv väljer att visa dem för andra. Den som driver servern läser dem inte.",
       "whoChild": "Bara du och dina vårdnadshavare kan se dina pass, om du inte själv väljer att visa dem för andra. Är du under 13 år väljer en vårdnadshavare. Den som driver servern läser dem inte.",
@@ -16994,6 +17012,7 @@
       "confirm": "Ta bort alla pass",
       "done": "Alla pass är borttagna och inget nytt sparas."
     },
+    "settings": "Inställningar",
     "week": "Vecka",
     "month": "Månad",
     "period": "Vecka eller månad",
@@ -17067,6 +17086,20 @@
       "pulse": "Puls i snitt",
       "feeling": "Kändes"
     },
+    "splits": {
+      "title": "Mellantider och intervaller",
+      "hint": "En rad för varje sträcka eller intervall. Skriv hur långt, hur länge eller båda.",
+      "row": "Rad {row}",
+      "distanceM": "Meter",
+      "minutes": "Minuter",
+      "seconds": "Sekunder",
+      "rest": "Vila",
+      "add": "Lägg till rad",
+      "remove": "Ta bort rad {row}",
+      "number": "Nr",
+      "distance": "Sträcka",
+      "time": "Tid"
+    },
     "units": {
       "km": "{value} km",
       "m": "{value} m",
@@ -17117,6 +17150,34 @@
       "restored": "Det här är passet du höll på med. Det är inte sparat än.",
       "startOver": "Släng det och börja om"
     }
+  },
+  "trainingDevelopment": {
+    "title": "Min utveckling över tid",
+    "advice": "Siffror kan sporra, men de kan också göra att träningen känns som ett krav. Märker du det, stäng av dem. Passen finns kvar.",
+    "turnOn": "Ja, visa min utveckling",
+    "turnOff": "Stäng av",
+    "turnedOn": "Nu ser du din utveckling över tid.",
+    "turnedOff": "Det är avstängt, och ditt val är borttaget.",
+    "offBody": "Ditt val tas bort direkt. Passen finns kvar.",
+    "onlyYou": "Räknat på det du själv har skrivit in. Bara du ser det.",
+    "exercisesBody": "Tyngsta set och flest gånger står på varje övnings sida.",
+    "empty": "Här finns inget att visa än.",
+    "longest": "Längsta sträcka",
+    "shortest": "Kortaste tid",
+    "shortestHint": "En tid räknas när hela passet, en mellantid eller en intervall var precis så långt.",
+    "split": "Mellantid",
+    "open": "Visa passet",
+    "months": "Månad för månad",
+    "monthsHint": "Högst två år. En månad utan pass är tom.",
+    "month": "Månad",
+    "nothing": "Inga uppgifter",
+    "chart": "Diagram: {what}. Siffrorna står i tabellen nedanför.",
+    "heaviest": "Tyngsta set",
+    "mostTimes": "Flest gånger med varje vikt",
+    "weight": "Vikt",
+    "times": "Gånger",
+    "half_marathon": "Halvmaraton",
+    "marathon": "Maraton"
   },
   "workoutSharing": {
     "title": "Dela med ledarna",
@@ -19704,5 +19765,9 @@
       "text": "Du är inte på wifi. Filmen är {size} MB och sparas inte i telefonen.",
       "noSize": "Du är inte på wifi. Filmen sparas inte i telefonen."
     }
+  },
+  "appTrainingDevelopment": {
+    "chart": "Diagram: {what}. Siffrorna står i listan nedanför.",
+    "updateApp": "Texten har ändrats. Uppdatera appen för att kunna läsa den och svara."
   }
 }

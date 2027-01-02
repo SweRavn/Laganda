@@ -5,7 +5,15 @@
 // and naming signers; for a named signer the signing (MFA, the hash of the
 // version). Editors, recorders and signers go through the PersonPresenter.
 import { enumKey } from "@laganda/i18n";
-import { DECISION_BODIES, type GoverningVersion, localDate, SIGNER_ROLES } from "@laganda/shared";
+import {
+  DECISION_BODIES,
+  DOCUMENT_PICTURES_MAX,
+  GOVERNING_BODY_MAX,
+  type GoverningVersion,
+  localDate,
+  pictureReferences,
+  SIGNER_ROLES,
+} from "@laganda/shared";
 import { formatDateTime, personLabel } from "@laganda/ui";
 import { BackLink, LinkButton, openerClass, TextLink } from "@laganda/ui/links";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
@@ -16,9 +24,12 @@ import {
   inputClass,
   secondaryButtonClass,
 } from "../../../../../../components/action-form.tsx";
+import { DocumentText, knownInTexts } from "../../../../../../components/document-text.tsx";
+import { EditorTexts } from "../../../../../../components/editor/editor-texts.tsx";
+import { TextEditor } from "../../../../../../components/editor/text-editor.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
-import { Markdown } from "../../../../../../components/markdown.tsx";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
+import { RefreshWhile } from "../../../../../../components/refresh-while.tsx";
 import { getAdultMembersIfAllowed, getGoverningDocument } from "../../../../../../server/data.ts";
 
 type Props = {
@@ -47,6 +58,9 @@ export default async function GoverningDocumentPage({ params, searchParams }: Pr
   const time = (iso: string) =>
     formatDateTime(iso, { locale, timeZone, dateStyle: "medium", timeStyle: "short" });
   const draft = doc.draft;
+  const checking = [doc.current, draft].some((v) =>
+    v?.pictures.some((p) => p.status === "processing"),
+  );
 
   const signing = (v: GoverningVersion) => (
     <section className="space-y-2" data-testid="signing">
@@ -152,6 +166,7 @@ export default async function GoverningDocumentPage({ params, searchParams }: Pr
           </p>
         ) : null}
       </div>
+      {checking ? <RefreshWhile /> : null}
       <FormError code={query.error} />
       {query.saved || query.created || query.assembled ? (
         <Notice>{t("governing.saved")}</Notice>
@@ -171,7 +186,12 @@ export default async function GoverningDocumentPage({ params, searchParams }: Pr
                 })}
               </p>
             ) : null}
-            <Markdown source={doc.current.body} settings testId="current-text" />
+            <DocumentText
+              source={doc.current.body}
+              pictures={doc.current.pictures}
+              settings
+              testId="current-text"
+            />
             {signing(doc.current)}
           </>
         ) : (
@@ -192,24 +212,44 @@ export default async function GoverningDocumentPage({ params, searchParams }: Pr
                 {t("governing.documentName")}
                 <input name="name" defaultValue={doc.name} maxLength={200} className={inputClass} />
               </label>
-              <label className="block text-sm">
-                {t("governing.body")}
-                <textarea
+              <EditorTexts
+                pictures={{
+                  upload: `/clubs/${clubId}/governing/pictures`,
+                  max: DOCUMENT_PICTURES_MAX,
+                  rule: t("governing.pictureRule"),
+                  known: knownInTexts(
+                    draft.pictures,
+                    new Map(pictureReferences(draft.body).map((p) => [p.id, p.alt])),
+                  ),
+                }}
+              >
+                <TextEditor
                   name="body"
+                  label={t("governing.body")}
                   rows={16}
+                  maxLength={GOVERNING_BODY_MAX}
                   defaultValue={draft.body}
-                  className={`${inputClass} font-mono text-sm`}
+                  headings
+                  pictures
+                  settings
+                  describedBy="governing-body-help"
+                  className={inputClass}
                 />
-                <span className="mt-1 block text-xs text-muted">{t("governing.bodyHelp")}</span>
-              </label>
+              </EditorTexts>
+              <p id="governing-body-help" className="text-xs text-muted">
+                {t("governing.bodyHelp")}
+              </p>
               <button type="submit" className={secondaryButtonClass}>
                 {t("governing.save")}
               </button>
             </ActionForm>
-          ) : (
-            <Markdown source={draft.body} settings testId="draft-text" />
-          )}
-          {doc.canManage ? <Markdown source={draft.body} settings testId="draft-preview" /> : null}
+          ) : null}
+          <DocumentText
+            source={draft.body}
+            pictures={draft.pictures}
+            settings
+            testId={doc.canManage ? "draft-preview" : "draft-text"}
+          />
           {signing(draft)}
           {doc.canAdopt ? (
             <ActionForm action="governing-adopt" className="space-y-2" testId="adopt">

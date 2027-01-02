@@ -110,6 +110,8 @@ export const HELP_OF_SCREEN: Record<string, HelpTopic> = {
   "me/bookings": "bookings.mine",
   "member-details/[groupId]": "groups.members",
   "my-training/[workoutId]": "my-training.mine",
+  "my-training/development/[form]": "my-training.development",
+  "my-training/development/index": "my-training.development",
   "my-training/exercise/[exerciseId]": "my-training.gym",
   "my-training/exercises": "my-training.gym",
   "my-training/friends/ask": "my-training.friends",

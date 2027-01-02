@@ -23,6 +23,7 @@ import { useSession } from "../state/session.tsx";
 import { offersQuery } from "./given-programmes.ts";
 import { forgetProgrammesOf } from "./programme-outbox.ts";
 import { data, type Schemas, useScope } from "./queries.ts";
+import { forgetDevelopment } from "./training-development.ts";
 import { trainingTipsQuery } from "./workout-sharing.ts";
 
 export type MyTraining = Schemas["MyTraining"];
@@ -239,6 +240,8 @@ export function useChangeTraining() {
       // What is gone is not kept on the phone either.
       if ("consent" in change && !change.consent) {
         dropWorkoutDrafts();
+        // One's figures over time hang on the consent (P3.38 part D).
+        forgetDevelopment(client);
         if (me) forgetProgrammesOf(client, me, change.personId);
         return client.resetQueries(all);
       }

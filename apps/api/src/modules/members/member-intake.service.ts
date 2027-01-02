@@ -14,6 +14,7 @@ import {
   type Gender,
   type GuardianshipKind,
   type GuardianshipRight,
+  localDate,
   type MailDelivery,
   type MembershipType,
   nameParts,
@@ -22,6 +23,7 @@ import {
   type UndeliveredEmail,
 } from "@laganda/shared";
 
+import { defaultToday } from "../../platform/domain/default-day.ts";
 import { DomainError, isDomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";
 import type { AccountsService } from "../accounts/index.ts";
@@ -126,7 +128,8 @@ export class MemberIntakeService {
       if (!birthDate) throw new DomainError("invalid_input");
       if (data.invitationEmail) {
         const adultAge = getCountryPack(club.country).ageRules.adultAge;
-        if (ageOn(birthDate) < adultAge) throw new DomainError("minor_email_not_allowed");
+        if (ageOn(birthDate, localDate(new Date(), club.timeZone)) < adultAge)
+          throw new DomainError("minor_email_not_allowed");
       }
       if (data.protectedIdentity && data.address) throw new DomainError("protected_address");
       return this.addInTx(tx, context, {
@@ -177,7 +180,7 @@ export class MemberIntakeService {
     } = {},
   ): Promise<IntakeResult> {
     actorPersonId(context);
-    if (member.birthDate > todayIso()) throw new DomainError("birth_date_in_future");
+    if (member.birthDate > defaultToday()) throw new DomainError("birth_date_in_future");
     let personId: string;
     if (options.existingPersonId) {
       // "Same person" in an import: the club's existing member.
@@ -293,15 +296,18 @@ export class MemberIntakeService {
   }
 
   /** Start of a day in the club's time zone, remembered (an import has few distinct dates). */
-  private readonly days = new Map<string, Date | null>();
+  private readonly days = new Map<string, Date>();
   private async startOfDay(tx: Tx, clubId: string, date: string): Promise<Date | null> {
-    // Per day: a date in the future becomes valid later.
-    const key = `${todayIso()}:${clubId}:${date}`;
-    if (!this.days.has(key)) {
+    const key = `${clubId}:${date}`;
+    const known = this.days.get(key);
+    if (known) return known;
+    const start = await this.memberships.startOfDayInTx(tx, clubId, date);
+    // A date in the future (null) becomes valid at the club's midnight: asked again each time.
+    if (start) {
       if (this.days.size > 10_000) this.days.clear();
-      this.days.set(key, await this.memberships.startOfDayInTx(tx, clubId, date));
+      this.days.set(key, start);
     }
-    return this.days.get(key)!;
+    return start;
   }
 
   private async addMembershipInTx(
@@ -333,5 +339,3 @@ export class MemberIntakeService {
     });
   }
 }
-
-const todayIso = () => new Date().toISOString().slice(0, 10);

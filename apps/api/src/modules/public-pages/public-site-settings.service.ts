@@ -5,21 +5,26 @@
 // the page's cached answers.
 
 import { audit, type Database, outbox, type TenantContext, type Tx } from "@laganda/db";
+import type { ObjectStorage } from "@laganda/server-kit/object-storage";
 import {
   type CreatePublicContactInput,
   CreatePublicContactSchema,
   groupItemBlock,
   type GroupPublicPage,
+  pictureReferences,
   PUBLIC_CONTACTS_MAX,
   PUBLIC_GROUP_ITEMS,
   PUBLIC_ITEMS,
+  PUBLIC_POST_PICTURE_SIZES,
   publicBlocks,
   type PublicContactSetting,
   type PublicMarkItem,
+  publicPictureKey,
   type PublicSiteSettings,
   type PutPublicMarkInput,
   RESULTS_HINT_BELOW_AGE,
   squadsFunction,
+  storedPostText,
   themeColours,
   type TurnOnPublicSiteInput,
   TurnOnPublicSiteSchema,
@@ -39,7 +44,12 @@ import type { Club, ClubsService } from "../clubs/index.ts";
 import { publicPageGroups, publicSquadCounts } from "../groups/index.ts";
 import type { PrivacyAssessmentsService } from "../privacy/index.ts";
 import type { ClubRoleRow, ClubRolesService } from "../roles/index.ts";
-import { PUBLIC_MARK_SOURCES, publicColours } from "./public-content.ts";
+import {
+  picturesForText,
+  PUBLIC_MARK_SOURCES,
+  publicColours,
+  textPictures,
+} from "./public-content.ts";
 import * as repo from "./public-pages.repository.ts";
 
 type AuditAction = Parameters<typeof audit.record>[1]["action"];
@@ -51,6 +61,7 @@ export class PublicSiteSettingsService {
     roles: ClubRolesService;
     looks: ClubLooksService;
     assessments: PrivacyAssessmentsService;
+    storage: ObjectStorage | null;
   };
 
   constructor(db: Database, deps: PublicSiteSettingsService["deps"]) {
@@ -100,6 +111,7 @@ export class PublicSiteSettingsService {
       colours,
       adjusted,
       about: site?.about ?? null,
+      aboutPictures: await this.aboutPicturesInTx(tx, club.id, site?.about ?? null),
       blocks: publicBlocks(site?.blocks ?? []),
       groupItems: site?.groupItems ?? [],
       indexed: site?.indexed ?? true,
@@ -123,6 +135,35 @@ export class PublicSiteSettingsService {
     };
   }
 
+  /** What the text about the club can show: pictures whose people have said yes (ADR 0077). */
+  private async aboutPicturesInTx(
+    tx: Tx,
+    clubId: string,
+    about: string | null,
+  ): Promise<PublicSiteSettings["aboutPictures"]> {
+    const has = pictureReferences(about ?? "").map((p) => p.id);
+    const signedAt = new Date();
+    return (await picturesForText(tx, clubId, has)).map(({ id, alt }) => {
+      const key = publicPictureKey(id, PUBLIC_POST_PICTURE_SIZES[0]);
+      const url = this.deps.storage?.presignView(key, { expiresSeconds: 3600, signedAt });
+      return { id, alt, url: url ?? null };
+    });
+  }
+
+  /**
+   * The text about the club as it is stored: a picture it did not have has to
+   * be one that a visitor may see now. What it shows is said by the picture.
+   */
+  private async aboutInTx(tx: Tx, clubId: string, about: string, before: string | null) {
+    const ids = pictureReferences(about).map((p) => p.id);
+    const had = new Set(pictureReferences(before ?? "").map((p) => p.id));
+    const added = ids.filter((id) => !had.has(id));
+    if ((await textPictures(tx, clubId, added)).length < added.length) {
+      throw new DomainError("public_text_picture_unknown");
+    }
+    return storedPostText(about, ids);
+  }
+
   update(context: TenantContext, input: UpdatePublicSiteInput): Promise<PublicSiteSettings> {
     const {
       theme,
@@ -138,6 +179,8 @@ export class PublicSiteSettingsService {
       const fields = Object.keys(data) as (keyof typeof data)[];
       if (fields.length > 0) {
         const site = await repo.lockSite(tx, context.clubId);
+        if (data.about)
+          data.about = await this.aboutInTx(tx, context.clubId, data.about, site.about);
         const changed = fields.filter(
           (key) => JSON.stringify(data[key]) !== JSON.stringify(site[key]),
         );

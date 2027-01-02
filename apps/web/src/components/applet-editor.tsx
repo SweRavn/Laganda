@@ -26,6 +26,7 @@ import { getClubRoles, getLastingGroups, getWatchesIfAllowed } from "../server/d
 import { ActionForm, buttonClass, inputClass } from "./action-form.tsx";
 import { templateTexts } from "./automation-fields.tsx";
 import { localized, triggerName } from "./automations.tsx";
+import { EditorTexts } from "./editor/editor-texts.tsx";
 import { roleName } from "./roles.ts";
 import { TemplateField } from "./template-field.tsx";
 
@@ -166,6 +167,8 @@ export async function AppletEditor({
           name="description"
           values={texts(manifest?.description)}
           multiline
+          // Shown as it is written (the catalogue), never as Markdown.
+          formatted={false}
           maxLength={AUTOMATION_LIMITS.description}
           texts={{ ...variables, variables: [], insert: "" }}
           testId="applet-description"
@@ -387,173 +390,184 @@ export async function AppletEditor({
       <fieldset className="space-y-4 rounded-lg border border-border p-4" data-testid="editor-do">
         <legend className="px-1 text-lg font-semibold">{t("automations.editor.do")}</legend>
         <p className="text-sm text-muted">{t("automations.editor.doHelp")}</p>
-        {Array.from({ length: EDITOR_STEPS }, (_, i) => {
-          const s = steps[i];
-          const title = s && "title" in s ? texts(s.title) : {};
-          const body =
-            s && "body" in s ? texts(s.body) : s && "description" in s ? texts(s.description) : {};
-          return (
-            <div
-              key={i}
-              className="space-y-3 rounded-md border border-border p-3"
-              data-testid="editor-step"
-            >
-              <div className="flex flex-wrap items-end gap-2">
-                <label className="space-y-1">
-                  <span className="block text-sm font-medium">{t("automations.editor.order")}</span>
-                  <select
-                    name={`step.${i}.order`}
-                    defaultValue={String(i + 1)}
-                    className={inputClass}
-                  >
-                    {Array.from({ length: EDITOR_STEPS }, (_, n) => (
-                      <option key={n} value={n + 1}>
-                        {n + 1}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="min-w-48 flex-1 space-y-1">
-                  <span className="block text-sm font-medium">
-                    {t("automations.editor.action")}
-                  </span>
-                  <select
-                    name={`step.${i}.action`}
-                    defaultValue={s?.action ?? ""}
-                    className={inputClass}
-                    data-testid="editor-step-action"
-                  >
-                    <option value="">{t("automations.editor.noStep")}</option>
-                    {AUTOMATION_ACTIONS.map((a) => (
-                      <option key={a} value={a}>
-                        {t(enumKey("automations.actions", a))}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="min-w-48 flex-1 space-y-1">
-                  <span className="block text-sm font-medium">
-                    {t("automations.editor.target")}
-                  </span>
-                  <select
-                    name={`step.${i}.target`}
-                    defaultValue={s ? targetOf(s) : "subject"}
-                    className={inputClass}
-                  >
-                    <option value="subject">{t("automations.view.toSubject")}</option>
-                    <option value="club">{t("automations.view.toClub")}</option>
-                    <option value="group:trigger">
-                      {t("automations.editor.targetTriggerGroup")}
-                    </option>
-                    <option value="owners:trigger">
-                      {t("automations.editor.targetTriggerOwners")}
-                    </option>
-                    <option value="role:param">{t("automations.editor.targetRoleParam")}</option>
-                    <option value="group:param">{t("automations.editor.targetGroupParam")}</option>
-                    <optgroup label={t("automations.editor.roles")}>
-                      {roleOptions.map((r) => (
-                        <option key={r.id} value={`role:${r.id}`}>
-                          {r.name}
+        <EditorTexts>
+          {Array.from({ length: EDITOR_STEPS }, (_, i) => {
+            const s = steps[i];
+            const title = s && "title" in s ? texts(s.title) : {};
+            const body =
+              s && "body" in s
+                ? texts(s.body)
+                : s && "description" in s
+                  ? texts(s.description)
+                  : {};
+            return (
+              <div
+                key={i}
+                className="space-y-3 rounded-md border border-border p-3"
+                data-testid="editor-step"
+              >
+                <div className="flex flex-wrap items-end gap-2">
+                  <label className="space-y-1">
+                    <span className="block text-sm font-medium">
+                      {t("automations.editor.order")}
+                    </span>
+                    <select
+                      name={`step.${i}.order`}
+                      defaultValue={String(i + 1)}
+                      className={inputClass}
+                    >
+                      {Array.from({ length: EDITOR_STEPS }, (_, n) => (
+                        <option key={n} value={n + 1}>
+                          {n + 1}
                         </option>
                       ))}
-                    </optgroup>
-                    <optgroup label={t("automations.editor.groups")}>
-                      {groupOptions.map((g) => (
-                        <option key={g.id} value={`group:${g.id}`}>
-                          {g.name}
+                    </select>
+                  </label>
+                  <label className="min-w-48 flex-1 space-y-1">
+                    <span className="block text-sm font-medium">
+                      {t("automations.editor.action")}
+                    </span>
+                    <select
+                      name={`step.${i}.action`}
+                      defaultValue={s?.action ?? ""}
+                      className={inputClass}
+                      data-testid="editor-step-action"
+                    >
+                      <option value="">{t("automations.editor.noStep")}</option>
+                      {AUTOMATION_ACTIONS.map((a) => (
+                        <option key={a} value={a}>
+                          {t(enumKey("automations.actions", a))}
                         </option>
                       ))}
-                    </optgroup>
-                  </select>
-                </label>
-              </div>
-              <p className="text-sm font-medium">{t("automations.editor.title")}</p>
-              <TemplateField
-                name={`step.${i}.title`}
-                values={title}
-                multiline={false}
-                maxLength={AUTOMATION_LIMITS.title}
-                texts={{
-                  ...variables,
-                  variables: variables.variables.filter((v) => v.name !== "person_givenName"),
-                }}
-                testId={`step-${i}-title`}
-              />
-              <p className="text-sm font-medium">{t("automations.editor.body")}</p>
-              <TemplateField
-                name={`step.${i}.body`}
-                values={body}
-                multiline
-                maxLength={AUTOMATION_LIMITS.body}
-                texts={variables}
-                testId={`step-${i}-body`}
-              />
-              <details className="text-sm">
-                <summary className={openerClass}>{t("automations.editor.more")}</summary>
-                <div className="mt-2 grid gap-2 sm:grid-cols-3">
-                  <label className="space-y-1">
-                    <span className="block">{t("automations.editor.dueInDays")}</span>
-                    <input
-                      name={`step.${i}.dueInDays`}
-                      type="number"
-                      min={0}
-                      max={365}
-                      defaultValue={s?.action === "task" ? num(s.dueInDays) : ""}
+                    </select>
+                  </label>
+                  <label className="min-w-48 flex-1 space-y-1">
+                    <span className="block text-sm font-medium">
+                      {t("automations.editor.target")}
+                    </span>
+                    <select
+                      name={`step.${i}.target`}
+                      defaultValue={s ? targetOf(s) : "subject"}
                       className={inputClass}
-                    />
-                  </label>
-                  <label className="space-y-1">
-                    <span className="block">{t("automations.editor.waitDays")}</span>
-                    <input
-                      name={`step.${i}.days`}
-                      type="number"
-                      min={0}
-                      max={60}
-                      defaultValue={s?.action === "wait" ? num(s.days) : ""}
-                      className={inputClass}
-                    />
-                  </label>
-                  <label className="space-y-1">
-                    <span className="block">{t("automations.editor.waitHours")}</span>
-                    <input
-                      name={`step.${i}.hours`}
-                      type="number"
-                      min={0}
-                      max={23}
-                      defaultValue={s?.action === "wait" ? num(s.hours) : ""}
-                      className={inputClass}
-                    />
-                  </label>
-                  <label className="space-y-1">
-                    <span className="block">{t("automations.editor.waitAt")}</span>
-                    <input
-                      name={`step.${i}.at`}
-                      type="time"
-                      defaultValue={s?.action === "wait" ? (s.at ?? "") : ""}
-                      className={inputClass}
-                    />
-                  </label>
-                  <label className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      name={`step.${i}.welcome`}
-                      defaultChecked={s?.action === "message" && s.welcome === true}
-                    />
-                    {t("automations.editor.welcome")}
-                  </label>
-                  <label className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      name={`step.${i}.send`}
-                      defaultChecked={s?.action === "announcement" && s.send === true}
-                    />
-                    {t("automations.editor.sendAtOnce")}
+                    >
+                      <option value="subject">{t("automations.view.toSubject")}</option>
+                      <option value="club">{t("automations.view.toClub")}</option>
+                      <option value="group:trigger">
+                        {t("automations.editor.targetTriggerGroup")}
+                      </option>
+                      <option value="owners:trigger">
+                        {t("automations.editor.targetTriggerOwners")}
+                      </option>
+                      <option value="role:param">{t("automations.editor.targetRoleParam")}</option>
+                      <option value="group:param">
+                        {t("automations.editor.targetGroupParam")}
+                      </option>
+                      <optgroup label={t("automations.editor.roles")}>
+                        {roleOptions.map((r) => (
+                          <option key={r.id} value={`role:${r.id}`}>
+                            {r.name}
+                          </option>
+                        ))}
+                      </optgroup>
+                      <optgroup label={t("automations.editor.groups")}>
+                        {groupOptions.map((g) => (
+                          <option key={g.id} value={`group:${g.id}`}>
+                            {g.name}
+                          </option>
+                        ))}
+                      </optgroup>
+                    </select>
                   </label>
                 </div>
-              </details>
-            </div>
-          );
-        })}
+                <p className="text-sm font-medium">{t("automations.editor.title")}</p>
+                <TemplateField
+                  name={`step.${i}.title`}
+                  values={title}
+                  multiline={false}
+                  maxLength={AUTOMATION_LIMITS.title}
+                  texts={{
+                    ...variables,
+                    variables: variables.variables.filter((v) => v.name !== "person_givenName"),
+                  }}
+                  testId={`step-${i}-title`}
+                />
+                <p className="text-sm font-medium">{t("automations.editor.body")}</p>
+                <p className="text-xs text-muted">{t("automations.editor.bodyHelp")}</p>
+                <TemplateField
+                  name={`step.${i}.body`}
+                  values={body}
+                  multiline
+                  maxLength={AUTOMATION_LIMITS.body}
+                  texts={variables}
+                  testId={`step-${i}-body`}
+                />
+                <details className="text-sm">
+                  <summary className={openerClass}>{t("automations.editor.more")}</summary>
+                  <div className="mt-2 grid gap-2 sm:grid-cols-3">
+                    <label className="space-y-1">
+                      <span className="block">{t("automations.editor.dueInDays")}</span>
+                      <input
+                        name={`step.${i}.dueInDays`}
+                        type="number"
+                        min={0}
+                        max={365}
+                        defaultValue={s?.action === "task" ? num(s.dueInDays) : ""}
+                        className={inputClass}
+                      />
+                    </label>
+                    <label className="space-y-1">
+                      <span className="block">{t("automations.editor.waitDays")}</span>
+                      <input
+                        name={`step.${i}.days`}
+                        type="number"
+                        min={0}
+                        max={60}
+                        defaultValue={s?.action === "wait" ? num(s.days) : ""}
+                        className={inputClass}
+                      />
+                    </label>
+                    <label className="space-y-1">
+                      <span className="block">{t("automations.editor.waitHours")}</span>
+                      <input
+                        name={`step.${i}.hours`}
+                        type="number"
+                        min={0}
+                        max={23}
+                        defaultValue={s?.action === "wait" ? num(s.hours) : ""}
+                        className={inputClass}
+                      />
+                    </label>
+                    <label className="space-y-1">
+                      <span className="block">{t("automations.editor.waitAt")}</span>
+                      <input
+                        name={`step.${i}.at`}
+                        type="time"
+                        defaultValue={s?.action === "wait" ? (s.at ?? "") : ""}
+                        className={inputClass}
+                      />
+                    </label>
+                    <label className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        name={`step.${i}.welcome`}
+                        defaultChecked={s?.action === "message" && s.welcome === true}
+                      />
+                      {t("automations.editor.welcome")}
+                    </label>
+                    <label className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        name={`step.${i}.send`}
+                        defaultChecked={s?.action === "announcement" && s.send === true}
+                      />
+                      {t("automations.editor.sendAtOnce")}
+                    </label>
+                  </div>
+                </details>
+              </div>
+            );
+          })}
+        </EditorTexts>
       </fieldset>
 
       <p className="text-sm text-muted">{t("automations.editor.saveHelp")}</p>

@@ -1216,6 +1216,10 @@ export const DOMAIN_ERRORS = {
   /** Not the writer's own, or in another post already. */
   forum_picture_unknown: "validation",
   announcement_picture_unknown: "validation",
+  // P3.28 part C: of a governing document, a meeting's minutes, or the public page.
+  document_picture_unknown: "validation",
+  agenda_pictures_full: "validation",
+  public_text_picture_unknown: "validation",
   /** Hidden, deleted, or a thread without its question: nothing is added to it. */
   forum_post_gone: "conflict",
   /** Only wishes have votes. */

@@ -84,6 +84,7 @@ export * from "./domain/sizes.ts";
 export * from "./domain/sponsors.ts";
 export * from "./domain/suspicious-networks.ts";
 export * from "./domain/training.ts";
+export * from "./domain/training-development.ts";
 export * from "./domain/training-forms.ts";
 export * from "./domain/training-friends.ts";
 export * from "./domain/training-programmes.ts";

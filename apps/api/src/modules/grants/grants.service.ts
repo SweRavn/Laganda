@@ -26,6 +26,7 @@ import {
 } from "@laganda/plugin-api";
 import { type GrantHint, type GrantSchemeList, localDate, z } from "@laganda/shared";
 
+import { defaultYear } from "../../platform/domain/default-day.ts";
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import type { ClubsService } from "../clubs/index.ts";
 import type { PeopleService } from "../people/index.ts";
@@ -543,7 +544,7 @@ export class GrantsService {
     pluginId: string,
     now: Date,
   ): Promise<{ scheme: string; period: Period }[]> {
-    const year = now.getUTCFullYear();
+    const year = defaultYear(now);
     const result = await this.plugins.run(
       { system: job, clubId },
       pluginId,

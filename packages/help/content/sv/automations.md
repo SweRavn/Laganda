@@ -7,7 +7,7 @@ permissions: club.automations.manage
 screens: /clubs/[clubId]/automations, /clubs/[clubId]/automations/[automationId], /clubs/[clubId]/automations/catalogue, /clubs/[clubId]/automations/catalogue/[appletId], /clubs/[clubId]/automations/applets, /clubs/[clubId]/automations/applets/[appletId], /clubs/[clubId]/automations/applets/new
 keywords: automatisera, välkomstbrev, påminnelse, applet, regel, bot
 related: team-automations, applet-files
-updated: 2026-12-28
+updated: 2027-01-02
 ---
 
 En automatisering gör något när något händer. Den kan till exempel skicka ett brev till varje ny medlem.
@@ -19,6 +19,8 @@ En automatisering gör något när något händer. Den kan till exempel skicka e
 3. Skriv texterna som ska skickas och välj installera.
 
 Den körs i ditt namn och får bara göra det du får göra.
+
+Med knapparna ovanför brevet gör du **fetstil**, listor och länkar. Under ”Infoga variabel” finns det som fylls i för var och en, till exempel föreningens namn. Det står som en enhet i texten och går bara att ta bort helt. Ett brev kan inte ha bilder, eftersom det också skickas som e-post.
 
 ## Prova först {#test}
 

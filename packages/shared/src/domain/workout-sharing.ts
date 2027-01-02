@@ -8,7 +8,7 @@ import { PersonSummarySchema } from "../auth/schemas.ts";
 import { WithoutAssessmentSchema } from "../privacy/assessments.ts";
 import { z } from "../zod.ts";
 import type { GroupKind } from "./core.ts";
-import { ExerciseSetSchema } from "./my-training.ts";
+import { ExerciseSetSchema, WorkoutSplitSchema } from "./my-training.ts";
 import { PageQuerySchema } from "./responses.ts";
 import { CHAT_REPORT_REASONS } from "./safeguarding.ts";
 import { TrainingVersionSchema } from "./training.ts";
@@ -257,6 +257,8 @@ export type WorkoutComment = z.infer<typeof WorkoutCommentSchema>;
 
 export const SharedWorkoutDetailSchema = SharedWorkoutSchema.extend({
   exercises: z.array(SharedExerciseSchema),
+  /** In order; empty when there are none. */
+  splits: z.array(WorkoutSplitSchema),
 }).openapi("SharedWorkoutDetail");
 export type SharedWorkoutDetail = z.infer<typeof SharedWorkoutDetailSchema>;
 

@@ -69,6 +69,7 @@ const YEAR_ENDS = "accounting:year_ends";
 const ENDED_DAYS = 366;
 
 export async function noticeYearEnds(db: Database, now: Date): Promise<number> {
+  // eslint-disable-next-line laganda/no-utc-today -- a limit with a day to spare; the club's own day decides below
   const today = now.toISOString().slice(0, 10);
   let noticed = 0;
   let after: { endsOn: string; id: string } | null = null;
@@ -423,6 +424,7 @@ export async function runAccountingRetention(
   retentionDb: Database,
   now: Date,
 ): Promise<AccountingRetentionResult> {
+  // eslint-disable-next-line laganda/no-utc-today -- a retention limit years away, run at night UTC
   const today = now.toISOString().slice(0, 10);
   const result: AccountingRetentionResult = {
     noticed: 0,

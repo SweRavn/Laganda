@@ -325,3 +325,112 @@ with a guardian):
 7. Report an offer, and a copy: gone at once, and nothing on the giver's phone.
 8. A programme with 20 exercises, large text and a screen reader: the switches say
    the friend's name, and the buttons which programme and to whom.
+
+## As built: part D, the server and the web (2027-01-02, migration 0246)
+
+- **The choice is one row that hangs on the consent** to "Min träning"
+  (`training_development_choices`, a foreign key to `training_consents` by the
+  person, both ways in cascade). Taking the consent back, erasing, merging two
+  people and undoing it take it along without code of their own. When both of
+  two merged people have the consent, the kept one's choice counts. Turning it
+  off deletes the row.
+- **16 is asked at every request, in the API and in the database**
+  (`app.training_development()`), on the day it is where the person's teams are;
+  with teams in several time zones on the earliest of their days, and in Sweden
+  without a team. A yes from before the 16th birthday is no yes, also when a birth date
+  is corrected later: the person is then asked again.
+- **The figures are read as the acting person's own** and no address takes a
+  person's ID. The queries compare with `app.training_development_person()`, null
+  for everybody else, so a mistake in the API gives nothing. Under 16, while it
+  is off, on behalf of a child and for anybody else the answer is 404. The
+  overview has `development` only about oneself; a guardian's page is the same to
+  the letter whether it is on or off (tested).
+- **What it costs has a ceiling.** The longest distance and the shortest time of
+  whole workouts are single steps in an index over all the years. Splits and
+  the sets of an exercise are read from the 5,000 newest, and the months from
+  two years. "All of it" (N4) is thus true of everybody with fewer than 5,000
+  workouts with splits in a form, about 14 years of one every day. Three years
+  of them, every other day with ten splits, is about 230 pages for a form and
+  140 for an exercise (the request budgets).
+- **Distances with a shortest time:** running 1, 5 and 10 km, half marathon and
+  marathon; swimming 50, 100, 200, 400, 800 and 1,500 m; skiing 5, 10, 15, 30,
+  50 and 90 km; cycling 20, 40, 90, 100 and 180 km. A half marathon may be written as
+  21,097, 21,098 or 21,100 m and a marathon as 42,195 or 42,200; nothing else is
+  rounded. The rest between two intervals has no shortest time.
+- **No date of a best** in the answer or on the page (R33: nothing says that it was
+  long ago), only a link to the workout.
+- **Splits are one value** (`workouts.splits`), as an exercise's sets are: always read and
+  written together, at most 100. They are not in `measures`, which every
+  leader gets and which an app that does not know of them replaces. Left out
+  of a change they stay; `[]` removes them. Lists leave them out.
+- **A leader gets `splits` only with that kind**; empty means none, and does not say that
+  some are held back. A friend's answer has no such field.
+- **The months are a table, and above it bars of the distance** in the text's own
+  grey. There is no curve of the pace: one that falls says more than it should
+  (R34), and up would be slower.
+- **The switch is one plain row** under "Inställningar" at the bottom of one's own
+  page, and, once on, a plain link among the others.
+- **In no statistics of use** (R38): the page's help topic and its controls are
+  left out of the lists that are counted.
+
+## As built: part D, the app
+
+- **The figures are on the phone as the rest of "Min träning" is**: in the
+  account's encrypted store, under its key, shown at once and read again, also
+  without coverage. They are the person's own, so an answer that does not come
+  takes nothing away. They leave the phone when it is turned off (before the
+  server has answered), when the server answers 404 for any of them (under 16
+  after a corrected birth date, turned off elsewhere, the function off: the app
+  cannot tell and does not say), when the consent to "Min träning" is taken back,
+  and at logout, with the store.
+- **Nothing is asked for while acting on behalf of a child**, and nothing is
+  shown: not the row, not the screens, not the figures on an exercise's page.
+  A 404, and a child, give the screen that an unknown address gives.
+- **An exercise's figures are asked for only while the overview on the phone
+  says that it is on**, so that nobody under 16 sends a request that is
+  refused each time an exercise is opened.
+- **One plain row** under "Inställningar" at the bottom of one's own page while it
+  is off, a link among the others once it is on, as on the web. Nothing on
+  the home screen or the overview.
+- **The text one agrees to is shown word for word** with the advice under it as a
+  text of its own, and the version that was shown is sent. Turning it on and
+  off needs the network and is never queued; off is behind one more tap, with
+  the advice. A newer text than the app has is refused by the server, and the
+  app says so.
+- **The same figures in the same order as the web.** The months are rows of text,
+  newest first, with what each has; an empty month is a dash, and "Inga
+  uppgifter" to a screen reader. Above them bars of the distance in the text's
+  grey, drawn with plain views: no new dependency, and no curve of the pace.
+  A best is a row that opens its workout, and says which one to a screen reader.
+- **Splits are written in the workout's form by everybody who may write the
+  workout**, folded until there are some, and a new workout takes them through the
+  outbox as the rest. They are sent only when somebody has touched them on
+  this phone: left out, the server keeps what it has, and an emptied list
+  removes them. A workout known from a list only, which leaves them out, has
+  no fields for them until it has been read. A leader who is given that kind
+  reads them on the shared workout; a friend's answer has none.
+- **Cycling** is in every list of forms, which all come from `TRAINING_FORM_KEYS`.
+- **In no statistics of use**: every control of the screens has a name that
+  begins with `training-development`, which the lists leave out (R38).
+
+To try on a real phone, with one account of 16 or more, one of 15 and a
+guardian of the younger one:
+
+1. As the adult, at the bottom of "Min träning": the row under "Inställningar".
+   Read the text, turn it on in flight mode (refused, and it says why), then
+   with coverage.
+2. Write a run of 5 km with three splits and a rest, and a bike ride; open the
+   run and read the splits; change one, remove one, then all of them.
+3. Write a workout with splits in flight mode, close the app, open it with
+   coverage: the splits are on the saved workout.
+4. Open each form: the longest, the shortest times (one from a split), the
+   months with an empty one between two. Then in flight mode: the same, at once.
+5. Open an exercise from the gym: the heaviest set and the most times.
+6. Turn it off: the figures are gone at once, also in flight mode afterwards,
+   and the workouts with their splits are there.
+7. As the 15-year-old: no row, and splits can be written. As the guardian,
+   and while acting on behalf of the child: no row and no figures, whatever
+   the other account has chosen.
+8. Take back the consent to "Min träning" with it on; say yes again: it is off.
+9. The largest text size and TalkBack or VoiceOver on the form's screen: every
+   figure is read, the chart says what it is, and an empty month says so.
