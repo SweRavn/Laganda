@@ -25,6 +25,7 @@ import { FormError, Notice } from "../../../../components/form-error.tsx";
 import { givenHref, MyGiven } from "../../../../components/given-programmes.tsx";
 import { PageHeading } from "../../../../components/page-heading.tsx";
 import { programmesHref } from "../../../../components/programme-labels.ts";
+import { DEVELOPMENT } from "../../../../components/training-development.tsx";
 import { friendsHref } from "../../../../components/training-friends.tsx";
 import { trainingLabels } from "../../../../components/training-labels.ts";
 import { MyTips } from "../../../../components/training-tips.tsx";
@@ -424,6 +425,17 @@ function Overview({
             hint: t("workoutSharing.hint"),
             testId: "training-sharing",
           },
+          // Once it is on; while it is off it is a row among the settings below (P3.38 part D).
+          ...(training.development?.on
+            ? [
+                {
+                  key: "development",
+                  href: DEVELOPMENT,
+                  label: t("trainingDevelopment.title"),
+                  testId: "training-development",
+                },
+              ]
+            : []),
           // From 13 years, where the server has it (P3.25 part E).
           ...(friends && person.audience !== "guardians"
             ? [
@@ -438,6 +450,23 @@ function Overview({
             : []),
         ]}
       />
+      {training.development?.on === false ? (
+        <section className="space-y-2" aria-labelledby="training-settings">
+          <h2 id="training-settings" className="text-xl font-semibold">
+            {t("myTraining.settings")}
+          </h2>
+          <LinkRows
+            items={[
+              {
+                key: "development",
+                href: DEVELOPMENT,
+                label: t("trainingDevelopment.title"),
+                testId: "training-development",
+              },
+            ]}
+          />
+        </section>
+      ) : null}
       {person.canConsent ? (
         <details className="max-w-prose">
           <summary className={foldClass} data-testid="training-stop-open">

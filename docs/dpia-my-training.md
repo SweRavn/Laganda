@@ -519,3 +519,108 @@ consultation (Art. 36) is not needed.
 The maintainer approved the consent text (`consentTexts.training_friends.v1`) and
 what the privacy notice says about friends on 2026-12-31. The lawyer reads both
 before the function is turned on.
+
+## 15. Development in detail (P3.38, part D)
+
+**Status: approved by the maintainer on 2027-01-02 for the hosted service**,
+with N1 to N7 and the three texts below. It covers what somebody from 16 may turn on for themselves (ADR 0100, decision 8): best
+times and distances, the heaviest sets, pace and climb over months, splits and
+intervals, and cycling as a form of training. It does **not** cover position:
+splits measured by the phone come with part B, which extends this document
+first.
+
+**What is new.** Almost no new data, but a new use of what is there. Until now
+each workout stood for itself and nothing was worked out across them, which is
+what measure R6 rests on. Figures over months say more than the workouts one by
+one: when somebody was ill, injured, pregnant or stopped. They can also feed
+the focus on performance that R6 is about.
+
+### What is worked out, and from what
+
+| Shown | From | Where |
+|---|---|---|
+| The longest distance, and the shortest time for the usual distances of the form | Distance and time, as written | The form's page |
+| The heaviest set of an exercise, and the most times with a weight | The sets | The exercise's page, which lists them already |
+| Pace or speed, distance and climb, month by month | Distance, time and climb | The form's page |
+| Splits and intervals of one workout | New: written by hand, as rows of a distance or a time, at most 100 | The workout |
+
+A time for a distance counts only when the whole workout was that distance, or
+when a split or an interval was. Nothing is estimated: no possible maximum, no
+predicted time.
+
+**Worked out when the page is opened, and never stored.** New in the database
+are only the person's choice and when it was made, and the splits, which are
+part of the workout and deleted with it.
+
+Legal basis, controller and how long it is kept are those of the workouts
+(section 3), with a yes of its own when it is turned on.
+
+### Who sees what
+
+| | Under 16 | 16–17 | 18 and over |
+|---|---|---|---|
+| Can turn it on | Nobody, not a guardian either | The person | The person |
+| Guardians see | – | The workouts as before, with their splits. Not that it is on, nor the figures over time | Nothing |
+| Leaders see | – | Never the figures over time. Splits of a workout only if the person shares that kind (section 13) | The same |
+| Friends see | – | Neither | Neither |
+
+Splits can be written in any workout, also by somebody under 16: they are what
+was done, as distance and time are.
+
+### Risks and measures
+
+| # | Risk | L | S | Measures |
+|---|---|---|---|---|
+| R33 | Figures over time feed an unhealthy focus on performance, overtraining or an eating disorder | M | H | From 16, off until the person turns it on, and never suggested. No calories, body weight, body measures or "form". No goals, streaks, badges or notices, and nothing that says that a record was set or that it was long ago. The page where it is turned on says in plain words when it is a good idea to turn it off |
+| R34 | A falling curve tells the person, or somebody looking at the screen, of an illness, an injury or a pregnancy | M | M | Month by month and never day by day. A month without training is a gap, not a zero. No colour, arrow or word for better or worse. Not on the overview: one opens it |
+| R35 | A coach, parent or friend demands to see it | M | M | Nobody else is told that it exists for this person, and no function shows it to anybody. Nothing to download but what "Download my data" has. A screen that is held up remains |
+| R36 | Somebody under 16 turns it on with a wrong birth date, or without one | L | M | Without a birth date it cannot be turned on. The age is asked at every request |
+| R37 | The figures are taken for advice | L | M | They say only what the person has written. No recommendation, and no comparison with others, an average or an age group |
+| R38 | A breach exposes more, as the figures make patterns easy to read | L | M | Not stored, so there is nothing more to take than the workouts. In no log, notice or statistics of use |
+
+### How long
+
+The choice lasts until it is turned off, which takes effect at once and deletes
+it; the workouts are not touched. Splits are deleted with the workout. Taking
+back the consent to "My training" deletes everything, as today.
+
+### Residual risk
+
+R33 is what remains: whoever wants to compare with themselves can already do so
+with pen and paper, and Laganda makes it easier. The likelihood falls to low
+to medium, as it is chosen, quiet and without verdicts. The draft's view is that
+the residual risk is not high and that prior consultation (Art. 36) is not
+needed.
+
+### Decided
+
+| # | Question | Decided |
+|---|---|---|
+| N1 | Are guardians of 16–17 told that it is on? | No. They go on seeing the workouts |
+| N2 | Are pulse and how it felt shown over time? | No, for nobody. They are health data and stay with their workout |
+| N3 | Can the figures over time be shared with a coach or a friend? | No, for nobody. A single workout is shared as today |
+| N4 | How far back? | All of it for the best, and two years for the months |
+| N5 | Is anything said when a best is beaten? | No. It is there when one looks |
+| N6 | Which distances have a shortest time? | A short, fixed list for each form: running 1, 5 and 10 km, half marathon and marathon; swimming 50 to 1,500 m; skiing 5 to 90 km; cycling 20 to 180 km. Walking and the gym have none |
+| N7 | May somebody under 16 write splits and intervals? | Yes, as with sets. They are not put together over time |
+
+**The text at the switch** (approved, `consentTexts.training_detail`, version 1):
+
+> Jag vill se min utveckling över tid: mina längsta och snabbaste pass, tyngsta
+> set och hur tempot ändras månad för månad. Det räknas ut av det jag redan har
+> skrivit in och sparas inte. Sådant kan säga något om min hälsa. Bara jag ser
+> det. Jag kan stänga av det när jag vill.
+
+Beside the switch, not part of what one agrees to:
+
+> Siffror kan sporra, men de kan också göra att träningen känns som ett krav.
+> Märker du det, stäng av dem. Passen finns kvar.
+
+**In the privacy notice** (approved, after what it says about "My training"):
+
+> Den som har fyllt 16 kan välja att se sin utveckling över tid. Den räknas ut
+> när sidan öppnas, sparas inte och visas inte för någon annan, inte heller för
+> vårdnadshavare.
+
+**Before it is turned on, beside section 10:** the lawyer reads this section and
+the text at the switch.

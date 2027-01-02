@@ -12,6 +12,8 @@ import {
   typedDuration,
   typedNumber,
   WORKOUT_EXERCISES_MAX,
+  WORKOUT_SPLITS_MAX,
+  type WorkoutSplit,
 } from "@laganda/shared/training-forms";
 
 import type { FormAction, InvalidForm } from "./form-action.ts";
@@ -81,6 +83,25 @@ function exercisesOf(form: FormData, wrong: Record<string, string>) {
   return exercises.slice(0, WORKOUT_EXERCISES_MAX);
 }
 
+/** The splits and intervals (P3.38 part D). Empty rows are not there, whether rest is ticked or not. */
+function splitsOf(form: FormData, wrong: Record<string, string>): WorkoutSplit[] {
+  const splits: WorkoutSplit[] = [];
+  for (const n of rowsIn(form, "split.")) {
+    const typed = (field: string) => text(form, `split.${n}.${field}`);
+    const metres = typed("distanceM") === "" ? 0 : typedNumber(typed("distanceM"));
+    if (metres === null || !Number.isInteger(metres)) wrong[`split.${n}.distanceM`] = "invalid";
+    const duration = typedDuration("", typed("minutes"), typed("seconds"));
+    if (duration === undefined) wrong[`split.${n}.minutes`] = "invalid";
+    if (!metres && !duration) continue;
+    splits.push({
+      distanceM: metres || null,
+      durationS: duration || null,
+      rest: typed("rest") !== "",
+    });
+  }
+  return splits.slice(0, WORKOUT_SPLITS_MAX);
+}
+
 /** The workout as the form says it, or what is wrong, per field. */
 export function workoutOf(form: FormData): Record<string, unknown> | InvalidForm {
   const wrong: Record<string, string> = {};
@@ -132,6 +153,8 @@ export function workoutOf(form: FormData): Record<string, unknown> | InvalidForm
     feeling: text(form, "feeling") || null,
     pulse: whole("pulse"),
     ...(has.has("exercises") ? { exercises: exercisesOf(form, wrong) } : {}),
+    // Only from a page that has the fields: else they stay as they are.
+    ...(has.has("splits") && text(form, "splits") ? { splits: splitsOf(form, wrong) } : {}),
   };
   return Object.keys(wrong).length > 0 ? { invalid: "invalid_input", fields: wrong } : body;
 }
@@ -156,6 +179,19 @@ export const MY_TRAINING_ACTIONS: Record<string, FormAction> = {
         : null;
     },
     done: (form) => withParam(back(form), "stopped"),
+  },
+  // One's own figures over time (P3.38 part D).
+  "training-development-on": {
+    call: (form) => ({
+      path: "/api/v1/me/training/development",
+      method: "PUT",
+      body: { textVersion: Number(text(form, "textVersion")) },
+    }),
+    done: () => "/me/training/development?on=1",
+  },
+  "training-development-off": {
+    call: () => ({ path: "/api/v1/me/training/development", method: "DELETE" }),
+    done: () => "/me/training/development?off=1",
   },
   "workout-add": {
     call: (form) => {

@@ -131,6 +131,7 @@ export class DocumentPicturesService {
   private images(picture: repo.PictureRow): TextPicture["images"] {
     const { storage } = this;
     if (!storage || picture.status !== "ready") return null;
+    // eslint-disable-next-line laganda/no-utc-today -- a day-long bucket that keeps a signed address the same, nobody's date
     const signedAt = new Date(`${new Date().toISOString().slice(0, 10)}T00:00:00Z`);
     const url = (size: TextPictureSize) =>
       storage.presignView(documentPictureObjectKey(picture.id, size), {

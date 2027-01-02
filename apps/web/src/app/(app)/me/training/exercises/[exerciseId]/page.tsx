@@ -9,8 +9,14 @@ import { BackLink, LinkButton, RowLink } from "@laganda/ui/links";
 
 import { exercisesHref, setLabels } from "../../../../../../components/exercises.tsx";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
+import { ExerciseBests } from "../../../../../../components/training-development.tsx";
 import { resolveTimeZone } from "../../../../../../server/context.ts";
-import { getExerciseProgress, getMe, getMyWards } from "../../../../../../server/data.ts";
+import {
+  getExerciseDevelopment,
+  getExerciseProgress,
+  getMe,
+  getMyWards,
+} from "../../../../../../server/data.ts";
 
 type Props = {
   params: Promise<{ exerciseId: string }>;
@@ -30,11 +36,11 @@ export default async function ExercisePage({ params, searchParams }: Props) {
     getMe(),
   ]);
   const id = (value: unknown) => (typeof value === "string" && isUuid(value) ? value : null);
-  const { personId, exercise, items, nextCursor } = await getExerciseProgress(
-    exerciseId,
-    id(query.person),
-    id(query.cursor),
-  );
+  const [{ personId, exercise, items, nextCursor }, development] = await Promise.all([
+    getExerciseProgress(exerciseId, id(query.person), id(query.cursor)),
+    // One's own, when one has turned it on (P3.38 part D).
+    id(query.person) ? null : getExerciseDevelopment(exerciseId),
+  ]);
   const other = personId === me.personId ? null : personId;
   const ward = other ? (await getMyWards()).wards.find((w) => w.person.id === other)?.person : null;
   const measure = progressMeasure(items.flatMap((i) => i.sets));
@@ -48,6 +54,7 @@ export default async function ExercisePage({ params, searchParams }: Props) {
         {ward ? <p className="text-sm text-muted">{personLabel(ward)}</p> : null}
         <p className="text-sm text-muted">{t(`myTraining.exercises.bars.${measure}`)}</p>
       </div>
+      {development ? <ExerciseBests development={development} /> : null}
       <ol className="space-y-4" data-testid="exercise-progress">
         {items.map((item, i) => (
           <li key={item.id} className="space-y-1" data-testid="exercise-time">

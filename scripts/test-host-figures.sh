@@ -70,6 +70,8 @@ mkdir -p "$LAGANDA_SYS/devices/virtual/net/docker0" "$LAGANDA_SYS/devices/virtua
   "$LAGANDA_SYS/devices/virtual/net/lo"
 last="$LAGANDA_ROOT/.local/host-figures"
 report() { bash "$source_root/scripts/host-figures.sh" report >"$work/output" 2>&1 || die "report failed"; }
+# A second or two can pass between making the last reading older and the report.
+about() { [ "$3" -ge "$2" ] && [ "$3" -le "$(($2 + 5))" ] || die "$1: expected about $2, got \"$3\""; }
 sent() { jq -r "$1" < <(tail -n 1 "$FAKE/sent"); }
 # As if the last reading were this many seconds old.
 age() {
@@ -92,7 +94,7 @@ age 60 && report
 say "Five minutes later: what was added since the first reading"
 machine 1300 9500 200 9000 17000
 age 240 && report
-is seconds 300 "$(sent .seconds)"
+about seconds 300 "$(sent .seconds)"
 # 1000 ticks more, of which 500 idle and 200 waiting for the disk.
 is "the processors' share" 30 "$(sent .cpuPercent)"
 is load 1.5 "$(sent .load)"
@@ -110,7 +112,7 @@ is "nothing more was sent" 1 "$(wc -l <"$FAKE/sent")"
 rm "$FAKE/database-away"
 machine 1500 10300 200 10000 18000
 age 300 && report
-is seconds 600 "$(sent .seconds)"
+about seconds 600 "$(sent .seconds)"
 is "data in" 1000 "$(sent .networkInBytes)"
 
 say "The machine has started again: its counters begin at nothing, and nothing is sent"
@@ -119,8 +121,9 @@ age 300 && report
 is "nothing more was sent" 2 "$(wc -l <"$FAKE/sent")"
 machine 110 390 0 1100 2100
 age 300 && report
-is "the time since it started" "300 25 1000 2000" \
-  "$(sent '"\(.seconds) \(.cpuPercent) \(.networkInBytes) \(.networkOutBytes)"')"
+about "the time since it started" 300 "$(sent .seconds)"
+is "what was added since" "25 1000 2000" \
+  "$(sent '"\(.cpuPercent) \(.networkInBytes) \(.networkOutBytes)"')"
 
 say "A reading that somebody has written over is not believed"
 echo "1; rm -rf / 2 3 4" >"$last"

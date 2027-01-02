@@ -4,7 +4,7 @@
 // clubs' assessments, and modules are not to depend on each other in a ring.
 
 import type { Tx } from "@laganda/db";
-import type { ExerciseSet, ProgrammeContent } from "@laganda/shared";
+import type { ExerciseSet, ProgrammeContent, WorkoutSplit } from "@laganda/shared";
 
 type ExportOf<T> = (tx: Tx, personId: string, requesterId: string) => Promise<T | null>;
 
@@ -13,6 +13,8 @@ export interface TrainingExporter {
   exportInTx: ExportOf<{
     textVersion: number;
     consentedAt: Date;
+    /** "Min utveckling över tid", when it is on (P3.38 part D): only in one's own file. */
+    development: { textVersion: number; chosenAt: Date } | null;
     workouts: {
       id: string;
       form: string;
@@ -30,6 +32,7 @@ export interface TrainingExporter {
       source: string;
       programme: { programmeId: string; sessionId: string } | null;
       exercises?: { name: string | null; fromLibrary: boolean; sets: ExerciseSet[] }[];
+      splits?: WorkoutSplit[];
     }[];
   }>;
 }

@@ -3,7 +3,7 @@
 // P3.38): the same for workouts and for programmes.
 
 import type { ActorContext, Tx } from "@laganda/db";
-import type { WorkoutAudience } from "@laganda/shared";
+import { mayHaveDevelopment, type WorkoutAudience } from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId } from "../../platform/domain/run.ts";
@@ -29,6 +29,11 @@ export interface SubjectView {
   rights: TrainingRights;
   /** Nobody knows who decides: no yes is taken until it is filled in. */
   birthDateMissing: boolean;
+  /**
+   * Of the viewer alone, when it was asked for: whether they see their own
+   * figures over time (P3.38 part D). Null when they cannot turn it on.
+   */
+  development?: { on: boolean } | null;
 }
 
 export const audienceOf = (age: number | null): WorkoutAudience =>
@@ -43,8 +48,10 @@ export async function trainingSubjects(
   tx: Tx,
   viewerId: string,
   now: Date,
+  withDevelopment = false,
 ): Promise<SubjectView[]> {
-  return (await subjectsOf(tx, viewerId)).flatMap(({ personId, self, birthDate, consentedAt }) => {
+  return (await subjectsOf(tx, viewerId, withDevelopment)).flatMap((subject) => {
+    const { personId, self, birthDate, consentedAt, development } = subject;
     const age = trainingAge(birthDate, now);
     const rights = trainingRights({ self, guardian: !self, age });
     return rights.read
@@ -56,6 +63,16 @@ export async function trainingSubjects(
             rights,
             audience: audienceOf(age),
             birthDateMissing: age === null,
+            ...(self && development
+              ? {
+                  development:
+                    consentedAt &&
+                    development.may &&
+                    mayHaveDevelopment(birthDate, development.today)
+                      ? { on: development.on }
+                      : null,
+                }
+              : {}),
           },
         ]
       : [];

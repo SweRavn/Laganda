@@ -4,23 +4,41 @@
 // guardians. Title, note, feeling, pulse and the names of exercises are sealed;
 // this file never sees them in plain text.
 import { type SQL, sql, type Tx } from "@laganda/db";
-import { type ExerciseSet, hasExercises, TRAINING_FORM_KEYS } from "@laganda/shared";
+import {
+  type ExerciseSet,
+  hasExercises,
+  TRAINING_FORM_KEYS,
+  type WorkoutSplit,
+} from "@laganda/shared";
 
 export interface TrainingSubject {
   personId: string;
   self: boolean;
   birthDate: string | null;
   consentedAt: Date | null;
+  /** The caller's own, when asked for (app.training_development()). */
+  development?: { may: boolean; today: string; on: boolean } | null;
 }
 
 /** The caller, and those they are a parent or legal guardian of, of any age. */
-export async function subjectsOf(tx: Tx, me: string): Promise<TrainingSubject[]> {
+export async function subjectsOf(
+  tx: Tx,
+  me: string,
+  withDevelopment = false,
+): Promise<TrainingSubject[]> {
   const { rows } = await tx.execute<{
     id: string;
     birth_date: string | null;
     consented_at: Date | string | null;
+    development?: TrainingSubject["development"];
   }>(sql`
-    SELECT p.id, p.birth_date::text AS birth_date, c.consented_at
+    SELECT p.id, p.birth_date::text AS birth_date, c.consented_at${
+      withDevelopment
+        ? sql`, CASE WHEN p.id = ${me}::uuid THEN (SELECT jsonb_build_object('may', d.may,
+            'today', d.today, 'on', d.chosen_at IS NOT NULL)
+          FROM app.training_development() d) END AS development`
+        : sql``
+    }
     FROM (
       SELECT ${me}::uuid AS id
       UNION
@@ -36,6 +54,7 @@ export async function subjectsOf(tx: Tx, me: string): Promise<TrainingSubject[]>
     self: r.id === me,
     birthDate: r.birth_date,
     consentedAt: r.consented_at === null ? null : new Date(r.consented_at),
+    ...(r.development ? { development: r.development } : {}),
   }));
 }
 
@@ -110,6 +129,8 @@ export interface WorkoutRow {
   source: string;
   /** Read for one workout and the data export, not for lists; null for a form without them. */
   exercises?: ExerciseRow[] | null;
+  /** As the exercises; null when there are none. */
+  splits?: WorkoutSplit[] | null;
 }
 
 /** An exercise of a workout, its name sealed (AAD `workout_exercises:<id>`). */
@@ -138,6 +159,7 @@ type WorkoutDbRow = {
   programme_session_id: string | null;
   source: string;
   exercises?: ExerciseRow[] | null;
+  splits?: WorkoutSplit[] | null;
 };
 
 const COLUMNS = sql`id, person_id, client_id, form, started_at, time_zone, duration_s, distance_m,
@@ -170,12 +192,13 @@ const toRow = (r: WorkoutDbRow): WorkoutRow => ({
       : null,
   source: r.source,
   ...(r.exercises !== undefined ? { exercises: r.exercises } : {}),
+  ...(r.splits !== undefined ? { splits: r.splits } : {}),
 });
 
-/** `whole`: with the exercises. */
+/** `whole`: with the exercises and splits. */
 async function select(tx: Tx, where: SQL, limit: number, whole = false): Promise<WorkoutRow[]> {
   const { rows } = await tx.execute<WorkoutDbRow>(sql`
-    SELECT ${COLUMNS}${whole ? sql`, ${EXERCISES}` : sql``} FROM public.workouts WHERE ${where}
+    SELECT ${COLUMNS}${whole ? sql`, splits, ${EXERCISES}` : sql``} FROM public.workouts WHERE ${where}
     ORDER BY started_at DESC, id LIMIT ${limit}`);
   return rows.map(toRow);
 }
@@ -229,24 +252,29 @@ export async function findByClientId(
   return (await select(tx, where, 1, true))[0] ?? null;
 }
 
-export type NewWorkout = Omit<WorkoutRow, "startedAt" | "source" | "exercises"> & {
+export type NewWorkout = Omit<WorkoutRow, "startedAt" | "source" | "exercises" | "splits"> & {
   startedAt: string;
   /** The leader's tip it was done from (P3.25 part D). */
   tipId: string | null;
+  /** Undefined, at a change: as they are. */
+  splits: WorkoutSplit[] | null | undefined;
 };
+
+const splitsJson = (splits: WorkoutSplit[] | null | undefined) =>
+  splits?.length ? JSON.stringify(splits) : null;
 
 /** Null when a workout with the client's ID is there already. */
 export async function insertWorkout(tx: Tx, w: NewWorkout): Promise<WorkoutRow | null> {
   const { rows } = await tx.execute<WorkoutDbRow>(sql`
     INSERT INTO public.workouts (id, person_id, client_id, form, started_at, time_zone, duration_s,
       distance_m, climb_m, measures, sealed, activity_id, programme_id,
-      programme_session_id, tip_id)
+      programme_session_id, tip_id, splits)
     VALUES (${w.id}::uuid, ${w.personId}::uuid, ${w.clientId}::uuid, ${w.form},
       ${w.startedAt}::timestamptz, ${w.timeZone}, ${w.durationS}, ${w.distanceM}, ${w.climbM},
       ${JSON.stringify(w.measures)}::jsonb, ${w.sealed}, ${w.activityId}::uuid,
       ${w.programme?.programmeId ?? null}::uuid, ${w.programme?.sessionId ?? null}::uuid,
-      ${w.tipId}::uuid)
-    ON CONFLICT (person_id, client_id) DO NOTHING RETURNING ${COLUMNS}`);
+      ${w.tipId}::uuid, ${splitsJson(w.splits)}::jsonb)
+    ON CONFLICT (person_id, client_id) DO NOTHING RETURNING ${COLUMNS}, splits`);
   return rows[0] ? toRow(rows[0]) : null;
 }
 
@@ -257,8 +285,10 @@ export async function updateWorkout(
   const { rows } = await tx.execute<WorkoutDbRow>(sql`
     UPDATE public.workouts SET form = ${w.form}, started_at = ${w.startedAt}::timestamptz,
       time_zone = ${w.timeZone}, duration_s = ${w.durationS}, distance_m = ${w.distanceM},
-      climb_m = ${w.climbM}, measures = ${JSON.stringify(w.measures)}::jsonb, sealed = ${w.sealed}
-    WHERE id = ${w.id}::uuid RETURNING ${COLUMNS}`);
+      climb_m = ${w.climbM}, measures = ${JSON.stringify(w.measures)}::jsonb, sealed = ${w.sealed}${
+        w.splits === undefined ? sql`` : sql`, splits = ${splitsJson(w.splits)}::jsonb`
+      }
+    WHERE id = ${w.id}::uuid RETURNING ${COLUMNS}, splits`);
   return rows[0] ? toRow(rows[0]) : null;
 }
 

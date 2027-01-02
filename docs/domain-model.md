@@ -1207,6 +1207,15 @@ managers and registrars get the notice `membership.left`.
   13 only a guardian adds pictures and films. Merging, taking the consent back
   and erasure take them along; when a merge is undone, a picture or film goes where its
   programme is.
+  **Development in detail** (P3.38 part D, ADR 0100; migration 0246):
+  `training_development_choices` (one per person, hanging on
+  `training_consents`, so it is deleted, merged and given back with it) says
+  that somebody from 16 sees their own figures over time. Only the person reads
+  it. `app.training_development()` answers for the acting person alone whether
+  they may (16 on the day it is where their teams are) and have; the figures are
+  read with `person_id = app.training_development_person()`, which is null for
+  everybody else, and are never stored. `workouts.splits` are the splits and
+  intervals, one value as an exercise's sets.
   **Given by a leader** (P3.38 part B; migration 0211): `given_programmes` are
   the club's, sealed, to a group or to one person (`for_person_id`; a
   restrictive policy hides those from everybody but the writer, the person and

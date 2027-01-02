@@ -134,6 +134,12 @@ const PROJECTS: Suite[] = [
     testMatch: /own-programme\.spec\.ts/,
     dependencies: ["my-training"],
   },
+  // One's own figures over time, and splits (P3.38 part D): Anna's, off and on again.
+  {
+    name: "training-detail",
+    testMatch: /training-detail\.spec\.ts/,
+    dependencies: ["own-programme"],
+  },
   // Sharing workouts (P3.25 part D): Oskar's with IKN P2012, on and off again.
   {
     name: "workout-sharing",

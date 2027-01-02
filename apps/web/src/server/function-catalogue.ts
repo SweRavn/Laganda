@@ -775,6 +775,8 @@ export const NOT_FUNCTIONS: Readonly<Record<string, string>> = {
   "/groups/[groupId]/given-programmes/[givenProgrammeId]/edit": "one programme",
   "/clubs/[clubId]/safeguarding/given-programmes/[reportId]": "one report",
   "/me/training/exercises": "from one's training",
+  "/me/training/development": "from one's training, by those from 16: never suggested (DPIA R33)",
+  "/me/training/development/[form]": "one form over time",
   "/me/training/exercises/[exerciseId]": "one exercise over time",
   "/me/training/new": "from one's training, once it is kept",
   "/me/training/programmes": "from one's training, once it is kept",

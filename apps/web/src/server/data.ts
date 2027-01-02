@@ -142,6 +142,7 @@ import {
   EventDetailSchema,
   EventPageSchema,
   EventPaymentsSchema,
+  ExerciseDevelopmentSchema,
   ExerciseProgressSchema,
   ExpenseClaimPageSchema,
   FamilyDuplicatesSchema,
@@ -167,6 +168,7 @@ import {
   FiscalYearListSchema,
   FolderContentSchema,
   FolderPageSchema,
+  FormDevelopmentSchema,
   ForumChatMessagePageSchema,
   ForumClubsToInviteSchema,
   ForumDecisionPageSchema,
@@ -439,6 +441,7 @@ import {
   TeamDevelopmentPlansSchema,
   TeamDevelopmentSettingsSchema,
   TestServerUserPageSchema,
+  TrainingDevelopmentSchema,
   TrainingFriendCandidatePageSchema,
   TrainingFriendsSchema,
   TrainingItemListSchema,
@@ -2145,6 +2148,19 @@ export const getExerciseProgress = cache(
       ExerciseProgressSchema,
     );
   },
+);
+// One's own figures over time (P3.38 part D). Not there under 16, nor while it is off.
+export const getTrainingDevelopment = cache(() =>
+  required("/api/v1/me/training/development", TrainingDevelopmentSchema),
+);
+export const getFormDevelopment = cache((form: string) =>
+  required(`/api/v1/me/training/development/${encodeURIComponent(form)}`, FormDevelopmentSchema),
+);
+/** Null while it is off: the exercise's page is the same without it. */
+export const getExerciseDevelopment = cache((exerciseId: string) =>
+  apiGet(`/api/v1/me/exercises/${requireId(exerciseId)}/development`, ExerciseDevelopmentSchema, {
+    nullOn: [404],
+  }),
 );
 // Sharing workouts with a team's leaders (P3.25 part D).
 /** What I share, or my child does, team by team. */

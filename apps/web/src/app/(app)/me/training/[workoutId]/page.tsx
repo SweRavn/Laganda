@@ -15,6 +15,7 @@ import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { WorkoutFields } from "../../../../../components/my-training.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { PROGRAMMES } from "../../../../../components/programme-labels.ts";
+import { WorkoutSplits } from "../../../../../components/splits.tsx";
 import { trainingLabels } from "../../../../../components/training-labels.ts";
 import { WorkoutAudience, WorkoutComments } from "../../../../../components/workout-audience.tsx";
 import { WorkoutFriends } from "../../../../../components/workout-friends.tsx";
@@ -102,6 +103,7 @@ export default async function WorkoutPage({ params, searchParams }: Props) {
       {workout.exercises?.length ? (
         <WorkoutExercises exercises={workout.exercises} person={mine ? null : workout.personId} />
       ) : null}
+      <WorkoutSplits form={workout.form} splits={workout.splits} />
       {workout.note ? (
         <p className="max-w-prose whitespace-pre-wrap" data-testid="workout-note-text">
           {workout.note}

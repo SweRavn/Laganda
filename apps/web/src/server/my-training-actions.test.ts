@@ -95,6 +95,52 @@ describe("the forms of Min träning", () => {
     expect(run.body).not.toHaveProperty("exercises");
   });
 
+  it("send splits and intervals, without the empty rows, and only from a page that has them", () => {
+    const run = {
+      ...RUN,
+      splits: "1",
+      "split.0.distanceM": "1000",
+      "split.0.minutes": "4",
+      "split.0.seconds": "5",
+      "split.1.distanceM": "",
+      "split.1.minutes": "",
+      "split.1.seconds": "90",
+      "split.1.rest": "on",
+      "split.2.distanceM": "",
+      "split.2.minutes": "",
+      "split.2.seconds": "",
+      "split.2.rest": "on",
+      "split.7.distanceM": "400",
+    };
+    expect(add(run)).toMatchObject({
+      body: {
+        splits: [
+          { distanceM: 1000, durationS: 245, rest: false },
+          { distanceM: null, durationS: 90, rest: true },
+          { distanceM: 400, durationS: null, rest: false },
+        ],
+      },
+    });
+    expect(add({ ...run, "split.0.distanceM": "1,5", "split.7.minutes": "x" })).toMatchObject({
+      fields: { "split.0.distanceM": "invalid", "split.7.minutes": "invalid" },
+    });
+    expect(add({ ...RUN, splits: "1" })).toMatchObject({ body: { splits: [] } });
+    for (const without of [RUN, { ...run, form: "gym" }]) {
+      expect((add(without) as { body: object }).body).not.toHaveProperty("splits");
+    }
+  });
+
+  it("turn one's own figures over time on with the text that was shown, and off", () => {
+    const { "training-development-on": on, "training-development-off": off } = MY_TRAINING_ACTIONS;
+    const path = "/api/v1/me/training/development";
+    expect(on!.call(form({ textVersion: "1" }))).toEqual({
+      path,
+      method: "PUT",
+      body: { textVersion: 1 },
+    });
+    expect(off!.call(form({}))).toEqual({ path, method: "DELETE" });
+  });
+
   it("lead only within the site, and nowhere without an ID", () => {
     const action = MY_TRAINING_ACTIONS["workout-add"]!;
     expect(action.done(form({ next: "https://elsewhere.example" }), null)).toBe(

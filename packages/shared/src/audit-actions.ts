@@ -720,6 +720,9 @@ export const AUDIT_ACTIONS = [
   // "Min träning" (P3.25): IDs only, never what was done or how it felt.
   "training.consent.given",
   "training.consent.withdrawn",
+  // One's own figures over time (P3.38 part D): in no club's log.
+  "training_development.given",
+  "training_development.withdrawn",
   "workout.created",
   "workout.updated",
   "workout.deleted",

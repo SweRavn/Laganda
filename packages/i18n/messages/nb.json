@@ -4063,6 +4063,9 @@
       "v3": "Jeg samtykker til at det som skrives inn i «Min trening», lagres. For det første øktene: hva jeg gjorde, når, hvor langt og hvor lenge, ved styrketrening også øvelser, sett og vekter, og det jeg selv velger å skrive om puls, hvordan det føltes og annet. For det andre treningsprogrammer som skrives for meg, med tekster, bilder og korte filmer der jeg selv kan være med. Alt dette kan si noe om helsen min, også øvelser, vekter og programmer. Opplysningene er mine (eller barnets) og hører ikke til noen klubb. Bare jeg kan lese dem, og for den som er under 18 år også de foresatte. Fra 13 år ser de ikke hvordan det føltes, pulsen, notatet eller navn på øvelser som barnet har skrevet selv. Av barnets egne treningsprogrammer ser de da bare at de finnes, ikke hva som står i dem og ingen bilder eller filmer. Den som drifter serveren er ansvarlig for opplysningene, men leser dem ikke. Jeg kan når som helst trekke samtykket tilbake. Da slettes alle øktene og treningsprogrammene, med bilder og filmer.",
       "v4": "Jeg samtykker til at det som skrives inn i «Min trening», lagres. For det første øktene: hva jeg gjorde, når, hvor langt og hvor lenge, ved styrketrening også øvelser, sett og vekter, og det jeg selv velger å skrive om puls, hvordan det føltes og annet. For det andre treningsprogrammer som skrives for meg, med tekster, bilder og korte filmer der jeg selv kan være med. Alt dette kan si noe om helsen min, også øvelser, vekter og programmer. Opplysningene er mine (eller barnets) og hører ikke til noen klubb. Bare jeg kan lese dem, og for den som er under 18 år også de foresatte. Fra 13 år ser de foresatte ikke hvordan det føltes, pulsen, notatet eller navn på øvelser som barnet har skrevet selv. Av barnets egne treningsprogrammer ser de da bare at de finnes, ikke hva som står i dem og ingen bilder eller filmer. Vil jeg vise økter til lederne for et lag, velger jeg det selv, lag for lag, med et eget samtykke. Den som drifter serveren er ansvarlig for opplysningene, men leser dem ikke. Jeg kan når som helst trekke samtykket tilbake. Da slettes alle øktene og treningsprogrammene, med bilder og filmer."
     },
+    "training_detail": {
+      "v1": "Jeg vil se utviklingen min over tid: de lengste og raskeste øktene mine, de tyngste settene og hvordan tempoet endrer seg måned for måned. Det regnes ut av det jeg allerede har skrevet inn, og lagres ikke. Slikt kan si noe om helsen min. Bare jeg ser det. Jeg kan slå det av når jeg vil."
+    },
     "training_share": {
       "v1": "Jeg samtykker til at de som leder laget eller gruppen, får lese det jeg har valgt av øktene mine (eller barnets). Det er frivillig. For hvert lag velger jeg om ingenting, én økt om gangen eller alle økter skal vises, og hva av dem: hvor langt og hvor lenge, høydemeter, sett og vekter, navn på øvelser jeg har skrevet selv, puls eller hvordan det føltes. Alt dette kan si noe om helsen min. Notatene mine, hvor jeg har vært, økter med en annen klubb og mine egne treningsprogrammer vises aldri. De som leder laget, kan byttes ut. Får noen ny den rollen, kan også de lese, og jeg får vite det. De som leder, kan skrive til meg om en økt. Er jeg under 18 år, leser mine foresatte også det voksne skriver. Jeg kan når som helst slutte å dele. Da kan ingen leder lese noe mer, men det de allerede har lest, kan ikke tas tilbake. Forlater jeg laget, slutter delingen av seg selv."
     },
@@ -4292,7 +4295,7 @@
       },
       "data": {
         "title": "Hva vi lagrer",
-        "body": "Navn, fødselsdato, e-postadressen du logger inn med, kontaktopplysningene du velger å dele, medlemskap, grupper, svar på aktiviteter, oppmøte, meldinger, kontingent og betalinger og det du selv legger inn. Det kan være allergier, klesstørrelser, kvitteringer eller din egen trening. Slikt velger du selv, og bare de som trenger det, ser det. Bruker du Min trening, kan du velge å vise økter til lederne for et lag. Du velger lag for lag og kan slutte når som helst. For barn under 13 år velger en foresatt. Klubbens ledere ser da det du har valgt, aldri notatene dine.\n\nEn leder kan gi et treningsprogram til laget, eller til én person hvis klubben har slått det på. Et program til én person kan si noe om helsen. Det leses bare av lederen som skrev det, personen og de foresatte til den som er under 18 år, og av den som tar seg av meldinger hvis noen melder fra om det. Du velger selv om du vil legge det til. For den som er under 13 år, velger en foresatt. Lederen ser hvor mange på laget som har lagt til et program, men aldri hvem som ikke har gjort det. Et program til én person som ingen svarer på, slettes etter 30 dager.\n\nHvis du vil, kan du ha venner i «Min trening». De ser navnet ditt og det du velger av øktene dine, aldri puls, hvordan det føltes, notater eller klokkeslett, og dere kan skrive til hverandre om øktene. Den som er 13–17 år, kan bare være venn med andre på samme alder på et felles lag, og de foresatte på begge sider leser det som vises og skrives. En kommentar det er meldt fra om, leses av klubbens trygghetsansvarlige hvis en av dere er under 18 år, ellers av den som drifter tjenesten. Vi gjør det med samtykket ditt, og alt unntatt programkopier som en venn allerede har lagt til, slettes når du trekker det tilbake. En avsluttet melding lagres i 12 måneder.\n\nDu kan også gi en venn en kopi av et treningsprogram du har skrevet selv. Vennen velger om det skal legges til, og du får ikke vite hva vennen valgte. Er du under 18 år, følger ikke bilder og filmer med. For den som er 13–17 år, leser de foresatte på begge sider programmene som gis og mottas. Et program det er meldt fra om, leses av de samme personene som en kommentar det er meldt fra om. Teksten i det du ga, slettes etter 30 dager. Har vennen lagt til programmet, får vennen beholde kopien sin, men uten navnet ditt, bildene dine og filmene dine når dere ikke lenger er venner.\n\nEn klubb kan velge å få en påminnelse før den sender ut kontingent, hvis noen har kommet sjeldnere enn en grense klubben har satt. Den som har ansvar for kontingenten, ser da navnet, gruppen og at personen er under grensen, men aldri hvor ofte noen har kommet. Gruppens ledere kan bli spurt om personen fortsatt er med. Det er alltid et menneske som bestemmer, og ingen mister medlemskapet på grunn av dette. Opplysningen slettes når kontingenten sendes eller forslaget fjernes. Hvis noen ble holdt utenfor, lagres det, med ledernes svar, like lenge som faktureringen.\n\nBruker laget ditt utviklingsplaner, kan du velge å ha en. I den skriver du og lagets ledere om målene dine og hvordan det går. Du, alle som leder lagene du velger, og de foresatte dine hvis du er under 18 år, leser den. Ingen andre i klubben gjør det. Under 13 år er det en foresatt som sier ja, og fra 13 til 15 år både du og en foresatt. Du kan avslutte planen når som helst. Da slettes den etter 30 dager. Ellers slettes det som er skrevet, senest etter tre år, og hele planen 12 måneder etter at du har forlatt klubben.\n\nI en utviklingsplan er det en samtale om planen. Der lagres meldingene, hvem som skrev dem og når, hvilket mål de handler om, og hvor langt hver enkelt har lest. De som leser planen, leser samtalen: personen selv, de foresatte til personen fyller 18 år, og lederne for lagene planen er med. En ny leder leser det som skrives fra og med sin første dag som leder for laget. Den som er under 18 år, er aldri alene med en voksen i samtalen: Er ingen foresatt med, kan ingen skrive i den.\n\nMeldingene lagres kryptert og finnes ikke i chattens søk. Den som har skrevet en melding, kan endre den eller fjerne den. Det som sto der før, kan alle i samtalen se. En fjernet melding skjules, men lagres like lenge som de andre. Meldingene slettes med planen, og senest tre år etter at de ble skrevet. Hvis noe i samtalen er meldt, lagres meldingene til saken er avsluttet. Klubbens trygghetsansvarlige leser en meldt samtale bare når to av dem er enige, og hver lesing logges. Den som blir meldt, får ikke vite hvem som meldte fra.\n\nNår flere lag gjør noe sammen, for eksempel drar på cup, kan de ha en midlertidig gruppe. Hvis lagets leder sier ja, ser lederne for den gruppen hvilke spillere som er innkalt, hva de svarer og hvem som var der. De ser ikke noe annet om spillerne, og bare så lenge gruppen finnes og laget er med.\n\nVi teller hvor ofte ulike funksjoner brukes, på nettet og i appen, og hvor noen trykker flere ganger på den samme knappen uten at noe skjer. Det gjør vi for å se hva som må bli bedre. Vi lagrer bare antall per dag, i høyst 24 måneder. Vi lagrer ikke hvem du er, hvilken klubb det gjelder eller hvilken telefon eller datamaskin du har. Tellingen legger ingenting på telefonen eller datamaskinen din, og tallene sendes ikke til noen andre.\n\nOpplysningene brukes til å drive klubben. De selges aldri og brukes ikke til reklame eller sporing."
+        "body": "Navn, fødselsdato, e-postadressen du logger inn med, kontaktopplysningene du velger å dele, medlemskap, grupper, svar på aktiviteter, oppmøte, meldinger, kontingent og betalinger og det du selv legger inn. Det kan være allergier, klesstørrelser, kvitteringer eller din egen trening. Slikt velger du selv, og bare de som trenger det, ser det. Bruker du Min trening, kan du velge å vise økter til lederne for et lag. Du velger lag for lag og kan slutte når som helst. For barn under 13 år velger en foresatt. Klubbens ledere ser da det du har valgt, aldri notatene dine.\n\nDen som har fylt 16 år, kan velge å se utviklingen sin over tid. Den regnes ut når siden åpnes, lagres ikke og vises ikke for noen andre, heller ikke for foresatte.\n\nEn leder kan gi et treningsprogram til laget, eller til én person hvis klubben har slått det på. Et program til én person kan si noe om helsen. Det leses bare av lederen som skrev det, personen og de foresatte til den som er under 18 år, og av den som tar seg av meldinger hvis noen melder fra om det. Du velger selv om du vil legge det til. For den som er under 13 år, velger en foresatt. Lederen ser hvor mange på laget som har lagt til et program, men aldri hvem som ikke har gjort det. Et program til én person som ingen svarer på, slettes etter 30 dager.\n\nHvis du vil, kan du ha venner i «Min trening». De ser navnet ditt og det du velger av øktene dine, aldri puls, hvordan det føltes, notater eller klokkeslett, og dere kan skrive til hverandre om øktene. Den som er 13–17 år, kan bare være venn med andre på samme alder på et felles lag, og de foresatte på begge sider leser det som vises og skrives. En kommentar det er meldt fra om, leses av klubbens trygghetsansvarlige hvis en av dere er under 18 år, ellers av den som drifter tjenesten. Vi gjør det med samtykket ditt, og alt unntatt programkopier som en venn allerede har lagt til, slettes når du trekker det tilbake. En avsluttet melding lagres i 12 måneder.\n\nDu kan også gi en venn en kopi av et treningsprogram du har skrevet selv. Vennen velger om det skal legges til, og du får ikke vite hva vennen valgte. Er du under 18 år, følger ikke bilder og filmer med. For den som er 13–17 år, leser de foresatte på begge sider programmene som gis og mottas. Et program det er meldt fra om, leses av de samme personene som en kommentar det er meldt fra om. Teksten i det du ga, slettes etter 30 dager. Har vennen lagt til programmet, får vennen beholde kopien sin, men uten navnet ditt, bildene dine og filmene dine når dere ikke lenger er venner.\n\nEn klubb kan velge å få en påminnelse før den sender ut kontingent, hvis noen har kommet sjeldnere enn en grense klubben har satt. Den som har ansvar for kontingenten, ser da navnet, gruppen og at personen er under grensen, men aldri hvor ofte noen har kommet. Gruppens ledere kan bli spurt om personen fortsatt er med. Det er alltid et menneske som bestemmer, og ingen mister medlemskapet på grunn av dette. Opplysningen slettes når kontingenten sendes eller forslaget fjernes. Hvis noen ble holdt utenfor, lagres det, med ledernes svar, like lenge som faktureringen.\n\nBruker laget ditt utviklingsplaner, kan du velge å ha en. I den skriver du og lagets ledere om målene dine og hvordan det går. Du, alle som leder lagene du velger, og de foresatte dine hvis du er under 18 år, leser den. Ingen andre i klubben gjør det. Under 13 år er det en foresatt som sier ja, og fra 13 til 15 år både du og en foresatt. Du kan avslutte planen når som helst. Da slettes den etter 30 dager. Ellers slettes det som er skrevet, senest etter tre år, og hele planen 12 måneder etter at du har forlatt klubben.\n\nI en utviklingsplan er det en samtale om planen. Der lagres meldingene, hvem som skrev dem og når, hvilket mål de handler om, og hvor langt hver enkelt har lest. De som leser planen, leser samtalen: personen selv, de foresatte til personen fyller 18 år, og lederne for lagene planen er med. En ny leder leser det som skrives fra og med sin første dag som leder for laget. Den som er under 18 år, er aldri alene med en voksen i samtalen: Er ingen foresatt med, kan ingen skrive i den.\n\nMeldingene lagres kryptert og finnes ikke i chattens søk. Den som har skrevet en melding, kan endre den eller fjerne den. Det som sto der før, kan alle i samtalen se. En fjernet melding skjules, men lagres like lenge som de andre. Meldingene slettes med planen, og senest tre år etter at de ble skrevet. Hvis noe i samtalen er meldt, lagres meldingene til saken er avsluttet. Klubbens trygghetsansvarlige leser en meldt samtale bare når to av dem er enige, og hver lesing logges. Den som blir meldt, får ikke vite hvem som meldte fra.\n\nNår flere lag gjør noe sammen, for eksempel drar på cup, kan de ha en midlertidig gruppe. Hvis lagets leder sier ja, ser lederne for den gruppen hvilke spillere som er innkalt, hva de svarer og hvem som var der. De ser ikke noe annet om spillerne, og bare så lenge gruppen finnes og laget er med.\n\nVi teller hvor ofte ulike funksjoner brukes, på nettet og i appen, og hvor noen trykker flere ganger på den samme knappen uten at noe skjer. Det gjør vi for å se hva som må bli bedre. Vi lagrer bare antall per dag, i høyst 24 måneder. Vi lagrer ikke hvem du er, hvilken klubb det gjelder eller hvilken telefon eller datamaskin du har. Tellingen legger ingenting på telefonen eller datamaskinen din, og tallene sendes ikke til noen andre.\n\nOpplysningene brukes til å drive klubben. De selges aldri og brukes ikke til reklame eller sporing."
       },
       "phone": {
         "title": "Hva appen kan bruke på telefonen",
@@ -4573,6 +4576,7 @@
       "privacyCases": "Spørsmål om personopplysninger",
       "postFollows": "Blogger personen følger",
       "trainingConsent": "Samtykke til Min trening",
+      "trainingDevelopment": "Min utvikling over tid",
       "workouts": "Øktene mine",
       "trainingProgrammes": "Treningsprogrammene mine",
       "trainingMedia": "Bilder og filmer i treningsprogrammer",
@@ -5465,6 +5469,8 @@
       "friend_programme_report_closed": "{actor} avsluttet en melding om et treningsprogram mellom venner",
       "training_tip_sent": "{actor} sendte et treningstips",
       "training_tip_removed": "{actor} fjernet et treningstips",
+      "training_development_given": "{actor} valgte å se utviklingen sin over tid",
+      "training_development_withdrawn": "{actor} sluttet å se utviklingen sin over tid",
       "club_workout_sharing_changed": "{actor} endret om medlemmer kan dele treningsøkter med ledere",
       "given_programme_given": "{actor} ga et treningsprogram",
       "given_programme_changed": "{actor} endret et treningsprogram som er gitt",
@@ -13262,6 +13268,7 @@
       "given": "Du velger selv. Ingen leder får vite om du svarer Ikke nå.",
       "given-media": "Du ser bildene, men ikke hvem som har dem.",
       "club": "Om medlemmer får dele økter.",
+      "development": "Dine egne økter over tid, fra 16 år. Bare du ser det, og du slår det på og av selv.",
       "friends": "Venner får se øktene du velger. Begge må si ja, og du kan slutte når du vil. Venner er for dem som har fylt 13 år.",
       "friend-code": "Med en kode blir du venn med den som viste den. Den virker én gang, i 24 timer.",
       "friend-workouts": "Her er øktene vennene dine har valgt å vise. Du kan si «Heia!» og skrive til vennen. Ingen andre venner ser det.",
@@ -16928,6 +16935,7 @@
     "forms": {
       "run": "Løping",
       "walk": "Gåtur",
+      "bike": "Sykling",
       "ski": "Ski",
       "gym": "Styrke",
       "swim": "Svømming"
@@ -16948,7 +16956,7 @@
       "very_hard": "Veldig tungt"
     },
     "consent": {
-      "what": "Her skriver du opp dine egne økter: løping, gåturer, ski, styrke og svømming. Ved siden av ser du treningene i klubbene dine.",
+      "what": "Her skriver du opp dine egne økter: løping, gåturer, sykling, ski, styrke og svømming. Ved siden av ser du treningene i klubbene dine.",
       "stored": "Vi lagrer det du skriver inn: hva du gjorde, når, hvor langt og hvor lenge, øvelser og vekter når du trener styrke, og hvis du vil hvordan det føltes, pulsen din og et notat. Vi lagrer også treningsprogrammene dine med bilder og filmer.",
       "who": "Bare du kan se øktene dine, hvis du ikke selv velger å vise dem til andre. Den som drifter serveren, leser dem ikke.",
       "whoChild": "Bare du og foresatte kan se øktene dine, hvis du ikke selv velger å vise dem til andre. Er du under 13 år, velger en foresatt. Den som drifter serveren, leser dem ikke.",
@@ -16968,6 +16976,7 @@
       "confirm": "Slett alle øktene",
       "done": "Alle øktene er slettet og ingenting nytt lagres."
     },
+    "settings": "Innstillinger",
     "week": "Uke",
     "month": "Måned",
     "period": "Uke eller måned",
@@ -17041,6 +17050,20 @@
       "pulse": "Gjennomsnittspuls",
       "feeling": "Føltes"
     },
+    "splits": {
+      "title": "Mellomtider og intervaller",
+      "hint": "Én rad for hver strekning eller intervall. Skriv hvor langt, hvor lenge eller begge deler.",
+      "row": "Rad {row}",
+      "distanceM": "Meter",
+      "minutes": "Minutter",
+      "seconds": "Sekunder",
+      "rest": "Hvile",
+      "add": "Legg til rad",
+      "remove": "Fjern rad {row}",
+      "number": "Nr.",
+      "distance": "Strekning",
+      "time": "Tid"
+    },
     "units": {
       "km": "{value} km",
       "m": "{value} m",
@@ -17091,6 +17114,37 @@
       "restored": "Dette er økten du holdt på med. Den er ikke lagret ennå.",
       "startOver": "Forkast den og begynn på nytt"
     }
+  },
+  "trainingDevelopment": {
+    "title": "Min utvikling over tid",
+    "advice": "Tall kan motivere, men de kan også gjøre at treningen føles som et krav. Merker du det, slå dem av. Øktene blir liggende.",
+    "turnOn": "Ja, vis utviklingen min",
+    "turnOff": "Slå av",
+    "turnedOn": "Nå ser du utviklingen din over tid.",
+    "turnedOff": "Det er slått av, og valget ditt er slettet.",
+    "offBody": "Valget ditt slettes med én gang. Øktene blir liggende.",
+    "onlyYou": "Regnet ut av det du selv har skrevet inn. Bare du ser det.",
+    "forms": "Velg treningsform",
+    "exercises": "Styrke",
+    "exercisesBody": "Tyngste sett og flest ganger står på siden til hver øvelse.",
+    "empty": "Her er det ikke noe å vise ennå.",
+    "longest": "Lengste strekning",
+    "shortest": "Korteste tid",
+    "shortestHint": "En tid teller når hele økten, en mellomtid eller et intervall var nøyaktig så langt.",
+    "noShortest": "Ingen tider ennå.",
+    "split": "Mellomtid",
+    "open": "Vis økten",
+    "months": "Måned for måned",
+    "monthsHint": "Høyst to år. En måned uten økter er tom.",
+    "month": "Måned",
+    "nothing": "Ikke noe skrevet",
+    "chart": "Diagram: {what}. Tallene står i tabellen nedenfor.",
+    "heaviest": "Tyngste sett",
+    "mostTimes": "Flest ganger med hver vekt",
+    "weight": "Vekt",
+    "times": "Ganger",
+    "half_marathon": "Halvmaraton",
+    "marathon": "Maraton"
   },
   "workoutSharing": {
     "title": "Del med lederne",

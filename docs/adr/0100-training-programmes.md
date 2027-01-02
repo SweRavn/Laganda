@@ -325,3 +325,50 @@ with a guardian):
 7. Report an offer, and a copy: gone at once, and nothing on the giver's phone.
 8. A programme with 20 exercises, large text and a screen reader: the switches say
    the friend's name, and the buttons which programme and to whom.
+
+## As built: part D, the server and the web (2027-01-02, migration 0246)
+
+- **The choice is one row that hangs on the consent** to "Min träning"
+  (`training_development_choices`, a foreign key to `training_consents` by the
+  person, both ways in cascade). Taking the consent back, erasing, merging two
+  people and undoing it take it along without code of their own. When both of
+  two merged people have the consent, the kept one's choice counts. Turning it
+  off deletes the row.
+- **16 is asked at every request, in the API and in the database**
+  (`app.training_development()`), on the day it is where the person's teams are;
+  with teams in several time zones on the earliest of their days, and in Sweden
+  without a team. A yes from before the 16th birthday is no yes, also when a birth date
+  is corrected later: the person is then asked again.
+- **The figures are read as the acting person's own** and no address takes a
+  person's ID. The queries compare with `app.training_development_person()`, null
+  for everybody else, so a mistake in the API gives nothing. Under 16, while it
+  is off, on behalf of a child and for anybody else the answer is 404. The
+  overview has `development` only about oneself; a guardian's page is the same to
+  the letter whether it is on or off (tested).
+- **What it costs has a ceiling.** The longest distance and the shortest time of
+  whole workouts are single steps in an index over all the years. Splits and
+  the sets of an exercise are read from the 5,000 newest, and the months from
+  two years. "All of it" (N4) is thus true of everybody with fewer than 5,000
+  workouts with splits in a form, about 14 years of one every day. Three years
+  of them, every other day with ten splits, is about 230 pages for a form and
+  140 for an exercise (the request budgets).
+- **Distances with a shortest time:** running 1, 5 and 10 km, half marathon and
+  marathon; swimming 50, 100, 200, 400, 800 and 1,500 m; skiing 5, 10, 15, 30,
+  50 and 90 km; cycling 20, 40, 90, 100 and 180 km. A half marathon may be written as
+  21,097, 21,098 or 21,100 m and a marathon as 42,195 or 42,200; nothing else is
+  rounded. The rest between two intervals has no shortest time.
+- **No date of a best** in the answer or on the page (R33: nothing says that it was
+  long ago), only a link to the workout.
+- **Splits are one value** (`workouts.splits`), as an exercise's sets are: always read and
+  written together, at most 100. They are not in `measures`, which every
+  leader gets and which an app that does not know of them replaces. Left out
+  of a change they stay; `[]` removes them. Lists leave them out.
+- **A leader gets `splits` only with that kind**; empty means none, and does not say that
+  some are held back. A friend's answer has no such field.
+- **The months are a table, and above it bars of the distance** in the text's own
+  grey. There is no curve of the pace: one that falls says more than it should
+  (R34), and up would be slower.
+- **The switch is one plain row** under "Inställningar" at the bottom of one's own
+  page, and, once on, a plain link among the others.
+- **In no statistics of use** (R38): the page's help topic and its controls are
+  left out of the lists that are counted.

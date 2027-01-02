@@ -176,7 +176,7 @@ describe("a letter's placeholders", () => {
   });
 
   it("leave every official letter as it is, so that its email is too", () => {
-    const applets = new URL("../../../../../applets/", import.meta.url);
+    const applets = new URL("../../../applets/", import.meta.url);
     let letters = 0;
     for (const folder of readdirSync(applets, { withFileTypes: true })) {
       if (!folder.isDirectory()) continue;
