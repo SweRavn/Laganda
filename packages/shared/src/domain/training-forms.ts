@@ -6,6 +6,7 @@
 // changes. Plain values and arithmetic only: the browser imports this file.
 
 export * from "./training-exercises.ts";
+export * from "./training-figures.ts";
 
 /** What can be entered for a workout, in the order the form asks for it. */
 export const TRAINING_MEASURES = [
@@ -15,6 +16,7 @@ export const TRAINING_MEASURES = [
   "climb",
   "pool",
   "stroke",
+  "splits",
 ] as const;
 export type TrainingMeasure = (typeof TRAINING_MEASURES)[number];
 
@@ -29,11 +31,16 @@ export interface TrainingForm {
 }
 
 export const TRAINING_FORMS = {
-  run: { measures: ["distance", "duration", "climb"], figure: "pace", gps: true },
-  walk: { measures: ["distance", "duration", "climb"], figure: "pace", gps: true },
-  ski: { measures: ["distance", "duration", "climb"], figure: "speed", gps: true },
+  run: { measures: ["distance", "duration", "climb", "splits"], figure: "pace", gps: true },
+  walk: { measures: ["distance", "duration", "climb", "splits"], figure: "pace", gps: true },
+  bike: { measures: ["distance", "duration", "climb", "splits"], figure: "speed", gps: true },
+  ski: { measures: ["distance", "duration", "climb", "splits"], figure: "speed", gps: true },
   gym: { measures: ["exercises", "duration"], figure: null, gps: false },
-  swim: { measures: ["pool", "distance", "duration", "stroke"], figure: "pace_100", gps: false },
+  swim: {
+    measures: ["pool", "distance", "duration", "stroke", "splits"],
+    figure: "pace_100",
+    gps: false,
+  },
 } as const satisfies Record<string, TrainingForm>;
 
 export type TrainingFormKey = keyof typeof TRAINING_FORMS;
@@ -135,6 +142,21 @@ function distanceFact(form: string, metres: number, locale: string): TrainingFac
 export const hasExercises = (form: string): boolean =>
   trainingForm(form)?.measures.includes("exercises") ?? false;
 
+/** Whether workouts of this form have splits and intervals (P3.38 part D). */
+export const hasSplits = (form: string): boolean =>
+  trainingForm(form)?.measures.includes("splits") ?? false;
+
+/** The forms with figures over time of their own; the gym's are per exercise. */
+export const DEVELOPMENT_FORMS: readonly TrainingFormKey[] = TRAINING_FORM_KEYS.filter(
+  (key) => TRAINING_FORMS[key].figure !== null,
+);
+
+/** A pace or speed (as trainingFigure() gives it) as it is said. */
+export const figureFact = (figure: TrainingFigure, value: number, locale: string): TrainingFact =>
+  figure === "speed"
+    ? { label: "speed", unit: "speed", value: number(value / 1000, locale, 1) }
+    : { label: "pace", unit: figure === "pace" ? "pace" : "pace100", value: clockTime(value) };
+
 /** What a workout's row and page say, in order. Only what there is. */
 export function trainingFacts(
   workout: {
@@ -153,17 +175,7 @@ export function trainingFacts(
     facts.push({ label: "duration", unit: null, value: clockTime(workout.durationS) });
   }
   const figure = trainingFigure(workout.form, workout);
-  if (figure) {
-    facts.push(
-      figure.figure === "speed"
-        ? { label: "speed", unit: "speed", value: number(figure.value / 1000, locale, 1) }
-        : {
-            label: "pace",
-            unit: figure.figure === "pace" ? "pace" : "pace100",
-            value: clockTime(figure.value),
-          },
-    );
-  }
+  if (figure) facts.push(figureFact(figure.figure, figure.value, locale));
   if (workout.climbM) {
     facts.push({ label: "climb", unit: "m", value: number(workout.climbM, locale) });
   }

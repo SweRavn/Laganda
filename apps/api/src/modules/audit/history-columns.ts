@@ -935,6 +935,8 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
   "public.workout_exercises":
     "the exercises of a person's own workouts, as the workouts themselves",
   "public.training_consents": "the consent to keep one's own workouts; no club has it",
+  "public.training_development_choices":
+    "that somebody sees their own figures over time: told to nobody else, guardians included",
   "public.training_programmes":
     "a person's own training programmes (ADR 0100): no club has them, and the history redacts what is in them",
   "public.training_media":

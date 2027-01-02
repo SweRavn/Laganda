@@ -22,6 +22,7 @@ import type { ReactNode } from "react";
 import { getWorkoutAsShared } from "../server/data.ts";
 import { ActionForm, buttonClass, inputClass, secondaryButtonClass } from "./action-form.tsx";
 import { setLabels } from "./exercises.tsx";
+import { WorkoutSplits } from "./splits.tsx";
 import { trainingLabels } from "./training-labels.ts";
 
 export const SHARING = "/me/training/sharing";
@@ -127,6 +128,7 @@ export async function SharedWorkoutBody({ workout }: { workout: SharedWorkoutDet
           ))}
         </ul>
       ) : null}
+      <WorkoutSplits form={workout.form} splits={workout.splits} />
     </div>
   );
 }

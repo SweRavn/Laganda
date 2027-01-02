@@ -156,12 +156,17 @@ const gym = (more: Record<string, unknown> = {}) => ({
   ],
   ...more,
 });
+const SPLITS = [
+  { distanceM: 1000, durationS: 241, rest: false },
+  { distanceM: null, durationS: 77, rest: true },
+];
 const run = (more: Record<string, unknown> = {}) => ({
   ...gym(),
   form: "run",
   distanceM: 5200,
   climbM: 40,
   exercises: undefined,
+  splits: SPLITS,
   ...more,
 });
 
@@ -456,7 +461,14 @@ describe("what a leader gets", () => {
       if (kind !== "feeling") expect(w.feeling, kind).toBeNull();
       expect(w).toMatchObject({ form: "gym", durationS: 3600 });
       const r = await look(ran.id);
-      expect(r).toMatchObject({ distanceM: 5200, climbM: kind === "splits" ? 40 : null });
+      expect(r).toMatchObject({
+        distanceM: 5200,
+        climbM: kind === "splits" ? 40 : null,
+        // None, or held back: the same answer, as for a workout without any.
+        splits: kind === "splits" ? SPLITS : [],
+      });
+      expect(w.splits, kind).toEqual([]);
+      expect(JSON.stringify(await page(x.coach.id, x.groupId))).not.toContain("split");
       for (const body of [
         JSON.stringify(w),
         JSON.stringify(r),
@@ -501,8 +513,12 @@ describe("what a leader gets", () => {
   it("is what the preview shows, before it is saved", async () => {
     const x = await world();
     await consent(x.adult.id);
-    const { id } = await add(x.adult.id, gym());
-    for (const kinds of [["basic"], ["sets", "exercise_names"], [...SHARE_KINDS]]) {
+    const ids = [(await add(x.adult.id, gym())).id, (await add(x.adult.id)).id];
+    for (const [id, kinds] of ids.flatMap((i) =>
+      [["basic"], ["sets", "exercise_names"], ["splits"], [...SHARE_KINDS]].map(
+        (k) => [i, k] as const,
+      ),
+    )) {
       const preview = await ok<SharedWorkoutDetail>(
         x.adult.id,
         "GET",

@@ -9,6 +9,7 @@ import {
   EXERCISE_SETS_MAX,
   FEELINGS,
   hasExercises,
+  hasSplits,
   SET_MAX,
   SWIM_STROKES,
   TRAINING_FORM_KEYS,
@@ -16,6 +17,7 @@ import {
   type TrainingFormKey,
   WORKOUT_EXERCISES_MAX,
   WORKOUT_NOTE_MAX,
+  WORKOUT_SPLITS_MAX,
   WORKOUT_TITLE_MAX,
 } from "./training-forms.ts";
 import { WorkoutProgrammeSchema } from "./training-programmes.ts";
@@ -28,6 +30,7 @@ export const TRAINING_CONSENT_TEXT_VERSION = 4;
 export const WORKOUT_MEASURES = {
   run: z.object({}).strict(),
   walk: z.object({}).strict(),
+  bike: z.object({}).strict(),
   ski: z.object({}).strict(),
   gym: z.object({}).strict(),
   swim: z
@@ -95,12 +98,27 @@ export const WorkoutExercisesInputSchema = z
   .array(WorkoutExerciseInputSchema)
   .max(WORKOUT_EXERCISES_MAX);
 
+const durationS = z.number().int().min(1).max(604_800).nullable().default(null);
+const distanceM = z.number().int().min(1).max(2_000_000).nullable().default(null);
+
+/** A split or an interval, written by hand (P3.38 part D): a distance, a time or both. */
+export const WorkoutSplitSchema = z
+  .object({
+    distanceM,
+    durationS,
+    /** The rest between two intervals: it has no shortest time. */
+    rest: z.boolean().default(false),
+  })
+  .strict()
+  .refine((s) => s.distanceM !== null || s.durationS !== null, { message: "an empty split" })
+  .openapi("WorkoutSplit");
+
 const WorkoutFields = z.object({
   form: z.enum(TRAINING_FORM_KEYS),
   startedAt: at,
   timeZone: TimeZoneSchema,
-  durationS: z.number().int().min(1).max(604_800).nullable().default(null),
-  distanceM: z.number().int().min(1).max(2_000_000).nullable().default(null),
+  durationS,
+  distanceM,
   climbM: z.number().int().min(0).max(30_000).nullable().default(null),
   /** What only this form has; for `swim`: poolLengthM, lengths and stroke. */
   measures: z.record(z.string(), z.unknown()).default({}),
@@ -111,10 +129,12 @@ const WorkoutFields = z.object({
   /** Average pulse, beats a minute. */
   pulse: z.number().int().min(25).max(250).nullable().default(null),
   /**
-   * The gym's exercises, in order, instead of those that are there. The only
-   * field that stays as it is when it is left out (an app from before it).
+   * The gym's exercises, in order, instead of those that are there. Stays as it
+   * is when it is left out (an app from before it), as the splits do.
    */
   exercises: WorkoutExercisesInputSchema.optional(),
+  /** Splits and intervals, in order, instead of those that are there; not at the gym. */
+  splits: z.array(WorkoutSplitSchema).max(WORKOUT_SPLITS_MAX).optional(),
 });
 
 type Fields = z.output<typeof WorkoutFields>;
@@ -126,6 +146,9 @@ function checkFields(value: Fields, ctx: z.RefinementCtx): void {
   }
   if (value.exercises?.length && !hasExercises(value.form)) {
     ctx.addIssue({ code: "custom", path: ["exercises"], message: "not a form with exercises" });
+  }
+  if (value.splits?.length && !hasSplits(value.form)) {
+    ctx.addIssue({ code: "custom", path: ["splits"], message: "not a form with splits" });
   }
   const started = new Date(value.startedAt).getTime();
   // A day's leeway: a phone's clock, and being on the other side of the date line.
@@ -155,7 +178,7 @@ export const AddWorkoutSchema = WorkoutFields.extend({
 export type AddWorkoutInput = z.input<typeof AddWorkoutSchema>;
 export type AddWorkoutData = z.output<typeof AddWorkoutSchema>;
 
-/** The whole workout as it is to be: what is left out is removed, but for the exercises. */
+/** The whole workout as it is to be: what is left out is removed, but for the exercises and splits. */
 export const UpdateWorkoutSchema = WorkoutFields.strict()
   .superRefine(checkFields)
   .openapi("UpdateWorkoutRequest");
@@ -214,6 +237,8 @@ export const WorkoutSchema = z
     programme: WorkoutProgrammeSchema.nullable().optional(),
     /** At the gym, and only on the workout itself: lists leave them out. */
     exercises: z.array(WorkoutExerciseSchema).optional(),
+    /** Forms that have them, and only on the workout itself: lists leave them out. */
+    splits: z.array(WorkoutSplitSchema).optional(),
   })
   .openapi("Workout");
 export type Workout = z.infer<typeof WorkoutSchema>;
@@ -307,6 +332,12 @@ export const MyTrainingSchema = z
     more: z.boolean(),
     sessions: z.array(TrainingSessionSchema),
     sums: TrainingSumsSchema,
+    /**
+     * Whether the caller sees their own figures over time ("Min utveckling över
+     * tid", from 16). Null on anybody else's page and for whoever cannot turn it
+     * on: nobody is told about another person.
+     */
+    development: z.object({ on: z.boolean() }).nullable().optional(),
   })
   .openapi("MyTraining");
 export type MyTraining = z.infer<typeof MyTrainingSchema>;

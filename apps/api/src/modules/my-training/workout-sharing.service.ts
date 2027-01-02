@@ -37,6 +37,7 @@ import {
   uuidv7,
   WORKOUT_COMMENTS_MAX,
   type WorkoutCommentAuthor,
+  type WorkoutSplit,
 } from "@laganda/shared";
 
 import type { FieldEncryption } from "../../platform/crypto/field-encryption.ts";
@@ -69,6 +70,7 @@ export interface SharedWorkoutItem {
 }
 export interface SharedWorkoutWhole extends SharedWorkoutItem {
   exercises: { name: string | null; sets: ExerciseSet[] }[];
+  splits: WorkoutSplit[];
 }
 export interface CommentView {
   id: string;
@@ -605,7 +607,7 @@ export class WorkoutSharingService {
         sets,
       });
     }
-    return { ...(await this.item(tx, row)), exercises };
+    return { ...(await this.item(tx, row)), exercises, splits: row.splits };
   }
 
   private async openComments(tx: Tx, rows: readonly repo.CommentRow[]): Promise<CommentView[]> {

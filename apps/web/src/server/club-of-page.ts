@@ -58,6 +58,7 @@ export const CHOSEN: Readonly<Record<string, string>> = {
   "/me/training/sharing/[id]": "the person's own choice for a team, of any club",
   "/me/training/tips/[id]": "to the person, from any club",
   "/me/training/exercises/[id]": "the person's own exercise, of no club",
+  "/me/training/development/[id]": "the person's own figures, of no club",
   "/me/training/programmes/[id]": "the person's own programme, of no club",
   "/me/training/given/[id]": "to the person, from any club",
   "/ops/applet-reviews/[id]": "for the operator, about all clubs",

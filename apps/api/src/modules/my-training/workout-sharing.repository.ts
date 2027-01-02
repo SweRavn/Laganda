@@ -10,6 +10,7 @@ import type {
   ShareKind,
   WorkoutCommentAuthor,
   WorkoutCommentReportOutcome,
+  WorkoutSplit,
 } from "@laganda/shared";
 
 const uuidArray = (ids: readonly string[]): SQL =>
@@ -189,6 +190,8 @@ export interface SharedWorkoutRow {
     sealedName: string | null;
     sets: ExerciseSet[];
   }[];
+  /** Only for one workout, and when splits are shared. */
+  splits: WorkoutSplit[];
 }
 
 type SharedDbRow = {
@@ -203,6 +206,7 @@ type SharedDbRow = {
   measures: Record<string, unknown>;
   sealed: string | null;
   exercises: SharedWorkoutRow["exercises"];
+  splits: WorkoutSplit[];
   /** Only when they are asked for. */
   comments?: CommentDbRow[];
 };
@@ -210,7 +214,7 @@ type SharedDbRow = {
 async function sharedDbRows(tx: Tx, from: SQL, extra: SQL = sql``): Promise<SharedDbRow[]> {
   const { rows } = await tx.execute<SharedDbRow>(sql`
     SELECT id, person_id, kinds, form, day::text AS day, duration_s, distance_m, climb_m, measures,
-      sealed, exercises${extra}
+      sealed, exercises, splits${extra}
     FROM ${from}`);
   return rows;
 }
@@ -227,6 +231,7 @@ const toShared = (r: SharedDbRow): SharedWorkoutRow => ({
   measures: r.measures,
   sealed: r.sealed,
   exercises: r.exercises,
+  splits: r.splits,
 });
 
 const sharedRows = async (tx: Tx, from: SQL): Promise<SharedWorkoutRow[]> =>

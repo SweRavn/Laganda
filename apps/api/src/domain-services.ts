@@ -74,6 +74,7 @@ import {
   GivenProgrammeReportsService,
   GivenProgrammesService,
   MyTrainingService,
+  TrainingDevelopmentService,
   TrainingFriendsService,
   TrainingProgrammesService,
   WorkoutSharingService,
@@ -171,6 +172,7 @@ export interface CoreServices {
   subjectForums: SubjectForumService;
   workoutSharing: WorkoutSharingService;
   /** Friends (P3.25 part E): on here, whatever the installation has chosen. */
+  trainingDevelopment: TrainingDevelopmentService;
   trainingFriends: TrainingFriendsService;
   friendProgrammes: FriendProgrammesService;
   trainingProgrammes: TrainingProgrammesService;
@@ -568,6 +570,7 @@ export function createCoreServices(
       assessments: privacyAssessments,
       switchedOn: true,
     }),
+    trainingDevelopment: new TrainingDevelopmentService(db, { switchedOn: true }),
     trainingFriends: new TrainingFriendsService(db, { encryption, switchedOn: true }),
     friendProgrammes: new FriendProgrammesService(db, {
       encryption,

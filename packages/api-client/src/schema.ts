@@ -16142,6 +16142,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/me/exercises/{exerciseId}/development": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** My heaviest set of one exercise, and the most times with each weight */
+    get: operations["TrainingDevelopment_exercise"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/me/exercises/{exerciseId}/progress": {
     parameters: {
       query?: never;
@@ -17125,6 +17142,42 @@ export interface paths {
     post?: never;
     /** Take the consent back: every workout is deleted */
     delete: operations["MyTraining_withdraw"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/me/training/development": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Whether I see my own figures over time, and for which forms (from 16) */
+    get: operations["TrainingDevelopment_get"];
+    /** Turn my own figures over time on, agreeing to the text that was shown */
+    put: operations["TrainingDevelopment_turnOn"];
+    post?: never;
+    /** Turn my own figures over time off: the choice is deleted, the workouts are not touched */
+    delete: operations["TrainingDevelopment_turnOff"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/me/training/development/{form}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** My longest distance, shortest times and two years month by month in one form */
+    get: operations["TrainingDevelopment_form"];
+    put?: never;
+    post?: never;
+    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -32066,7 +32119,7 @@ export interface components {
       id: string;
       title: string;
       /** @enum {string} */
-      form: "run" | "walk" | "ski" | "gym" | "swim";
+      form: "run" | "walk" | "bike" | "ski" | "gym" | "swim";
       /** @default null */
       week: number | null;
       /** @default null */
@@ -35507,6 +35560,14 @@ export interface components {
       name: string | null;
       sets: components["schemas"]["ExerciseSet"][];
     };
+    WorkoutSplit: {
+      /** @default null */
+      distanceM: number | null;
+      /** @default null */
+      durationS: number | null;
+      /** @default false */
+      rest: boolean;
+    };
     WorkoutComment: {
       /** Format: uuid */
       id: string;
@@ -35519,6 +35580,7 @@ export interface components {
     };
     SharedWorkoutDetail: components["schemas"]["SharedWorkout"] & {
       exercises: components["schemas"]["SharedExercise"][];
+      splits: components["schemas"]["WorkoutSplit"][];
     };
     WorkoutCommentCreated: {
       /** Format: uuid */
@@ -35573,7 +35635,7 @@ export interface components {
     };
     SendTrainingTipRequest: {
       /** @enum {string} */
-      form: "run" | "walk" | "ski" | "gym" | "swim";
+      form: "run" | "walk" | "bike" | "ski" | "gym" | "swim";
       title?: string;
       text?: string | null;
       durationS?: number | null;
@@ -36836,6 +36898,21 @@ export interface components {
         sets: components["schemas"]["ExerciseSet"][];
       };
     };
+    ExerciseDevelopment: {
+      /** Format: uuid */
+      exerciseId: string;
+      heaviest: {
+        set: components["schemas"]["ExerciseSet"];
+        /** Format: uuid */
+        workoutId: string;
+      } | null;
+      mostTimes: {
+        weightG: number;
+        reps: number;
+        /** Format: uuid */
+        workoutId: string;
+      }[];
+    };
     ExerciseProgress: {
       exercise: {
         /** Format: uuid */
@@ -37611,6 +37688,9 @@ export interface components {
       more: boolean;
       sessions: components["schemas"]["TrainingSession"][];
       sums: components["schemas"]["TrainingSums"];
+      development?: {
+        on: boolean;
+      } | null;
     };
     TrainingPerson: {
       person: components["schemas"]["PersonSummary"];
@@ -37650,6 +37730,7 @@ export interface components {
       canManage: boolean;
       programme?: components["schemas"]["WorkoutProgramme"];
       exercises?: components["schemas"]["WorkoutExercise"][];
+      splits?: components["schemas"]["WorkoutSplit"][];
     };
     WorkoutProgramme: {
       /** Format: uuid */
@@ -37768,6 +37849,40 @@ export interface components {
       /** Format: uuid */
       personId?: string;
       textVersion: number;
+    };
+    TrainingDevelopment: {
+      on: boolean;
+      /** Format: date-time */
+      chosenAt: string | null;
+      textVersion: number | null;
+      forms: string[];
+      exercises: boolean;
+    };
+    PutTrainingDevelopmentRequest: {
+      textVersion: number;
+    };
+    FormDevelopment: {
+      form: string;
+      figure: string;
+      longest: {
+        distanceM: number;
+        /** Format: uuid */
+        workoutId: string;
+      } | null;
+      shortest: {
+        distanceM: number;
+        durationS: number;
+        /** Format: uuid */
+        workoutId: string;
+        split: boolean;
+      }[];
+      months: components["schemas"]["DevelopmentMonth"][];
+    };
+    DevelopmentMonth: {
+      month: string;
+      distanceM: number | null;
+      value: number | null;
+      climbM: number | null;
     };
     FriendProgrammeOffers: {
       /** Format: uuid */
@@ -38118,7 +38233,7 @@ export interface components {
     };
     AddWorkoutRequest: {
       /** @enum {string} */
-      form: "run" | "walk" | "ski" | "gym" | "swim";
+      form: "run" | "walk" | "bike" | "ski" | "gym" | "swim";
       /** Format: date-time */
       startedAt: string;
       timeZone: string;
@@ -38144,6 +38259,7 @@ export interface components {
       /** @default null */
       pulse: number | null;
       exercises?: components["schemas"]["WorkoutExerciseInput"][];
+      splits?: components["schemas"]["WorkoutSplit"][];
       /** Format: uuid */
       clientId: string;
       /** Format: uuid */
@@ -38169,7 +38285,7 @@ export interface components {
     };
     UpdateWorkoutRequest: {
       /** @enum {string} */
-      form: "run" | "walk" | "ski" | "gym" | "swim";
+      form: "run" | "walk" | "bike" | "ski" | "gym" | "swim";
       /** Format: date-time */
       startedAt: string;
       timeZone: string;
@@ -38195,6 +38311,7 @@ export interface components {
       /** @default null */
       pulse: number | null;
       exercises?: components["schemas"]["WorkoutExerciseInput"][];
+      splits?: components["schemas"]["WorkoutSplit"][];
     };
     WorkoutComments: {
       canWrite: boolean;
@@ -117935,6 +118052,73 @@ export interface operations {
       };
     };
   };
+  TrainingDevelopment_exercise: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        exerciseId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ExerciseDevelopment"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   MyTraining_progress: {
     parameters: {
       query?: {
@@ -122450,6 +122634,250 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  TrainingDevelopment_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TrainingDevelopment"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  TrainingDevelopment_turnOn: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PutTrainingDevelopmentRequest"];
+      };
+    };
+    responses: {
+      /** @description Done */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  TrainingDevelopment_turnOff: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Done */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  TrainingDevelopment_form: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        form: "run" | "walk" | "bike" | "ski" | "swim";
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FormDevelopment"];
+        };
       };
       /** @description Invalid request */
       400: {

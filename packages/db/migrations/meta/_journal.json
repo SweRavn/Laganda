@@ -1352,6 +1352,13 @@
       "when": 1809424800000,
       "tag": "0244_own_workouts_first",
       "breakpoints": true
+    },
+    {
+      "idx": 246,
+      "version": "7",
+      "when": 1809597600000,
+      "tag": "0246_training_development",
+      "breakpoints": true
     }
   ]
 }

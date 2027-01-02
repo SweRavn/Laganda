@@ -628,7 +628,9 @@ schedule (Ola left two years ago).
   sessions at the gym and a run; the first was done as her latest gym session,
   and has a drawing when the seed has object storage. Erik has given F2017 the
   programme "Bollen hemma" (part B), which nobody has answered: Sara finds it
-  for Alva. Programmes for one person are off, as in every club from the start. Seen with `FEATURE_MY_TRAINING=true`: try
+  for Alva. Anna has turned on "Min utveckling över tid" (part D): nine months of
+  runs and rides, some with splits, and more than two months without any, which
+  are a gap in the months. Programmes for one person are off, as in every club from the start. Seen with `FEATURE_MY_TRAINING=true`: try
   `/me/training` as Anna (her own, "Mina övningar", and Oskar's without his note) and as Erik
   (the page before saying yes).
 - **A plan for one person's development** (P3.41,

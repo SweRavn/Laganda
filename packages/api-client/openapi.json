@@ -42533,6 +42533,7 @@
             "enum": [
               "run",
               "walk",
+              "bike",
               "ski",
               "gym",
               "swim"
@@ -56277,6 +56278,34 @@
           "sets"
         ]
       },
+      "WorkoutSplit": {
+        "type": "object",
+        "properties": {
+          "distanceM": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 2000000,
+            "default": null
+          },
+          "durationS": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 604800,
+            "default": null
+          },
+          "rest": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "additionalProperties": false
+      },
       "WorkoutComment": {
         "type": "object",
         "properties": {
@@ -56333,10 +56362,17 @@
                 "items": {
                   "$ref": "#/components/schemas/SharedExercise"
                 }
+              },
+              "splits": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/WorkoutSplit"
+                }
               }
             },
             "required": [
-              "exercises"
+              "exercises",
+              "splits"
             ]
           }
         ]
@@ -56569,6 +56605,7 @@
             "enum": [
               "run",
               "walk",
+              "bike",
               "ski",
               "gym",
               "swim"
@@ -60356,6 +60393,62 @@
           "last"
         ]
       },
+      "ExerciseDevelopment": {
+        "type": "object",
+        "properties": {
+          "exerciseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "heaviest": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "set": {
+                "$ref": "#/components/schemas/ExerciseSet"
+              },
+              "workoutId": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "required": [
+              "set",
+              "workoutId"
+            ]
+          },
+          "mostTimes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "weightG": {
+                  "type": "integer"
+                },
+                "reps": {
+                  "type": "integer"
+                },
+                "workoutId": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "required": [
+                "weightG",
+                "reps",
+                "workoutId"
+              ]
+            }
+          }
+        },
+        "required": [
+          "exerciseId",
+          "heaviest",
+          "mostTimes"
+        ]
+      },
       "ExerciseProgress": {
         "type": "object",
         "properties": {
@@ -63269,6 +63362,20 @@
           },
           "sums": {
             "$ref": "#/components/schemas/TrainingSums"
+          },
+          "development": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "on": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "on"
+            ]
           }
         },
         "required": [
@@ -63413,6 +63520,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/WorkoutExercise"
+            }
+          },
+          "splits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkoutSplit"
             }
           }
         },
@@ -63887,6 +64000,158 @@
           "textVersion"
         ],
         "additionalProperties": false
+      },
+      "TrainingDevelopment": {
+        "type": "object",
+        "properties": {
+          "on": {
+            "type": "boolean"
+          },
+          "chosenAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "textVersion": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "forms": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "exercises": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "on",
+          "chosenAt",
+          "textVersion",
+          "forms",
+          "exercises"
+        ]
+      },
+      "PutTrainingDevelopmentRequest": {
+        "type": "object",
+        "properties": {
+          "textVersion": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          }
+        },
+        "required": [
+          "textVersion"
+        ],
+        "additionalProperties": false
+      },
+      "FormDevelopment": {
+        "type": "object",
+        "properties": {
+          "form": {
+            "type": "string"
+          },
+          "figure": {
+            "type": "string"
+          },
+          "longest": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "distanceM": {
+                "type": "integer"
+              },
+              "workoutId": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "required": [
+              "distanceM",
+              "workoutId"
+            ]
+          },
+          "shortest": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "distanceM": {
+                  "type": "integer"
+                },
+                "durationS": {
+                  "type": "integer"
+                },
+                "workoutId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "split": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "distanceM",
+                "durationS",
+                "workoutId",
+                "split"
+              ]
+            }
+          },
+          "months": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DevelopmentMonth"
+            }
+          }
+        },
+        "required": [
+          "form",
+          "figure",
+          "longest",
+          "shortest",
+          "months"
+        ]
+      },
+      "DevelopmentMonth": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string"
+          },
+          "distanceM": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "value": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "climbM": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "month",
+          "distanceM",
+          "value",
+          "climbM"
+        ]
       },
       "FriendProgrammeOffers": {
         "type": "object",
@@ -65189,6 +65454,7 @@
             "enum": [
               "run",
               "walk",
+              "bike",
               "ski",
               "gym",
               "swim"
@@ -65280,6 +65546,13 @@
               "$ref": "#/components/schemas/WorkoutExerciseInput"
             },
             "maxItems": 30
+          },
+          "splits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkoutSplit"
+            },
+            "maxItems": 100
           },
           "clientId": {
             "type": "string",
@@ -65364,6 +65637,7 @@
             "enum": [
               "run",
               "walk",
+              "bike",
               "ski",
               "gym",
               "swim"
@@ -65455,6 +65729,13 @@
               "$ref": "#/components/schemas/WorkoutExerciseInput"
             },
             "maxItems": 30
+          },
+          "splits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkoutSplit"
+            },
+            "maxItems": 100
           }
         },
         "required": [
@@ -185252,6 +185533,93 @@
         }
       }
     },
+    "/api/v1/me/exercises/{exerciseId}/development": {
+      "get": {
+        "operationId": "TrainingDevelopment_exercise",
+        "summary": "My heaviest set of one exercise, and the most times with each weight",
+        "tags": [
+          "my-training"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "exerciseId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExerciseDevelopment"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me/exercises/{exerciseId}/progress": {
       "get": {
         "operationId": "MyTraining_progress",
@@ -191221,6 +191589,299 @@
         "responses": {
           "204": {
             "description": "Done"
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/training/development": {
+      "delete": {
+        "operationId": "TrainingDevelopment_turnOff",
+        "summary": "Turn my own figures over time off: the choice is deleted, the workouts are not touched",
+        "tags": [
+          "my-training"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Done"
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "TrainingDevelopment_get",
+        "summary": "Whether I see my own figures over time, and for which forms (from 16)",
+        "tags": [
+          "my-training"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingDevelopment"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "TrainingDevelopment_turnOn",
+        "summary": "Turn my own figures over time on, agreeing to the text that was shown",
+        "tags": [
+          "my-training"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutTrainingDevelopmentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Done"
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/training/development/{form}": {
+      "get": {
+        "operationId": "TrainingDevelopment_form",
+        "summary": "My longest distance, shortest times and two years month by month in one form",
+        "tags": [
+          "my-training"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "run",
+                "walk",
+                "bike",
+                "ski",
+                "swim"
+              ]
+            },
+            "required": true,
+            "name": "form",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormDevelopment"
+                }
+              }
+            }
           },
           "400": {
             "description": "Invalid request",

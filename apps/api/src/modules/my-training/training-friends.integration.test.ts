@@ -736,6 +736,37 @@ describe("what a friend gets", () => {
     expect((await api(x.mate.id, "GET", `/friend-workouts/${x.own.id}`)).statusCode).toBe(404);
   });
 
+  it("has no splits, and nothing that says that there are any", async () => {
+    const x = await twoAdults();
+    const run = {
+      form: "run",
+      durationS: 2900,
+      startedAt: new Date().toISOString(),
+      timeZone: "Europe/Stockholm",
+    };
+    const answers: string[] = [];
+    for (const [distanceM, splits] of [
+      [8000, undefined],
+      [8001, [{ distanceM: 1234, durationS: 567 }]],
+    ] as const) {
+      await ok(x.adult.id, "POST", "/me/workouts", {
+        ...run,
+        distanceM,
+        clientId: uuidv7(),
+        ...(splits ? { splits } : {}),
+      });
+      const shown = (await feed(x.mate.id)).find((w) => w.distanceM === distanceM)!;
+      const view = await viewOf(x.mate.id, shown.id);
+      answers.push(
+        JSON.stringify([shown, view])
+          .replaceAll(shown.id, "ref")
+          .replaceAll(String(distanceM), "metres"),
+      );
+    }
+    expect(answers[1]).toBe(answers[0]);
+    expect(answers[1]).not.toMatch(/split|1234/);
+  });
+
   it("is chosen for all friends together, workout by workout or from that day", async () => {
     const x = await world();
     const me = x.adult.id;
