@@ -205,7 +205,8 @@ services:
       API_DOMAIN: ${API_DOMAIN:?set in .env}
       AUTH_DOMAIN: ${AUTH_DOMAIN:?set in .env}
       S3_DOMAIN: ${S3_DOMAIN:?set in .env}
-      # Other domains that lead to APP_DOMAIN (optional; Caddyfile.prod).
+      # Other domains that lead to APP_DOMAIN (optional; Caddyfile.prod), and
+      # the web app's address, also for the way back from the login pages.
       REDIRECT_DOMAINS: ${REDIRECT_DOMAINS:-http://redirect.invalid}
       REDIRECT_TARGET: ${PUBLIC_WEB_URL:?set in .env}
       # The app's update server (optional, P3.17).
@@ -222,6 +223,7 @@ services:
       ACME_DNS_API_TOKEN: ${ACME_DNS_API_TOKEN:-}
     volumes:
       - ./caddy/Caddyfile.prod:/etc/caddy/Caddyfile:ro
+      - ./caddy/away.html:/srv/away/away.html:ro
       - ./caddy/tls:/etc/caddy/tls:ro
     networks:
       backend:

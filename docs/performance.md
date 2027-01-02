@@ -691,7 +691,8 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
     is the post as it will be read, its pictures with the team's people to
     name for each, and the text editor; taking the pictures' forms away
     leaves 149.1 to 149.5 KB, so it takes the editor on a page of its own,
-    which changes how a post is written and is not decided.
+    which changes how a post is written and is not decided
+    ([#71](https://github.com/SweRavn/Laganda/issues/71)).
   - Every module of the web's build has a number, and the numbers have four
     digits (`shortModuleNumbers` in `next.config.ts`). Left to itself
     webpack goes over to five digits for all of them above 5,000 modules,

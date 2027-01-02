@@ -6,7 +6,7 @@ guides: member 72, administrator 20, treasurer 5
 screens: /me/second-factor, /me/sessions
 keywords: password, one-time code, authenticator, security key, log out, MFA, 2FA, passkey
 related: my-profile
-updated: 2026-12-30
+updated: 2027-01-02
 ---
 
 ## Add two-step verification {#second-factor}
@@ -27,4 +27,8 @@ Open “My profile” and choose “Where I am logged in”. If you do not recog
 
 ## Change your password {#password}
 
-Log out and start to log in again. Enter your email address and choose that you have forgotten your password. You get a code by email and choose a new password.
+Log out and start to log in again. Enter your email address and choose that you have forgotten your password. If the address belongs to an account you get an email with a code, and choose a new password. The code works once.
+
+## If the login is interrupted {#interrupted}
+
+You can go back in the browser, wait or close the page without losing anything. Just start again on the login page. If you open the link in the email in another browser your address is confirmed all the same: then go back and log in where you started.

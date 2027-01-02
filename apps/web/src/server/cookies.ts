@@ -33,9 +33,10 @@ export const csrfCookieOptions = { ...sessionCookieOptions, httpOnly: false } as
 
 /**
  * How long a login may take: a new account waits for its email, and for
- * whoever reads it (seconds; the cookie, and the flow in Valkey).
+ * whoever reads it, perhaps tomorrow (seconds; the cookie, and the flow in
+ * Valkey). After that one still gets in, but not to where one was going.
  */
-export const LOGIN_FLOW_SECONDS = 3600;
+export const LOGIN_FLOW_SECONDS = 24 * 3600;
 
 export const flowCookieOptions = { ...sessionCookieOptions, maxAge: LOGIN_FLOW_SECONDS } as const;
 

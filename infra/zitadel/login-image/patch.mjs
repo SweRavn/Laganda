@@ -3,12 +3,13 @@
 // copies locales/<lang>.json into apps/login/locales and lists the languages
 // in apps/login/src/lib/i18n.ts. Also shows our breached-password check's
 // refusal (ADR 0005), which upstream replaces with a general error, and says so
-// when the code of a new authenticator app is wrong. Fails if upstream's files
+// when the code of a new authenticator app is wrong, and puts our own pages for
+// errors, with a way on, in place of upstream's (pages/). Fails if upstream's files
 // no longer look as expected, so a new Zitadel version is checked rather than
 // built wrongly.
 // ${PRODUCT_NAME} in our texts becomes the product's name (ADR 0071).
 //   PRODUCT_NAME=Laganda node patch.mjs <zitadel source directory>
-import { copyFileSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -68,7 +69,9 @@ replaceOnce(
   `    return setUserPassword({ serviceConfig, userId, password: command.password, code: command.code });`,
   `    return setUserPassword({ serviceConfig, userId, password: command.password, code: command.code }).catch((error) => {
       if (${refused}) return { error: t("errors.breachedPassword") };
-      throw error;
+      // Used or too old, usually. Thrown, it was shown as the server wrote it.
+      console.error("Failed to set the password", { code: (error as { code?: unknown })?.code });
+      return { error: t("set.errors.couldNotSetPassword") };
     });`,
 );
 // Password change (the current password; only when the password must be changed).
@@ -97,6 +100,30 @@ replaceOnce(
 });`,
   `const lato = localFont({ src: "./figtree.woff2", weight: "300 900" });`,
 );
+
+// --- Our own pages for errors, and a way on from every page (ADR 0005) ------------------
+// Names that Next.js defines. Any other error page of upstream's inside the
+// login pages would be shown instead of ours: it becomes ours.
+const app = join(login, "src/app");
+const ownPages = join(here, "pages");
+for (const file of readdirSync(pages, { recursive: true, encoding: "utf8" })) {
+  if (/(^|\/)error\.tsx$/.test(file) && file !== "error.tsx")
+    writeFileSync(
+      join(pages, file),
+      `"use client";\nexport { default } from "${"../".repeat(file.split("/").length - 1)}error";\n`,
+    );
+}
+if (existsSync(join(pages, "template.tsx"))) throw new Error("upstream has a template.tsx now");
+writeFileSync(
+  join(pages, "start-again.ts"),
+  readFileSync(join(ownPages, "start-again.ts"), "utf8").replaceAll(
+    "${PRODUCT_NAME}",
+    () => product,
+  ),
+);
+for (const file of ["error.tsx", "template.tsx"])
+  copyFileSync(join(ownPages, file), join(pages, file));
+copyFileSync(join(ownPages, "global-error.tsx"), join(app, "global-error.tsx"));
 
 // --- A wrong code when adding an authenticator app -------------------------------------
 // Upstream throws in the server action: in production the page then shows a
@@ -134,7 +161,7 @@ if (!englishTexts.password.set?.errors?.couldNotSetPassword) {
   throw new Error("en.json: no password.set.errors");
 }
 englishTexts.password.set.errors.couldNotSetPassword =
-  "The password could not be saved. Check the code or choose another password. A password that has appeared in a known data breach is not accepted.";
+  "The password could not be saved. The code may be wrong, used or too old: send a new one, or log in if you have already chosen a password. A password that has appeared in a known data breach is not accepted.";
 if (!englishTexts.otp?.errors?.couldNotVerifyCode) throw new Error("en.json: no otp.errors");
 englishTexts.otp.errors.couldNotVerifyCode =
   "The code is not right. Wait for the next code in the app and try again. If that does not help, let the phone set its clock automatically.";

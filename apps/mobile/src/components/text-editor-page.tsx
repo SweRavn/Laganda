@@ -122,7 +122,9 @@ export function EditorPage({
       // The app gives the size of the texts, with the phone's own setting in it.
       textZoom={100}
       scrollEnabled={scrolls}
-      nestedScrollEnabled
+      // Android's web view then keeps every swipe that begins on it from the screen
+      // around it: only when it has something of its own to scroll.
+      nestedScrollEnabled={scrolls}
       overScrollMode="never"
       bounces={false}
       automaticallyAdjustContentInsets={false}

@@ -6,7 +6,7 @@ guides: member 72, administrator 20, treasurer 5
 screens: /me/second-factor, /me/sessions
 keywords: passord, engangskode, authenticator, sikkerhetsnøkkel, logge ut, MFA, 2FA, passkey, tilgangsnøkkel
 related: my-profile
-updated: 2026-12-30
+updated: 2027-01-02
 ---
 
 ## Legg til totrinnsbekreftelse {#second-factor}
@@ -27,4 +27,8 @@ Legg gjerne til begge, så har du en i reserve.
 
 ## Bytt passord {#password}
 
-Logg ut og begynn å logge inn igjen. Skriv e-postadressen din og velg at du har glemt passordet. Du får en kode på e-post og velger et nytt passord.
+Logg ut og begynn å logge inn igjen. Skriv e-postadressen din og velg at du har glemt passordet. Hvis adressen hører til en konto, får du en e-post med en kode, og velger et nytt passord. Koden virker én gang.
+
+## Hvis innloggingen avbrytes {#interrupted}
+
+Du kan gå tilbake i nettleseren, vente eller lukke siden uten at noe går tapt. Bare begynn på nytt på innloggingssiden. Åpner du lenken i e-posten i en annen nettleser, bekreftes adressen din likevel: gå så tilbake og logg inn der du begynte.

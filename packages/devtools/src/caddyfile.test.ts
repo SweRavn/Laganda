@@ -2,6 +2,7 @@
 // The API's internal addresses (/internal/*, called by Zitadel) are never
 // served on its public host. Caddy runs every `handle` before a `respond`
 // that stands alone, so beside a `handle` such a rule blocks nothing.
+// Also the ways on from the login pages (ADR 0005).
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -30,6 +31,37 @@ describe.each([
   });
 });
 
+describe.each([
+  ["Caddyfile.dev", "{$PUBLIC_WEB_URL}", "compose.dev.yml"],
+  ["Caddyfile.prod", "{$REDIRECT_TARGET}", "compose.prod.yml"],
+])("the login pages in %s", (file, web, compose) => {
+  const rules = site(file, "{$AUTH_DOMAIN}");
+
+  it("lead on to the web app where they end in an error or in nothing", () => {
+    expect(rules).toContain(`\timport login_ways_on ${web}\n`);
+    expect(rules).toContain(`redir ${web}/auth/login/again?from=lost 303`);
+    // Before the rule that hands everything to the login UI.
+    expect(rules.indexOf("handle @login_page {")).toBeLessThan(
+      rules.indexOf("handle /ui/v2/login* {"),
+    );
+    const ways = site(file, "(login_ways_on)");
+    expect(ways).toContain("handle /ui/v2/login/again {");
+    expect(ways).toContain("handle /ui/v2/login/verify/success {");
+    expect(ways).toContain("not path /ui/v2/login/_next/*");
+  });
+
+  it("have our own page for when nothing answers", () => {
+    expect(rules).toContain("\timport away\n");
+    const services = readFileSync(join(dockerDir, compose), "utf8");
+    expect(services).toContain("./caddy/away.html:/srv/away/away.html:ro");
+    expect(services).toContain(`${web.slice(2, -1)}:`);
+    const page = readFileSync(join(dockerDir, "caddy/away.html"), "utf8");
+    for (const lang of ["sv", "nb", "en"]) expect(page).toContain(`<section lang="${lang}">`);
+    // Nothing that would have to be fetched, and nobody's name.
+    expect(page).not.toMatch(/src=|url\(|href="[^"]/);
+  });
+});
+
 describe.each(["Caddyfile.dev", "Caddyfile.prod"])("the log of %s", (file) => {
   const text = readFileSync(join(dockerDir, "caddy", file), "utf8");
   const [, pattern = "", to = ""] = /request>uri regexp "([^"]+)" "([^"]+)"/.exec(text) ?? [];
@@ -49,6 +81,8 @@ describe.each(["Caddyfile.dev", "Caddyfile.prod"])("the log of %s", (file) => {
     expect(logged("/match-move/secret/send")).toBe("/match-move/-");
     expect(logged("/api/v1/public/match-moves/secret")).not.toContain("secret");
     expect(logged("/maps/files/14/3.pbf")).toBe("/maps/files/-");
+    expect(logged("/ui/v2/login/verify?code=secret&userId=1")).toBe("/ui/v2/login/verify?-");
+    expect(logged("/auth/callback?code=secret&state=1")).toBe("/auth/callback?-");
     expect(logged("/api/v1/me?x=1")).toBe("/api/v1/me?x=1");
   });
 });
