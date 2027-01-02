@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Starts the real login: authorization code + PKCE with Zitadel. The flow
 // (verifier, nonce, return path, invitation) waits in Valkey under the state,
-// and a cookie binds it to this browser.
+// and a cookie binds it to this browser (login-flow.ts).
 
 import { localeOf, negotiateLocale } from "@laganda/i18n";
 import { type NextRequest, NextResponse } from "next/server";
@@ -9,6 +9,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { oidcConfigured, webConfig } from "../../../../server/config.ts";
 import { FLOW_COOKIE, flowCookieOptions, LOGIN_FLOW_SECONDS } from "../../../../server/cookies.ts";
 import { redirectTo } from "../../../../server/http.ts";
+import { flowKey, type LoginFlow, loginPagePath, withFlow } from "../../../../server/login-flow.ts";
 import { client, oidcClient, redirectUri, scopes } from "../../../../server/oidc.ts";
 import { allowAuthRequest, clientIp } from "../../../../server/rate-limit.ts";
 import { safeReturnTo } from "../../../../server/return-to.ts";
@@ -16,29 +17,32 @@ import { isValkeyUnavailable, UNAVAILABLE_PATH, valkey } from "../../../../serve
 
 export const dynamic = "force-dynamic";
 
-export interface LoginFlow {
-  verifier: string;
-  nonce: string;
-  returnTo: string;
-  invitation: string | null;
-}
-
-export const flowKey = (state: string) => `bff:auth-flow:${state}`;
-
 export async function GET(request: NextRequest): Promise<NextResponse> {
   const config = webConfig();
-  if (!oidcConfigured(config)) return redirectTo("/login?error=not_configured");
-  if (!(await allowAuthRequest(clientIp(request.headers), config.AUTH_RATE_LIMIT_MAX))) {
-    return redirectTo("/login?error=rate_limited");
-  }
   const params = request.nextUrl.searchParams;
+  const going = {
+    returnTo: safeReturnTo(params.get("returnTo")),
+    invitation: params.get("invitation")?.slice(0, 200) ?? null,
+  };
+  const failed = (error: string) => redirectTo(loginPagePath({ error }, going));
+  if (!oidcConfigured(config)) return failed("not_configured");
+  if (!(await allowAuthRequest(clientIp(request.headers), config.AUTH_RATE_LIMIT_MAX)))
+    return failed("rate_limited");
+  let oidc;
+  try {
+    oidc = await oidcClient(config);
+  } catch (error) {
+    // Zitadel does not answer (it is asked once, when this server has started).
+    console.warn(`login: no answer from the identity provider (${(error as Error).name})`);
+    return failed("unavailable");
+  }
   const verifier = client.randomPKCECodeVerifier();
   const state = client.randomState();
   const flow: LoginFlow = {
     verifier,
     nonce: client.randomNonce(),
-    returnTo: safeReturnTo(params.get("returnTo")),
-    invitation: params.get("invitation")?.slice(0, 200) ?? null,
+    ...going,
+    ...(params.get("again") === "1" ? { again: true } : {}),
   };
   try {
     await valkey().set(flowKey(state), JSON.stringify(flow), "EX", LOGIN_FLOW_SECONDS);
@@ -47,7 +51,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     return redirectTo(`${UNAVAILABLE_PATH}?returnTo=/login`);
   }
 
-  const url = client.buildAuthorizationUrl(await oidcClient(config), {
+  const url = client.buildAuthorizationUrl(oidc, {
     redirect_uri: redirectUri(config),
     scope: scopes(config),
     code_challenge: await client.calculatePKCECodeChallenge(verifier),
@@ -71,6 +75,10 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
           : {}),
   });
   const response = NextResponse.redirect(url.toString(), 303);
-  response.cookies.set(FLOW_COOKIE, state, flowCookieOptions);
+  response.cookies.set(
+    FLOW_COOKIE,
+    withFlow(request.cookies.get(FLOW_COOKIE)?.value, state),
+    flowCookieOptions,
+  );
   return response;
 }

@@ -12,6 +12,7 @@ import {
   isPublicFormPath,
   isPublicPagePath,
   isPublicTrainingPath,
+  isSitePreviewPath,
   PATH_HEADER,
   PUBLIC_PAGE_HEADER,
 } from "./server/public-path.ts";
@@ -121,6 +122,7 @@ export function proxy(request: NextRequest): NextResponse {
     imageSources: storageOrigins(),
     mediaSources: storageOrigins(),
     map: hasMap(request.nextUrl.pathname),
+    framedBySelf: isSitePreviewPath(request.nextUrl.pathname),
   });
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("content-security-policy", csp);

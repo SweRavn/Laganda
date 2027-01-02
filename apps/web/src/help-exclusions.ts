@@ -8,6 +8,8 @@ export const HELP_EXCLUSIONS: Record<string, string> = {
   "/training/*": "read without an account: the page says itself what it is",
   "/training": "read without an account: the page says itself what it is",
   "/c/*": "a club's public pages (P3.11): for visitors, the same for everyone",
+  "/clubs/[clubId]/public-site/preview":
+    "the club's public page as it will be, in a frame inside its settings, which have the help",
   // The console's older pages; its newer ones have their help (P3.26).
   "/ops/billing/*": "for operators, whose documentation is docs/operations",
   "/ops/club-types/*": "for operators, whose documentation is docs/operations",

@@ -1,8 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
 
-import { hasMap, sendsToStorage } from "../proxy.ts";
-import { contentSecurityPolicy, newNonce, SECURITY_HEADERS } from "./security-headers.ts";
+import nextConfig from "../../next.config.ts";
+import { hasMap, proxy, sendsToStorage } from "../proxy.ts";
+import { isSitePreviewPath, SITE_PREVIEW_SOURCE, sitePreviewPath } from "./public-path.ts";
+import {
+  contentSecurityPolicy,
+  FRAMED_HEADERS,
+  newNonce,
+  SECURITY_HEADERS,
+} from "./security-headers.ts";
 
 const directives = (policy: string) =>
   new Map(
@@ -98,6 +106,46 @@ describe("content security policy", () => {
     expect(production.get("base-uri")).toEqual(["'none'"]);
     expect(production.get("form-action")).toEqual(["'self'", "https://auth.example"]);
     expect(production.get("require-trusted-types-for")).toEqual(["'script'"]);
+  });
+
+  it("lets this site alone frame the preview of a club's public page, and nothing else", async () => {
+    const id = "0199a000-0000-7000-8001-000000000001";
+    const framed = directives(
+      contentSecurityPolicy({ nonce, development: false, formActions: [], framedBySelf: true }),
+    );
+    expect(framed.get("frame-ancestors")).toEqual(["'self'"]);
+    framed.set("frame-ancestors", ["'none'"]);
+    expect(framed).toEqual(
+      directives(contentSecurityPolicy({ nonce, development: false, formActions: [] })),
+    );
+
+    expect(isSitePreviewPath(sitePreviewPath(id))).toBe(true);
+    for (const path of [
+      `/clubs/${id}/public-site`,
+      `/clubs/${id}/public-site/content`,
+      `/clubs/${id}/public-site/preview/more`,
+      `/clubs/anything/public-site/preview`,
+      `/c/${id}/public-site/preview`,
+      "/",
+    ])
+      expect(isSitePreviewPath(path), path).toBe(false);
+    const policyOf = (path: string) =>
+      proxy(new NextRequest(`https://laganda.example${path}`)).headers.get(
+        "content-security-policy",
+      );
+    expect(policyOf(sitePreviewPath(id))).toContain("frame-ancestors 'self'");
+    expect(policyOf(`/clubs/${id}/public-site`)).toContain("frame-ancestors 'none'");
+
+    // The older header says the same, for that page only; the last rule that matches decides.
+    const rules = await (await nextConfig("phase-production-server")).headers!();
+    expect(rules.map((r) => r.source)).toEqual(["/:path*", SITE_PREVIEW_SOURCE]);
+    const frameOptions = (headers: readonly { key: string; value: string }[]) =>
+      headers.filter((h) => h.key === "X-Frame-Options").map((h) => h.value);
+    expect(frameOptions(rules[0]!.headers)).toEqual(["DENY"]);
+    expect(frameOptions(rules[1]!.headers)).toEqual(["SAMEORIGIN"]);
+    expect(FRAMED_HEADERS.filter((h) => h.key !== "X-Frame-Options")).toEqual(
+      SECURITY_HEADERS.filter((h) => h.key !== "X-Frame-Options"),
+    );
   });
 
   it("lets the text editor read what is pasted on signed-in pages only (ADR 0088)", () => {

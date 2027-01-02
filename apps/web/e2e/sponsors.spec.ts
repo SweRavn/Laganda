@@ -32,6 +32,13 @@ async function names(page: Page): Promise<string[]> {
     .getByTestId(/^(public-)?sponsor$/)
     .evaluateAll((items) => items.map((i) => i.querySelector("img")?.alt ?? i.textContent.trim()));
 }
+/** The same with the page read again: it waits 0.4 s for its sponsors, and then goes on without. */
+async function namesAgain(page: Page): Promise<string[]> {
+  const found = await names(page);
+  if (found.length > 0) return found;
+  await page.reload();
+  return names(page);
+}
 const day = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
 
 test("a new sponsor is on the pages the agreement says, until it ends", async ({ browser }) => {
@@ -65,9 +72,9 @@ test("a new sponsor is on the pages the agreement says, until it ends", async ({
   await expect(page.getByTestId("agreement")).toHaveCount(1);
 
   await page.goto(CLUB);
-  await expect.poll(() => names(page)).toContain(NAME);
+  await expect.poll(() => namesAgain(page)).toContain(NAME);
   await page.goto("/c/strandvikens-vk");
-  await expect.poll(() => names(page)).toContain(NAME);
+  await expect.poll(() => namesAgain(page)).toContain(NAME);
 
   await page.goto(sponsorPath);
   await page.getByTestId("agreement-edit").click();
@@ -86,7 +93,7 @@ test("adults see a team's sponsors, last and quietly; a child none", async ({ br
   const asked = new Set<string>();
   erik.on("request", (r) => asked.add(new URL(r.url()).hostname));
   await erik.goto(`/groups/${GROUPS.svkF2017}`);
-  await expect.poll(() => names(erik)).toEqual(["Strandvikens Bygg", "Bageri Hamnen"]);
+  await expect.poll(() => namesAgain(erik)).toEqual(["Strandvikens Bygg", "Bageri Hamnen"]);
   const row = erik.getByTestId("sponsors");
   await row.scrollIntoViewIfNeeded();
   const logos = row.locator("img");
@@ -108,9 +115,9 @@ test("adults see a team's sponsors, last and quietly; a child none", async ({ br
   expect([...asked].filter((host) => host.endsWith(".example"))).toEqual([]);
   // The gambling company is for adults on the club's page only.
   await erik.goto(CLUB);
-  await expect.poll(() => names(erik)).toEqual(["Strandvikens Bygg", "Lyckosjuan Spel"]);
+  await expect.poll(() => namesAgain(erik)).toEqual(["Strandvikens Bygg", "Lyckosjuan Spel"]);
   await erik.goto("/c/strandvikens-vk");
-  await expect.poll(() => names(erik)).toEqual(["Strandvikens Bygg", "Bageri Hamnen"]);
+  await expect.poll(() => namesAgain(erik)).toEqual(["Strandvikens Bygg", "Bageri Hamnen"]);
   await erik.context().close();
 
   const oskar = await as(browser, PERSONAS.oskar, "/");
@@ -122,7 +129,7 @@ test("adults see a team's sponsors, last and quietly; a child none", async ({ br
 
 test("an adult who views as a child is shown what the child is", async ({ browser }) => {
   const page = await as(browser, PERSONAS.anna, CLUB);
-  await expect.poll(() => names(page)).not.toEqual([]);
+  await expect.poll(() => namesAgain(page)).not.toEqual([]);
   const oskar = page.getByRole("menuitem", { name: PERSONAS.oskar.name }).first();
   await expect(async () => {
     if (!(await oskar.isVisible())) await page.getByTestId("viewing-as").click();

@@ -11,21 +11,44 @@
       "username": "Email",
       "usernameOrPhoneNumber": "Email or phone number",
       "usernameOrEmail": "Email"
+    },
+    "errors": {
+      "internalError": "Something on our side is not answering right now. Wait a moment and try again.",
+      "couldNotCreateSession": "It was not possible to log you in right now. Wait a moment and try again.",
+      "userNotActive": "This account cannot be used to log in. Contact whoever runs the server."
     }
   },
   "password": {
     "verify": {
       "resetPassword": "Forgot your password?",
       "info": {
-        "passwordResetSent": "We have sent you an email with a code to choose a new password."
+        "passwordResetSent": "If the address belongs to an account, we have sent it a code for choosing a new password. Look in the spam folder too."
+      },
+      "errors": {
+        "couldNotVerifyPassword": "It was not possible to check the password right now. Wait a moment and try again.",
+        "couldNotResetPassword": "It was not possible to send a code right now. Wait a moment and try again."
       }
+    },
+    "set": {
+      "codeSent": "If the address belongs to an account, we have sent it a code. Look in the spam folder too."
+    },
+    "errors": {
+      "failedToAuthenticateNoLimit": "Wrong email address or password. Try again, or choose a new password. After many attempts the account is locked, and then whoever runs the server has to unlock it.",
+      "accountLockedContactAdmin": " Contact whoever runs the server to unlock the account.",
+      "couldNotLoadSession": "The login has ended or expired. Start the login again.",
+      "sessionNotValid": "The login is no longer valid. Start the login again.",
+      "failedPrecondition": "That did not work. The code may have been used or be too old. Start the login again."
     }
   },
   "register": {
     "title": "Create your ${PRODUCT_NAME} account",
-    "description": "Enter your name and email address. We will send a code to confirm the address.",
+    "description": "We will send a code to confirm your email address.",
     "labels": {
       "email": "Email"
+    },
+    "errors": {
+      "couldNotCreateUser": "The account could not be created. Do you perhaps already have an account with that address? Then log in, or choose “Forgot your password?” when you log in.",
+      "couldNotCreateSession": "Your account has been created, but it was not possible to log you in right now. Start the login again."
     }
   },
   "device": {
@@ -34,6 +57,40 @@
     }
   },
   "error": {
-    "unknownContext": "We don't know who you are yet. Enter your email address first."
+    "unknownContext": "The login has ended or expired. Start the login again. An account you have created is still there.",
+    "sessionExpired": "The login has expired. Start the login again.",
+    "sessionResolution": {
+      "cookieInvalid": "The login is no longer valid. Start the login again."
+    },
+    "couldNotContinueSession": "It was not possible to continue. Start the login again."
+  },
+  "passkey": {
+    "verify": {
+      "errors": {
+        "couldNotFindSession": "The login has ended or expired. Start the login again."
+      }
+    },
+    "set": {
+      "errors": {
+        "registrationFailed": "The passkey could not be added. Your browser or device may not support passkeys. Try again, use another browser, or start again and choose a password."
+      }
+    }
+  },
+  "verify": {
+    "successDescription": "Go back to what you were doing and log in.",
+    "verify": {
+      "description": "Enter the code from the email we sent. Look in the spam folder too.",
+      "codeSent": "A new code has been sent to your email address. The previous one no longer works."
+    },
+    "errors": {
+      "couldNotVerifyEmail": "The code is wrong or no longer valid. If you have already confirmed the address, start the login again. Otherwise, send the code again.",
+      "couldNotCreateSession": "It was not possible to log you in right now. Start the login again.",
+      "couldNotResendEmail": "It was not possible to send the email right now. Wait a moment and try again."
+    }
+  },
+  "otp": {
+    "errors": {
+      "couldNotGetSession": "The login has ended or expired. Start the login again."
+    }
   }
 }

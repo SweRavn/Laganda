@@ -4,7 +4,7 @@ title: Så fungerar föreningens öppna webbplats
 summary: Slå på sidan, välj vad som syns, visa bara namn på dem som har sagt ja och ta bort någon.
 guides: administrator 60, leader 80
 permissions: club.public_pages.manage, group.public_page.manage
-screens: /clubs/[clubId]/public-site, /groups/[groupId]/public-page
+screens: /clubs/[clubId]/public-site, /clubs/[clubId]/public-site/content, /clubs/[clubId]/public-site/teams, /clubs/[clubId]/public-site/contacts, /groups/[groupId]/public-page
 keywords: hemsida, webbsida, publik, trupp, logotyp, samtycke, ta bort namn
 related: club-look, write-for-website, protected-identity, roles
 updated: 2027-01-02
@@ -17,8 +17,8 @@ Webbplatsen kan läsas av alla på internet, utan inloggning. Den är avstängd 
 Du behöver behörigheten ”Hantera föreningens webbsida”.
 
 1. Öppna ”Administration” och sedan ”Webbplats”.
-2. Välj utseende. Färger och logotyp är [föreningens egna](help:club-look). Skriv några rader under ”Om föreningen”.
-3. Titta på ”Så här ser sidan ut”. Där är startsidan som andra kommer att se den.
+2. Välj utseende. Färger och logotyp är [föreningens egna](help:club-look). Skriv några rader under ”Om föreningen”, på fliken ”Innehåll”.
+3. Titta på ”Så här ser sidan ut”. Där är startsidan som andra kommer att se den, med det du just har valt.
 4. Välj ”Visa sidan för alla”.
 
 Texten kan ha rubriker, listor, länkar och bilder. Bilderna väljer du bland dem i föreningens publicerade nyheter, för där står det vilka som syns. Tar någon på en bild tillbaka sitt ja försvinner den också här.
@@ -27,16 +27,16 @@ Med ”Stäng sidan” försvinner den genast. Kommer du till en sida som inte f
 
 ## Vad visas? {#shown}
 
-Sidan fylls på med det som redan finns i {product}. Under ”Innehåll” väljer du delar och ordning. Från början visas texten om föreningen, lagen och kontakterna. Evenemang, lediga platser och dokument lägger du till där. Tomma delar syns inte.
+Sidan fylls på med det som redan finns i {product}. På fliken ”Innehåll” väljer du delar och ordning. Från början visas texten om föreningen, lagen och kontakterna. Evenemang, lediga platser och dokument lägger du till där. Tomma delar syns inte.
 
-- **Lag och grupper** visas om du inte väljer bort dem under ”Lag på sidan”.
+- **Lag och grupper** visas om du inte väljer bort dem under ”Lag på sidan”, på fliken ”Lagens sidor”.
 - **Evenemang** visas bara om någon har valt ”Visas” på evenemangets sida.
 - **Dokument** visas bara om de är till för ”Alla (publik, även utan inloggning)”.
 - **Nyheter** är det du och lagen skriver. [Så skriver du för webbplatsen](help:write-for-website).
-- **Kontakter** lägger du in själv. Skriv föreningens adress, inte någons privata.
+- **Kontakter** lägger du in själv, på fliken ”Kontakter”. Skriv föreningens adress, inte någons privata.
 - **Sponsorer** visas sist, om avtalet säger det. [Så lägger du in sponsorer](help:sponsors).
 
-Under ”Lagens sidor” väljer du vad lagen får visa. Sedan bestämmer varje lag själv.
+På fliken ”Lagens sidor” väljer du också vad lagen får visa. Sedan bestämmer varje lag själv.
 
 ## Vems namn visas? {#people}
 

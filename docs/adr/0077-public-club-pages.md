@@ -494,3 +494,48 @@ and let children's teams show results and reports without squads.
   first published, also inside the club.
 - Whoever is in the club reads the public posts in the club's blog too, with
   the pictures the public page would show.
+
+## Amendment (2027-01-02): the settings in parts, the preview in a frame
+
+"Webbplats" was one page with every setting and, beside them, the home page as
+it will be. It weighed 153.8 KB of JavaScript (limit 150) and 15.5 KB of style
+sheets (limit 15.0). Measured on the production build, the preview was 2.3 KB
+of it (the page's data for the browser repeats everything the server renders)
+and the 0.5 KB of styles (the public page's colours as a sheet of their own);
+the rest was the settings themselves, in a frame of 143.8 KB that every member
+page has.
+
+- _Four parts with a tab each_ (`components/sections.ts`): "Webbplats" (on and
+  off, the decision to ask for names, the look, who reads posts first, search
+  engines), "Innehåll" (the text and the order of the parts), "Lagens sidor"
+  (what teams may show, squads, which teams) and "Kontakter". The two last ones
+  grow with the club's teams and roles, and no longer make the first heavier.
+  The forms and their actions are as before; an action comes back to the part
+  it was sent from.
+- _The preview is a page of its own_,
+  `/clubs/<id>/public-site/preview`, that the settings' layout shows in a frame
+  beside every part. The browser fetches it when it is looked at
+  (`loading="lazy"`: on a phone it is below the settings), and again when a
+  choice that it shows has been changed: the frame's address carries a checksum
+  of those choices (`server/public-preview.ts`), and a changed address is a new
+  frame, never a step for the back button. Without JavaScript the form's own
+  reload brings it. It is narrow where the column is narrow, so a wide screen
+  shows the page roughly as a phone does.
+- _Who can open it:_ only who manages the club's page (the page asks for
+  `club.public_pages.manage`, and the API for the preview does too); without a
+  session it leads to the login. It is `noindex, nofollow`, in no site map and
+  linked from nowhere.
+- _Framing:_ every page forbids being framed (`frame-ancestors 'none'`,
+  `X-Frame-Options: DENY`). This one address alone says `'self'` and
+  `SAMEORIGIN` (`server/security-headers.ts`, `next.config.ts`, `proxy.ts`):
+  only this site's own pages can show it, its content is `inert`, and it has no
+  form. The root layout leaves out the footer, the skip link and the forms'
+  script for it, as for a public page, but the session is read (it is not under
+  `/c/`).
+- _Its style sheet_ is the member pages' (`globals.css`), as when the preview
+  was inside the settings: a third kind of page with the public sheet would
+  need the build's sheet handling to know of it, for a page nobody measures.
+- _Not chosen:_ parts of the page fetched when a section is opened (nothing in
+  the app works so, and without JavaScript a closed section has to be there
+  already); the preview behind a button (one more tap for what the page is
+  about).

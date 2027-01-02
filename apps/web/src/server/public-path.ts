@@ -25,3 +25,14 @@ export const publicPath = (slug: string, page = ""): string =>
 
 /** An address within the club's pages ("teams/f2017"). */
 export type PublicLinks = (page?: string, query?: Record<string, string>) => string;
+
+/**
+ * The club's page as it will be, for those who set it up: a page of its own
+ * that the settings show in a frame, so that they do not carry it (ADR 0077).
+ * The only page that may be framed, and only by this site (security-headers.ts).
+ */
+export const sitePreviewPath = (clubId: string): string => `/clubs/${clubId}/public-site/preview`;
+export const isSitePreviewPath = (pathname: string): boolean =>
+  /^\/clubs\/[0-9a-f-]{36}\/public-site\/preview$/.test(pathname);
+/** The same as a pattern for next.config.ts, which gives it other headers. */
+export const SITE_PREVIEW_SOURCE = "/clubs/:clubId/public-site/preview";

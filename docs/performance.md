@@ -675,6 +675,24 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
     last 3 KB are [#64](https://github.com/SweRavn/Laganda/issues/64).
     The club's mark in the header is a picture with an address
     (`/club-look/<variant>-<colour>.svg`), not a drawing in every page.
+    A member page's frame alone (the menu, the search, the forms' code, the
+    404 and 403 that Next.js sends along) is 143.8 KB for an administrator
+    (2027-01-02), so a page has about 6 KB of its own: its client components
+    and, twice, what the server renders (once as HTML, which is not counted,
+    and once as data for React). A page that shows much is therefore divided
+    into parts with a tab each rather than trimmed. The settings of a club's
+    public page were 153.8 KB with the whole page as a preview in them; they
+    are four parts of 145.7 to 147.3 KB, and the preview is a page of its own
+    in a frame, fetched when it is looked at (ADR 0077, amendment of
+    2027-01-02). CI measures all four, and the page where a published post is
+    changed, for a club's news without pictures (149.0 KB). A team's post
+    is 149.9 KB on that page, and 150.5 to 151.2 KB with one or two
+    pictures: over the budget, and CI does not measure those yet. The page
+    is the post as it will be read, its pictures with the team's people to
+    name for each, and the text editor; taking the pictures' forms away
+    leaves 149.1 to 149.5 KB, so it takes the editor on a page of its own,
+    which changes how a post is written and is not decided
+    ([#71](https://github.com/SweRavn/Laganda/issues/71)).
   - Every module of the web's build has a number, and the numbers have four
     digits (`shortModuleNumbers` in `next.config.ts`). Left to itself
     webpack goes over to five digits for all of them above 5,000 modules,

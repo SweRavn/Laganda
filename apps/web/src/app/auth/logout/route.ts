@@ -11,16 +11,25 @@ import {
   clearSessionCookies,
   formText,
   problem,
+  redirectTo,
   siteOrigin,
   siteUrl,
 } from "../../../server/http.ts";
+import { loginPagePath } from "../../../server/login-flow.ts";
 import { client, oidcClient } from "../../../server/oidc.ts";
 import { endSession, loadSession } from "../../../server/sessions.ts";
+import { isValkeyUnavailable, UNAVAILABLE_PATH } from "../../../server/valkey.ts";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
-  const session = await loadSession(request.cookies.get(SESSION_COOKIE)?.value);
+  let session;
+  try {
+    session = await loadSession(request.cookies.get(SESSION_COOKIE)?.value);
+  } catch (error) {
+    if (!isValkeyUnavailable(error)) throw error;
+    return redirectTo(UNAVAILABLE_PATH);
+  }
   const form = await request.formData();
   if (
     session &&
@@ -33,7 +42,11 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       session: session.record.csrf,
     })
   ) {
-    return problem("forbidden", "csrf");
+    // A page from before the last login, in another tab: said on our login page,
+    // with the way on. Another site gets a plain refusal.
+    return request.headers.get("origin") === siteOrigin()
+      ? redirectTo(loginPagePath({ error: "logout" }))
+      : problem("forbidden", "csrf");
   }
 
   let target = siteUrl("/");

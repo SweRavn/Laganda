@@ -260,7 +260,10 @@ test("the text about the club has pictures of its published posts only", async (
   page,
   browser,
 }) => {
-  await loginAs(page, PERSONAS.anna, { returnTo: `/clubs/${CLUBS.svk}/public-site`, mfa: true });
+  await loginAs(page, PERSONAS.anna, {
+    returnTo: `/clubs/${CLUBS.svk}/public-site/content`,
+    mfa: true,
+  });
   const about = editor(page.getByTestId("editor-about"));
   const before = await about.stored.inputValue();
   await about.stored.click();

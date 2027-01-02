@@ -5,7 +5,8 @@
 # PRODUCT_NAME, ADR 0071) and the languages
 # added to its list (patch.mjs). patch.mjs also shows two refusals upstream
 # hides: a breached password, and a wrong code when an authenticator app is
-# added, and sets the pages in our typeface (fonts/, docs/graphic-profile.md)
+# added, puts our own error pages with a way on in place of upstream's (pages/),
+# and sets the pages in our typeface (fonts/, docs/graphic-profile.md)
 # instead of one fetched from Google. Everything else is upstream's build and
 # runtime image (apps/login/Dockerfile). Built and pushed by
 # .github/workflows/login-image.yml; compose.yml pins the result.
@@ -30,6 +31,7 @@ RUN git clone --quiet --filter=blob:none --no-checkout --depth 1 --branch "$ZITA
 
 COPY locales/ /overlay/locales/
 COPY fonts/ /overlay/fonts/
+COPY pages/ /overlay/pages/
 COPY patch.mjs /overlay/
 ARG PRODUCT_NAME=Laganda
 RUN PRODUCT_NAME="$PRODUCT_NAME" node /overlay/patch.mjs /src

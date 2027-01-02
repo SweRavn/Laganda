@@ -37,7 +37,7 @@
       "loginName": "Fältet måste fyllas i"
     },
     "errors": {
-      "internalError": "Ett internt fel inträffade",
+      "internalError": "Något hos oss svarar inte just nu. Vänta en liten stund och försök igen.",
       "couldNotGetLoginSettings": "Kunde inte hämta inloggningsinställningarna",
       "couldNotSearchUsers": "Kunde inte söka efter användare",
       "couldNotGetDomain": "Kunde inte hämta domänen",
@@ -45,12 +45,12 @@
       "couldNotStartIDPFlow": "Kunde inte starta inloggningen hos identitetsleverantören",
       "moreThanOneUserFound": "Fler än en användare hittades. Ange en entydig uppgift.",
       "userNotFound": "Användaren finns inte",
-      "couldNotCreateSession": "Kunde inte skapa en session för användaren",
+      "couldNotCreateSession": "Det gick inte att logga in just nu. Vänta en liten stund och försök igen.",
       "initialUserNotSupported": "Den initiala användaren stöds inte",
-      "localAuthenticationNotAllowed": "Inloggning med lösenord är inte tillåten. Kontakta administratören.",
-      "passkeysNotAllowed": "Nycklar (passkeys) är inte tillåtna. Kontakta administratören.",
+      "localAuthenticationNotAllowed": "Inloggning med lösenord är inte tillåten. Kontakta den som driver servern.",
+      "passkeysNotAllowed": "Nycklar (passkeys) är inte tillåtna. Kontakta den som driver servern.",
       "couldNotFindIdentityProvider": "Kunde inte hitta identitetsleverantören.",
-      "userNotActive": "Användaren är inte aktiv. Kontakta administratören."
+      "userNotActive": "Det går inte att logga in på kontot. Kontakta den som driver servern."
     }
   },
   "zitadel": {
@@ -73,17 +73,17 @@
         "password": "Fältet måste fyllas i"
       },
       "errors": {
-        "couldNotVerifyPassword": "Kunde inte kontrollera lösenordet",
-        "couldNotResetPassword": "Kunde inte återställa lösenordet"
+        "couldNotVerifyPassword": "Det gick inte att kontrollera lösenordet just nu. Vänta en liten stund och försök igen.",
+        "couldNotResetPassword": "Det gick inte att skicka en kod just nu. Vänta en liten stund och försök igen."
       },
       "info": {
-        "passwordResetSent": "Vi har skickat ett e-postmeddelande med en kod för att välja ett nytt lösenord."
+        "passwordResetSent": "Om adressen hör till ett konto har vi skickat en kod till den för att välja ett nytt lösenord. Titta också i skräpposten."
       }
     },
     "set": {
       "title": "Välj lösenord",
       "description": "Välj ett lösenord för ditt konto",
-      "codeSent": "En ny kod har skickats till din e-postadress.",
+      "codeSent": "Om adressen hör till ett konto har vi skickat en kod till den. Titta också i skräpposten.",
       "noCodeReceived": "Har du inte fått någon kod?",
       "resend": "Skicka koden igen",
       "submit": "Fortsätt",
@@ -98,7 +98,7 @@
         "confirmPassword": "Fältet måste fyllas i"
       },
       "errors": {
-        "couldNotSetPassword": "Lösenordet kunde inte sparas. Kontrollera koden eller välj ett annat lösenord. Ett lösenord som har förekommit i en känd dataläcka godtas inte.",
+        "couldNotSetPassword": "Lösenordet kunde inte sparas. Koden kan vara fel, använd eller för gammal: skicka en ny, eller logga in om du redan har valt lösenord. Ett lösenord som har förekommit i en känd dataläcka godtas inte.",
         "couldNotResetPassword": "Kunde inte återställa lösenordet",
         "couldNotVerifyPassword": "Kunde inte kontrollera lösenordet"
       }
@@ -136,24 +136,24 @@
     "errors": {
       "noHostFound": "Ingen värd hittades",
       "couldNotSendResetLink": "Kunde inte skicka länken för att återställa lösenordet",
-      "couldNotCreateSessionForUser": "Kunde inte skapa en session för användaren",
+      "couldNotCreateSessionForUser": "Det gick inte att logga in just nu. Börja om inloggningen.",
       "couldNotVerifyPassword": "Kunde inte kontrollera lösenordet",
       "failedToAuthenticate": "Inloggningen misslyckades. Du har använt {failedAttempts} av {maxPasswordAttempts} försök.{lockoutMessage}",
-      "failedToAuthenticateNoLimit": "Inloggningen misslyckades.",
-      "accountLockedContactAdmin": " Kontakta administratören för att låsa upp kontot.",
+      "failedToAuthenticateNoLimit": "Fel e-postadress eller lösenord. Försök igen, eller välj ett nytt lösenord. Efter många försök låses kontot, och då behöver den som driver servern låsa upp det.",
+      "accountLockedContactAdmin": " Kontakta den som driver servern för att låsa upp kontot.",
       "userNotFound": "Användaren finns inte",
       "initialUserNotSupported": "Den initiala användaren stöds inte",
       "userInitialStateNotSupported": "Användarens ursprungliga läge stöds inte",
       "codeOrVerificationRequired": "Du behöver ange en kod eller ha bekräftat din identitet",
       "verificationRequired": "Du behöver bekräfta din identitet",
-      "couldNotLoadSession": "Kunde inte läsa in sessionen",
+      "couldNotLoadSession": "Inloggningen har avslutats eller gått ut. Börja om inloggningen.",
       "couldNotLoadAuthMethods": "Kunde inte läsa in inloggningsmetoderna",
-      "failedPrecondition": "Ett villkor är inte uppfyllt",
-      "sessionNotValid": "Sessionen är inte giltig",
+      "failedPrecondition": "Det gick inte. Koden kan vara använd eller för gammal. Börja om inloggningen.",
+      "sessionNotValid": "Inloggningen gäller inte längre. Börja om inloggningen.",
       "passwordVerificationMissing": "Lösenordet har inte kontrollerats.",
       "passwordVerificationTooOld": "Det är för länge sedan lösenordet kontrollerades. Ange det igen.",
-      "passwordResetNotAllowed": "Det går inte att återställa lösenordet. Kontakta administratören.",
-      "localAuthenticationNotAllowed": "Det går inte att logga in med lösenord här. Kontakta administratören.",
+      "passwordResetNotAllowed": "Det går inte att återställa lösenordet. Kontakta den som driver servern.",
+      "localAuthenticationNotAllowed": "Det går inte att logga in med lösenord här. Kontakta den som driver servern.",
       "breachedPassword": "Lösenordet har förekommit i en känd dataläcka. Välj ett annat lösenord."
     }
   },
@@ -182,13 +182,13 @@
     "accountNotFound": {
       "title": "Kontot hittades inte",
       "description": "Vi hittade inget konto som hör till inloggningen hos identitetsleverantören.",
-      "info": "Det finns inget konto ännu. Logga in med ett befintligt konto eller kontakta administratören.",
+      "info": "Det finns inget konto ännu. Logga in med ett befintligt konto eller kontakta den som driver servern.",
       "backToLogin": "Tillbaka till inloggningen"
     },
     "registrationFailed": {
       "title": "Det går inte att registrera sig",
       "description": "Registreringen kunde inte slutföras.",
-      "info": "Det gick inte att avgöra vilken organisation registreringen hör till. Kontakta administratören.",
+      "info": "Det gick inte att avgöra vilken organisation registreringen hör till. Kontakta den som driver servern.",
       "backToLogin": "Tillbaka till inloggningen"
     },
     "processing": {
@@ -205,7 +205,7 @@
       "autoLinkingFailed": "Kunde inte koppla kontot automatiskt",
       "userCreationFailed": "Kunde inte skapa kontot",
       "orgResolutionFailed": "Kunde inte avgöra vilken organisation registreringen hör till",
-      "sessionCreationFailed": "Kunde inte skapa en session eller avgöra vart du ska skickas",
+      "sessionCreationFailed": "Det gick inte att logga in just nu. Börja om inloggningen.",
       "unknownError": "Ett okänt fel inträffade"
     }
   },
@@ -273,7 +273,7 @@
     "errors": {
       "couldNotRequestChallenge": "Kunde inte begära en engångskod",
       "couldNotVerifyCode": "Koden stämmer inte. Vänta på nästa kod i appen och försök igen. Hjälper det inte: låt telefonen ställa klockan automatiskt.",
-      "couldNotGetSession": "Kunde inte läsa in sessionen. Logga in igen.",
+      "couldNotGetSession": "Inloggningen har avslutats eller gått ut. Börja om inloggningen.",
       "invalidMethod": "Den här andra faktorn stöds inte.",
       "couldNotAddEmail": "Kunde inte lägga till kod med e-post.",
       "couldNotAddSms": "Kunde inte lägga till kod med sms.",
@@ -295,8 +295,8 @@
         "couldNotRetrievePasskey": "Ett fel inträffade när nyckeln skulle hämtas",
         "verificationCancelled": "Inloggningen med nyckel avbröts",
         "verificationFailed": "Ett fel inträffade när nyckeln kontrollerades",
-        "couldNotFindSession": "Kunde inte hitta sessionen",
-        "couldNotUpdateSession": "Kunde inte uppdatera sessionen",
+        "couldNotFindSession": "Inloggningen har avslutats eller gått ut. Börja om inloggningen.",
+        "couldNotUpdateSession": "Inloggningen gäller inte längre. Börja om inloggningen.",
         "userNotFound": "Användaren finns inte",
         "couldNotDetermineRedirect": "Kunde inte avgöra vart du ska skickas efter inloggningen med nyckel"
       }
@@ -315,7 +315,7 @@
         "linkInvalid": "Länken har redan använts eller har gått ut. Begär en ny.",
         "registrationCancelled": "Nyckeln lades inte till: det avbröts eller tilläts inte. Tryck på Fortsätt för att försöka igen.",
         "alreadyRegistered": "Enheten har redan en nyckel för det här kontot.",
-        "registrationFailed": "Ett fel inträffade när nyckeln skulle läggas till",
+        "registrationFailed": "Nyckeln kunde inte läggas till. Webbläsaren eller enheten kanske inte stöder nycklar. Försök igen, använd en annan webbläsare, eller börja om och välj lösenord.",
         "couldNotVerify": "Kunde inte kontrollera nyckeln"
       }
     }
@@ -338,15 +338,15 @@
     },
     "disabled": {
       "title": "Registreringen är stängd",
-      "description": "Det går inte att skapa konton just nu. Kontakta administratören."
+      "description": "Det går inte att skapa konton just nu. Kontakta den som driver servern."
     },
     "missingdata": {
       "title": "Uppgifter saknas",
       "description": "Ange e-postadress, förnamn och efternamn för att skapa ett konto."
     },
     "title": "Skapa ditt ${PRODUCT_NAME}-konto",
-    "description": "Ange ditt namn och din e-postadress. Vi skickar en kod för att bekräfta adressen.",
-    "noMethodAvailableWarning": "Det finns inget sätt att logga in. Kontakta administratören.",
+    "description": "Skriv ditt namn och din e-postadress. Vi skickar en kod för att bekräfta adressen.",
+    "noMethodAvailableWarning": "Det finns inget sätt att logga in. Kontakta den som driver servern.",
     "selectMethod": "Välj hur du vill logga in",
     "agreeTo": "För att skapa ett konto behöver du godkänna villkoren",
     "termsOfService": "Användarvillkor",
@@ -376,8 +376,8 @@
       "email": "Fältet måste fyllas i"
     },
     "errors": {
-      "couldNotCreateUser": "Kunde inte skapa kontot",
-      "couldNotCreateSession": "Kunde inte skapa en session",
+      "couldNotCreateUser": "Kunde inte skapa kontot. Har du kanske redan ett konto med den adressen? Logga då in, eller välj ”Glömt lösenordet?” när du loggar in.",
+      "couldNotCreateSession": "Kontot är skapat, men det gick inte att logga in just nu. Börja om inloggningen.",
       "userNotFound": "Användaren finns inte",
       "couldNotLinkIDP": "Kunde inte koppla identitetsleverantören till kontot",
       "couldNotRegisterUser": "Kunde inte skapa kontot",
@@ -411,15 +411,15 @@
   "verify": {
     "userIdMissing": "Användar-id saknas.",
     "successTitle": "E-postadressen är bekräftad",
-    "successDescription": "Din e-postadress har bekräftats.",
+    "successDescription": "Gå tillbaka till det du höll på med och logga in.",
     "successContinue": "Fortsätt",
     "setupAuthenticator": "Välj inloggningsmetod",
     "verify": {
       "title": "Bekräfta e-postadressen",
-      "description": "Ange koden från e-postmeddelandet vi skickade.",
+      "description": "Skriv koden från mejlet vi skickade. Titta också i skräpposten.",
       "noCodeReceived": "Har du inte fått någon kod?",
       "resendCode": "Skicka koden igen",
-      "codeSent": "En ny kod har skickats till din e-postadress.",
+      "codeSent": "En ny kod har skickats till din e-postadress. Den förra gäller inte längre.",
       "submit": "Fortsätt",
       "labels": {
         "code": "Kod"
@@ -429,14 +429,14 @@
       }
     },
     "errors": {
-      "couldNotResendEmail": "Kunde inte skicka e-postmeddelandet igen",
+      "couldNotResendEmail": "Det gick inte att skicka mejlet just nu. Vänta en liten stund och försök igen.",
       "couldNotVerifyUser": "Kunde inte bekräfta användaren",
       "couldNotVerifyInvite": "Kunde inte bekräfta inbjudan",
-      "couldNotVerifyEmail": "Kunde inte bekräfta e-postadressen",
+      "couldNotVerifyEmail": "Koden stämmer inte eller gäller inte längre. Har du redan bekräftat adressen: börja om inloggningen. Annars: skicka koden igen.",
       "couldNotVerify": "Kunde inte bekräfta",
       "couldNotLoadUser": "Kunde inte läsa in användaren",
       "couldNotLoadAuthenticators": "Kunde inte läsa in inloggningsmetoderna",
-      "couldNotCreateSession": "Kunde inte skapa en session",
+      "couldNotCreateSession": "Det gick inte att logga in just nu. Börja om inloggningen.",
       "noHostFound": "Ingen värd hittades",
       "inviteSendFailed": "Kunde inte skicka inbjudan",
       "emailSendFailed": "Kunde inte skicka bekräftelsemeddelandet",
@@ -488,11 +488,11 @@
   "error": {
     "noUserCode": "Ingen kod angavs.",
     "noDeviceRequest": "Ingen begäran från enheten hittades.",
-    "unknownContext": "Vi vet inte vem du är. Ange din e-postadress först.",
-    "sessionExpired": "Sessionen har gått ut eller kräver att du loggar in igen. Logga in igen.",
+    "unknownContext": "Inloggningen har avslutats eller gått ut. Börja om inloggningen. Ett konto du har skapat finns kvar.",
+    "sessionExpired": "Inloggningen har gått ut. Börja om inloggningen.",
     "sessionResolution": {
       "cookieMissing": "Inloggningen som skulle fortsätta finns inte i den här webbläsaren. Börja om inloggningen.",
-      "cookieInvalid": "Webbläsarens session gäller inte längre. Börja om inloggningen.",
+      "cookieInvalid": "Inloggningen gäller inte längre. Börja om inloggningen.",
       "entryNotFound": "Inloggningen för det här kontot finns inte längre. Logga in igen.",
       "sessionNotFound": "Inloggningen har avslutats eller gått ut. Logga in igen.",
       "lookupFailed": "Kunde inte kontrollera inloggningen. Försök igen.",
@@ -500,7 +500,7 @@
     },
     "failedLoading": "Kunde inte läsa in uppgifterna. Försök igen.",
     "tryagain": "Försök igen",
-    "couldNotContinueSession": "Kunde inte fortsätta sessionen – användaruppgifter saknas",
+    "couldNotContinueSession": "Det gick inte att fortsätta. Börja om inloggningen.",
     "couldNotClearSession": "Kunde inte avsluta sessionen. Försök igen.",
     "secondFactorRequired": "Bekräfta med din andra faktor innan du lägger till en ny inloggningsmetod.",
     "authenticatorNotAllowed": "Din organisation tillåter inte den här inloggningsmetoden."

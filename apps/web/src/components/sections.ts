@@ -404,6 +404,28 @@ export const ADMINISTRATION_SECTIONS: readonly Section[] = [
         show: ["club.public_pages.manage"],
         feature: "public_pages",
       },
+      // Its settings in parts, so that no one of them is heavy (docs/performance.md).
+      {
+        key: "public-content",
+        path: "/public-site/content",
+        label: "publicSiteAdmin.content.title",
+        show: ["club.public_pages.manage"],
+        feature: "public_pages",
+      },
+      {
+        key: "public-teams",
+        path: "/public-site/teams",
+        label: "publicSiteAdmin.teams.title",
+        show: ["club.public_pages.manage"],
+        feature: "public_pages",
+      },
+      {
+        key: "public-contacts",
+        path: "/public-site/contacts",
+        label: "publicSiteAdmin.contacts.title",
+        show: ["club.public_pages.manage"],
+        feature: "public_pages",
+      },
       {
         key: "public-posts",
         path: "/public-posts",

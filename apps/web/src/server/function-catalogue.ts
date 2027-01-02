@@ -811,5 +811,10 @@ export const NOT_FUNCTIONS: Readonly<Record<string, string>> = {
   "/forums/[forumId]/moderate/members": "a part of looking after one forum",
   "/forums/[forumId]/moderate/settings": "a part of looking after one forum",
   "/clubs/[clubId]/support/new": "a new case, from the support's page and the help",
+  "/clubs/[clubId]/public-site/content": "a part of the settings of the club's public page",
+  "/clubs/[clubId]/public-site/teams": "a part of the settings of the club's public page",
+  "/clubs/[clubId]/public-site/contacts": "a part of the settings of the club's public page",
+  "/clubs/[clubId]/public-site/preview":
+    "the public page as it will be, in a frame in its settings",
   "/me/platform-messages/[messageId]": "one message",
 };

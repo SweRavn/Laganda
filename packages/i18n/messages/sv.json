@@ -127,6 +127,23 @@
     "notConfigured": "Inloggning med e-post är inte konfigurerad på den här servern ännu.",
     "failed": "Inloggningen fungerade inte. Försök igen.",
     "rateLimited": "För många inloggningsförsök. Vänta en minut och försök igen.",
+    "already": "Du är redan inloggad.",
+    "continue": "Fortsätt",
+    "needsScript": "Inloggningen behöver JavaScript, och det är avstängt i din webbläsare. Slå på det, eller använd en annan webbläsare.",
+    "errors": {
+      "stale": "Inloggningen avbröts eller fick vänta för länge. Logga in igen här. Ett konto du har skapat finns kvar.",
+      "unavailable": "Något hos oss svarar inte just nu. Vänta en liten stund och försök igen. Inget du har gjort är förlorat.",
+      "cookies": "Webbläsaren sparade inte det som behövs för att logga in dig. Tillåt kakor för {product}, eller använd en annan webbläsare, och försök igen.",
+      "logout": "Du loggades inte ut. Öppna sidan igen och välj ”Logga ut” en gång till.",
+      "emailTaken": "Din e-postadress hör redan till ett annat konto här. Kontakta den som driver servern, så kan det redas ut.",
+      "notConfirmed": "Din e-postadress är inte bekräftad än. Logga in igen, så skickar vi en kod till den.",
+      "accountDeleted": "Kontot har tagits bort och går inte längre att logga in på. Kontakta den som driver servern om det är fel."
+    },
+    "notices": {
+      "confirmed": "Din e-postadress är bekräftad. Logga in för att fortsätta här. Började du i appen eller i en annan webbläsare kan du gå tillbaka dit och logga in.",
+      "done": "Det är klart. Logga in för att fortsätta här. Har du valt ett nytt lösenord är det det som gäller nu.",
+      "stopped": "Logga in här för att börja om. Höll du på att logga in i appen? Stäng den här sidan och börja om i appen."
+    },
     "dev": {
       "title": "Utvecklingsinloggning",
       "hint": "Logga in som vem som helst utan lösenord. Finns bara i utvecklingsmiljön.",
