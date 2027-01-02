@@ -6,12 +6,12 @@
 	admin 127.0.0.1:2019
 	# Errors are logged with the request: never which piece of the map it was
 	# (P3.30, ADR 0089), nor what makes an address to a file or a film work
-	# (P4.1).
+	# (P4.1), nor who logs in, or with which code (the login pages' addresses).
 	log {
 		format filter {
 			wrap json
 			request>headers>Range delete
-			request>uri regexp "^(/maps/files/|/film-answer/|/api/v1/public/film-agreements/|/match-move/|/api/v1/public/match-moves/|[^?]*[?](?:.*?&)??X-Amz-).*" "$1-"
+			request>uri regexp "^(/maps/files/|/film-answer/|/api/v1/public/film-agreements/|/match-move/|/api/v1/public/match-moves/|/ui/v2/login/[^?]*[?]|/auth/callback[?]|[^?]*[?](?:.*?&)??X-Amz-).*" "$1-"
 			request>headers>If-Range delete
 			request>headers>Referer delete
 		}
@@ -48,6 +48,48 @@
 	}
 	handle /maps/files/* {
 		respond 404
+	}
+}
+
+# Ways on from the login pages (ADR 0005, "Every way in ends somewhere"): the
+# login UI has places that end in an error or in nothing, and does not know the
+# web app's address. {args[0]} is that address. Only the page is told, never
+# what stood in the address (names, email addresses, codes).
+(login_ways_on) {
+	# The "start again" of our own pages in the login image.
+	handle /ui/v2/login/again {
+		redir {args[0]}/auth/login/again 303
+	}
+	# The address was confirmed in a browser without the login that waits for
+	# it: upstream's page says so and has no button.
+	handle /ui/v2/login/verify/success {
+		redir {args[0]}/auth/login/again?from=confirmed 303
+	}
+	# A page opened (not a script's request or a file) that answers with an
+	# error, such as the address of a login that is over: the web app starts
+	# it again, once.
+	@login_page {
+		path /ui/v2/login /ui/v2/login/*
+		not path /ui/v2/login/_next/*
+		method GET
+		header Accept *text/html*
+	}
+}
+
+# The login pages or the web app do not answer: said in our words, and only to
+# somebody who opened a page.
+(away) {
+	handle_errors 502 503 504 {
+		@page header Accept *text/html*
+		handle @page {
+			root * /srv/away
+			rewrite * /away.html
+			header Cache-Control no-store
+			file_server
+		}
+		handle {
+			respond {err.status_code}
+		}
 	}
 }
 
@@ -99,7 +141,17 @@ api.{$APP_DOMAIN} {
 
 {$AUTH_DOMAIN} {
 	encode zstd gzip
+	import away
 	# The login UI v2 (ADR 0005); everything else is Zitadel itself.
+	import login_ways_on {$PUBLIC_WEB_URL}
+	handle @login_page {
+		reverse_proxy zitadel-login:3000 {
+			@lost status 4xx 5xx
+			handle_response @lost {
+				redir {$PUBLIC_WEB_URL}/auth/login/again?from=lost 303
+			}
+		}
+	}
 	handle /ui/v2/login* {
 		reverse_proxy zitadel-login:3000
 	}

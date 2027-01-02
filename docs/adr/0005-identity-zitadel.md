@@ -146,3 +146,47 @@ the token settings are unchanged. What people notice in the login pages:
 - **The change page** (`/password/change`) works only for someone who must
   change the password, and after the second factor. We do not link to it:
   people change their password with "Glömt lösenordet?".
+
+## As built: every way in ends somewhere (2027-01-02)
+
+A person who stepped back in the browser from an unfinished login was shown
+"Minified React error #441". That text is from the login UI's own error
+page: React hides a server error in production, and upstream prints what is
+left. It is shown when the account in the address no longer exists
+(`/verify?userId=…`), at `/mfa/set` without a login, and when a page is
+loaded while Zitadel is away. Every step was then tried with waiting, a step
+back, several tabs, other browsers and services away. What holds now:
+
+- **Several logins at a time.** `__Host-auth-flow` holds the states of the
+  last five logins begun in the browser (`apps/web/src/server/login-flow.ts`),
+  so two tabs can finish in any order and keep where each was going. A
+  login may take a day (it was an hour): an invitation is not lost on whoever
+  confirms the address the next morning.
+- **`GET /auth/login/again`** is the way on from the login pages: to the page
+  when one is logged in, otherwise a new login for the same thing. What it was
+  for comes from the stored flow, never from the address. By itself it starts
+  one only when this browser has one on its way, and once (`__Host-login-again`,
+  two minutes). Otherwise the login page says what happened, and that whoever
+  was logging in to the app starts again there.
+- **Caddy** leads there, as the login UI does not know our address:
+  `/ui/v2/login/again`, `/ui/v2/login/verify/success` (the email's link opened
+  in another browser; upstream's page has no button) and every page of the login
+  UI that answers with 4xx or 5xx when opened by a person. With nothing
+  listening Caddy answers with `infra/docker/caddy/away.html`. Its error log
+  leaves out the query of login addresses (names, codes).
+- **The callback** says when the API or the session store is away instead of
+  answering 500, leads on when one is already logged in, and recognises a browser that keeps no
+  cookies (`again` in the flow), which would otherwise go round for ever.
+- **`/login`** has one text per reason (`login-message.ts`), never the code
+  itself, with a link to the solution `cannot-log-in`.
+- **The login image** has our own error pages and a link under every page to
+  start again (`infra/zitadel/login-image/pages`), and plainer texts.
+  In the web app `error.tsx` at the login page and the invitations, and
+  `app/global-error.tsx` for everything else, do the same.
+
+Left as they are: without JavaScript the login pages are empty (our login page
+says so first); an account locked after ten wrong passwords is not
+unlocked by a new password, and the text is the same for everyone so that it
+does not tell which addresses have accounts; a sign-up with a passkey that
+is given up leaves an account without a password, which "Forgot your
+password?" finishes; what is typed before a login page has come alive is lost.

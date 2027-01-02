@@ -37,7 +37,7 @@
       "loginName": "Feltet må fylles ut"
     },
     "errors": {
-      "internalError": "Det oppstod en intern feil",
+      "internalError": "Noe hos oss svarer ikke akkurat nå. Vent litt og prøv igjen.",
       "couldNotGetLoginSettings": "Kunne ikke hente innloggingsinnstillingene",
       "couldNotSearchUsers": "Kunne ikke søke etter brukere",
       "couldNotGetDomain": "Kunne ikke hente domenet",
@@ -45,12 +45,12 @@
       "couldNotStartIDPFlow": "Kunne ikke starte innloggingen hos identitetsleverandøren",
       "moreThanOneUserFound": "Fant mer enn én bruker. Oppgi en entydig opplysning.",
       "userNotFound": "Brukeren finnes ikke",
-      "couldNotCreateSession": "Kunne ikke opprette en økt for brukeren",
+      "couldNotCreateSession": "Det gikk ikke å logge inn akkurat nå. Vent litt og prøv igjen.",
       "initialUserNotSupported": "Den første brukeren støttes ikke",
-      "localAuthenticationNotAllowed": "Innlogging med passord er ikke tillatt. Kontakt administratoren.",
-      "passkeysNotAllowed": "Tilgangsnøkler (passkeys) er ikke tillatt. Kontakt administratoren.",
+      "localAuthenticationNotAllowed": "Innlogging med passord er ikke tillatt. Kontakt den som drifter serveren.",
+      "passkeysNotAllowed": "Tilgangsnøkler (passkeys) er ikke tillatt. Kontakt den som drifter serveren.",
       "couldNotFindIdentityProvider": "Fant ikke identitetsleverandøren.",
-      "userNotActive": "Brukeren er ikke aktiv. Kontakt administratoren."
+      "userNotActive": "Det går ikke an å logge inn på kontoen. Kontakt den som drifter serveren."
     }
   },
   "zitadel": {
@@ -73,17 +73,17 @@
         "password": "Feltet må fylles ut"
       },
       "errors": {
-        "couldNotVerifyPassword": "Kunne ikke kontrollere passordet",
-        "couldNotResetPassword": "Kunne ikke tilbakestille passordet"
+        "couldNotVerifyPassword": "Det gikk ikke å kontrollere passordet akkurat nå. Vent litt og prøv igjen.",
+        "couldNotResetPassword": "Det gikk ikke å sende en kode akkurat nå. Vent litt og prøv igjen."
       },
       "info": {
-        "passwordResetSent": "Vi har sendt deg en e-post med en kode for å velge et nytt passord."
+        "passwordResetSent": "Hvis adressen hører til en konto, har vi sendt en kode til den for å velge et nytt passord. Se også i søppelposten."
       }
     },
     "set": {
       "title": "Velg passord",
       "description": "Velg et passord for kontoen din",
-      "codeSent": "En ny kode er sendt til e-postadressen din.",
+      "codeSent": "Hvis adressen hører til en konto, har vi sendt en kode til den. Se også i søppelposten.",
       "noCodeReceived": "Har du ikke fått noen kode?",
       "resend": "Send koden på nytt",
       "submit": "Fortsett",
@@ -98,7 +98,7 @@
         "confirmPassword": "Feltet må fylles ut"
       },
       "errors": {
-        "couldNotSetPassword": "Passordet kunne ikke lagres. Kontroller koden eller velg et annet passord. Et passord som har vært med i en kjent datalekkasje, godtas ikke.",
+        "couldNotSetPassword": "Passordet kunne ikke lagres. Koden kan være feil, brukt eller for gammel: send en ny, eller logg inn hvis du allerede har valgt passord. Et passord som har vært med i en kjent datalekkasje, godtas ikke.",
         "couldNotResetPassword": "Kunne ikke tilbakestille passordet",
         "couldNotVerifyPassword": "Kunne ikke kontrollere passordet"
       }
@@ -136,24 +136,24 @@
     "errors": {
       "noHostFound": "Fant ingen vert",
       "couldNotSendResetLink": "Kunne ikke sende lenken for å tilbakestille passordet",
-      "couldNotCreateSessionForUser": "Kunne ikke opprette en økt for brukeren",
+      "couldNotCreateSessionForUser": "Det gikk ikke å logge inn akkurat nå. Start innloggingen på nytt.",
       "couldNotVerifyPassword": "Kunne ikke kontrollere passordet",
       "failedToAuthenticate": "Innloggingen mislyktes. Du har brukt {failedAttempts} av {maxPasswordAttempts} forsøk.{lockoutMessage}",
-      "failedToAuthenticateNoLimit": "Innloggingen mislyktes.",
-      "accountLockedContactAdmin": " Kontakt administratoren for å låse opp kontoen.",
+      "failedToAuthenticateNoLimit": "Feil e-postadresse eller passord. Prøv igjen, eller velg et nytt passord. Etter mange forsøk låses kontoen, og da må den som drifter serveren, låse den opp.",
+      "accountLockedContactAdmin": " Kontakt den som drifter serveren for å låse opp kontoen.",
       "userNotFound": "Brukeren finnes ikke",
       "initialUserNotSupported": "Den første brukeren støttes ikke",
       "userInitialStateNotSupported": "Brukerens opprinnelige tilstand støttes ikke",
       "codeOrVerificationRequired": "Du må oppgi en kode eller ha bekreftet identiteten din",
       "verificationRequired": "Du må bekrefte identiteten din",
-      "couldNotLoadSession": "Kunne ikke laste inn økten",
+      "couldNotLoadSession": "Innloggingen er avsluttet eller utløpt. Start innloggingen på nytt.",
       "couldNotLoadAuthMethods": "Kunne ikke laste inn innloggingsmetodene",
-      "failedPrecondition": "Et vilkår er ikke oppfylt",
-      "sessionNotValid": "Økten er ikke gyldig",
+      "failedPrecondition": "Det gikk ikke. Koden kan være brukt eller for gammel. Start innloggingen på nytt.",
+      "sessionNotValid": "Innloggingen gjelder ikke lenger. Start innloggingen på nytt.",
       "passwordVerificationMissing": "Passordet er ikke kontrollert.",
       "passwordVerificationTooOld": "Det er for lenge siden passordet ble kontrollert. Skriv det inn på nytt.",
-      "passwordResetNotAllowed": "Det er ikke mulig å tilbakestille passordet. Kontakt administratoren.",
-      "localAuthenticationNotAllowed": "Det er ikke mulig å logge inn med passord her. Kontakt administratoren.",
+      "passwordResetNotAllowed": "Det er ikke mulig å tilbakestille passordet. Kontakt den som drifter serveren.",
+      "localAuthenticationNotAllowed": "Det er ikke mulig å logge inn med passord her. Kontakt den som drifter serveren.",
       "breachedPassword": "Passordet har vært med i en kjent datalekkasje. Velg et annet passord."
     }
   },
@@ -182,13 +182,13 @@
     "accountNotFound": {
       "title": "Fant ikke kontoen",
       "description": "Vi fant ingen konto knyttet til innloggingen hos identitetsleverandøren.",
-      "info": "Det finnes ingen konto ennå. Logg inn med en eksisterende konto eller kontakt administratoren.",
+      "info": "Det finnes ingen konto ennå. Logg inn med en eksisterende konto eller kontakt den som drifter serveren.",
       "backToLogin": "Tilbake til innloggingen"
     },
     "registrationFailed": {
       "title": "Det er ikke mulig å registrere seg",
       "description": "Registreringen kunne ikke fullføres.",
-      "info": "Det var ikke mulig å avgjøre hvilken organisasjon registreringen hører til. Kontakt administratoren.",
+      "info": "Det var ikke mulig å avgjøre hvilken organisasjon registreringen hører til. Kontakt den som drifter serveren.",
       "backToLogin": "Tilbake til innloggingen"
     },
     "processing": {
@@ -205,7 +205,7 @@
       "autoLinkingFailed": "Kunne ikke koble kontoen automatisk",
       "userCreationFailed": "Kunne ikke opprette kontoen",
       "orgResolutionFailed": "Kunne ikke avgjøre hvilken organisasjon registreringen hører til",
-      "sessionCreationFailed": "Kunne ikke opprette en økt eller avgjøre hvor du skal sendes",
+      "sessionCreationFailed": "Det gikk ikke å logge inn akkurat nå. Start innloggingen på nytt.",
       "unknownError": "Det oppstod en ukjent feil"
     }
   },
@@ -273,7 +273,7 @@
     "errors": {
       "couldNotRequestChallenge": "Kunne ikke be om en engangskode",
       "couldNotVerifyCode": "Koden stemmer ikke. Vent på neste kode i appen og prøv igjen. Hjelper det ikke: la telefonen stille klokken automatisk.",
-      "couldNotGetSession": "Kunne ikke laste inn økten. Logg inn på nytt.",
+      "couldNotGetSession": "Innloggingen er avsluttet eller utløpt. Start innloggingen på nytt.",
       "invalidMethod": "Denne andre faktoren støttes ikke.",
       "couldNotAddEmail": "Kunne ikke legge til kode på e-post.",
       "couldNotAddSms": "Kunne ikke legge til kode på SMS.",
@@ -295,8 +295,8 @@
         "couldNotRetrievePasskey": "Det oppstod en feil da tilgangsnøkkelen skulle hentes",
         "verificationCancelled": "Innloggingen med tilgangsnøkkel ble avbrutt",
         "verificationFailed": "Det oppstod en feil da tilgangsnøkkelen ble kontrollert",
-        "couldNotFindSession": "Fant ikke økten",
-        "couldNotUpdateSession": "Kunne ikke oppdatere økten",
+        "couldNotFindSession": "Innloggingen er avsluttet eller utløpt. Start innloggingen på nytt.",
+        "couldNotUpdateSession": "Innloggingen gjelder ikke lenger. Start innloggingen på nytt.",
         "userNotFound": "Brukeren finnes ikke",
         "couldNotDetermineRedirect": "Kunne ikke avgjøre hvor du skal sendes etter innloggingen med tilgangsnøkkel"
       }
@@ -315,7 +315,7 @@
         "linkInvalid": "Lenken er allerede brukt eller har utløpt. Be om en ny.",
         "registrationCancelled": "Tilgangsnøkkelen ble ikke lagt til: det ble avbrutt eller ikke tillatt. Trykk på Fortsett for å prøve igjen.",
         "alreadyRegistered": "Enheten har allerede en tilgangsnøkkel for denne kontoen.",
-        "registrationFailed": "Det oppstod en feil da tilgangsnøkkelen skulle legges til",
+        "registrationFailed": "Tilgangsnøkkelen kunne ikke legges til. Nettleseren eller enheten støtter kanskje ikke tilgangsnøkler. Prøv igjen, bruk en annen nettleser, eller begynn på nytt og velg passord.",
         "couldNotVerify": "Kunne ikke kontrollere tilgangsnøkkelen"
       }
     }
@@ -338,15 +338,15 @@
     },
     "disabled": {
       "title": "Registreringen er stengt",
-      "description": "Det er ikke mulig å opprette kontoer nå. Kontakt administratoren."
+      "description": "Det er ikke mulig å opprette kontoer nå. Kontakt den som drifter serveren."
     },
     "missingdata": {
       "title": "Opplysninger mangler",
       "description": "Oppgi e-postadresse, fornavn og etternavn for å opprette en konto."
     },
     "title": "Opprett din ${PRODUCT_NAME}-konto",
-    "description": "Oppgi navnet og e-postadressen din. Vi sender en kode for å bekrefte adressen.",
-    "noMethodAvailableWarning": "Det finnes ingen måte å logge inn på. Kontakt administratoren.",
+    "description": "Skriv inn navnet og e-postadressen din. Vi sender en kode for å bekrefte adressen.",
+    "noMethodAvailableWarning": "Det finnes ingen måte å logge inn på. Kontakt den som drifter serveren.",
     "selectMethod": "Velg hvordan du vil logge inn",
     "agreeTo": "For å opprette en konto må du godta vilkårene",
     "termsOfService": "Brukervilkår",
@@ -376,8 +376,8 @@
       "email": "Feltet må fylles ut"
     },
     "errors": {
-      "couldNotCreateUser": "Kunne ikke opprette kontoen",
-      "couldNotCreateSession": "Kunne ikke opprette en økt",
+      "couldNotCreateUser": "Kunne ikke opprette kontoen. Har du kanskje allerede en konto med den adressen? Logg da inn, eller velg «Glemt passordet?» når du logger inn.",
+      "couldNotCreateSession": "Kontoen er opprettet, men det gikk ikke å logge inn akkurat nå. Start innloggingen på nytt.",
       "userNotFound": "Brukeren finnes ikke",
       "couldNotLinkIDP": "Kunne ikke koble identitetsleverandøren til kontoen",
       "couldNotRegisterUser": "Kunne ikke opprette kontoen",
@@ -411,15 +411,15 @@
   "verify": {
     "userIdMissing": "Bruker-ID mangler.",
     "successTitle": "E-postadressen er bekreftet",
-    "successDescription": "E-postadressen din er bekreftet.",
+    "successDescription": "Gå tilbake til det du holdt på med, og logg inn.",
     "successContinue": "Fortsett",
     "setupAuthenticator": "Velg innloggingsmetode",
     "verify": {
       "title": "Bekreft e-postadressen",
-      "description": "Skriv inn koden fra e-posten vi sendte.",
+      "description": "Skriv inn koden fra e-posten vi sendte. Se også i søppelposten.",
       "noCodeReceived": "Har du ikke fått noen kode?",
       "resendCode": "Send koden på nytt",
-      "codeSent": "En ny kode er sendt til e-postadressen din.",
+      "codeSent": "En ny kode er sendt til e-postadressen din. Den forrige gjelder ikke lenger.",
       "submit": "Fortsett",
       "labels": {
         "code": "Kode"
@@ -429,14 +429,14 @@
       }
     },
     "errors": {
-      "couldNotResendEmail": "Kunne ikke sende e-posten på nytt",
+      "couldNotResendEmail": "Det gikk ikke å sende e-posten akkurat nå. Vent litt og prøv igjen.",
       "couldNotVerifyUser": "Kunne ikke bekrefte brukeren",
       "couldNotVerifyInvite": "Kunne ikke bekrefte invitasjonen",
-      "couldNotVerifyEmail": "Kunne ikke bekrefte e-postadressen",
+      "couldNotVerifyEmail": "Koden stemmer ikke eller gjelder ikke lenger. Har du allerede bekreftet adressen: start innloggingen på nytt. Ellers: send koden på nytt.",
       "couldNotVerify": "Kunne ikke bekrefte",
       "couldNotLoadUser": "Kunne ikke laste inn brukeren",
       "couldNotLoadAuthenticators": "Kunne ikke laste inn innloggingsmetodene",
-      "couldNotCreateSession": "Kunne ikke opprette en økt",
+      "couldNotCreateSession": "Det gikk ikke å logge inn akkurat nå. Start innloggingen på nytt.",
       "noHostFound": "Fant ingen vert",
       "inviteSendFailed": "Kunne ikke sende invitasjonen",
       "emailSendFailed": "Kunne ikke sende bekreftelses-e-posten",
@@ -488,11 +488,11 @@
   "error": {
     "noUserCode": "Ingen kode ble oppgitt.",
     "noDeviceRequest": "Fant ingen forespørsel fra enheten.",
-    "unknownContext": "Vi vet ikke hvem du er. Oppgi e-postadressen din først.",
-    "sessionExpired": "Økten er utløpt eller krever at du logger inn på nytt. Logg inn på nytt.",
+    "unknownContext": "Innloggingen er avsluttet eller utløpt. Start innloggingen på nytt. En konto du har opprettet, finnes fortsatt.",
+    "sessionExpired": "Innloggingen er utløpt. Start innloggingen på nytt.",
     "sessionResolution": {
       "cookieMissing": "Innloggingen som skulle fortsette, finnes ikke i denne nettleseren. Start innloggingen på nytt.",
-      "cookieInvalid": "Økten i nettleseren er ikke lenger gyldig. Start innloggingen på nytt.",
+      "cookieInvalid": "Innloggingen gjelder ikke lenger. Start innloggingen på nytt.",
       "entryNotFound": "Innloggingen for denne kontoen finnes ikke lenger. Logg inn på nytt.",
       "sessionNotFound": "Innloggingen er avsluttet eller utløpt. Logg inn på nytt.",
       "lookupFailed": "Kunne ikke kontrollere innloggingen. Prøv igjen.",
@@ -500,7 +500,7 @@
     },
     "failedLoading": "Kunne ikke laste inn opplysningene. Prøv igjen.",
     "tryagain": "Prøv igjen",
-    "couldNotContinueSession": "Kunne ikke fortsette økten – brukeropplysninger mangler",
+    "couldNotContinueSession": "Det gikk ikke å fortsette. Start innloggingen på nytt.",
     "couldNotClearSession": "Kunne ikke avslutte økten. Prøv igjen.",
     "secondFactorRequired": "Bekreft med den andre faktoren din før du legger til en ny innloggingsmetode.",
     "authenticatorNotAllowed": "Organisasjonen din tillater ikke denne innloggingsmetoden."

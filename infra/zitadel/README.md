@@ -7,7 +7,7 @@ Zitadel through its API, idempotently. Implementation:
 | File | Contents |
 |---|---|
 | `laganda.json` | Project `laganda`; OIDC apps `web` (confidential, code + PKCE), `mobile` (native, PKCE) and the `api` app; the `laganda-api` machine user (ends Zitadel sessions when a session is revoked; deletes the Zitadel user when an account is deleted, P1.8b, with the instance role `IAM_USER_MANAGER`); login, password, lockout and domain policies; token lifetimes; branding; languages; which login UI the apps use; the breached-password check's target and the API methods that call it (`passwordCheck`, ADR 0005). `${PUBLIC_WEB_URL}` and other `${VAR}`s come from the environment; `PRODUCT_NAME` and `APP_SCHEME` have defaults (ADR 0071). |
-| `login-image/` | Our build of Zitadel's login UI v2 with Swedish and Norwegian (`locales/`, `patch.mjs`, `Dockerfile`; built by `.github/workflows/login-image.yml`, ADR 0005). |
+| `login-image/` | Our build of Zitadel's login UI v2 with Swedish and Norwegian and our own error pages (`locales/`, `pages/`, `patch.mjs`, `Dockerfile`; built by `.github/workflows/login-image.yml`, ADR 0005). |
 | `login-v2-texts/<lang>.json` | Hosted texts merged over the login UI v2's built-in ones, for languages Zitadel has texts for (English: Laganda wording). |
 | `login-texts/<lang>.json` | The same for the old login UI v1 (`"loginVersion": "v1"`). |
 
@@ -43,6 +43,14 @@ Zitadel ([#3](https://github.com/SweRavn/Laganda/issues/3)).
 docker build -t laganda-login:local infra/zitadel/login-image
 ZITADEL_LOGIN_IMAGE=laganda-login:local pnpm dev:services
 ```
+
+`login-image/pages/` has the pages that take the place of upstream's error
+pages, and the link under every page that starts the login again. It leads to
+`/ui/v2/login/again`, which the reverse proxy must send on to
+`<PUBLIC_WEB_URL>/auth/login/again`, with upstream's dead ends: see
+`(login_ways_on)` in `infra/docker/caddy/Caddyfile.prod`, also if you use
+another proxy. The files only use names that Next.js defines; `patch.mjs`
+fails if upstream gets a `template.tsx` of its own.
 
 An installation with its own `PRODUCT_NAME` (ADR 0071) gets it in the English
 texts from `auth:configure`; the Swedish and Norwegian ones are part of the

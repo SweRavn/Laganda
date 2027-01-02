@@ -1,0 +1,93 @@
+<!doctype html>
+<!-- Shown by Caddy when the login pages or the web app do not answer (Caddyfile.dev,
+     Caddyfile.prod): nothing else can be asked then, so it is complete in itself. All
+     three languages without a script; with one, the reader's only. -->
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Svarar inte just nu</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f8f7fa;
+        --fg: #1d1626;
+        --button: #7650ad;
+        --on-button: #fff;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #131017;
+          --fg: #ece8f2;
+          --button: #cbb2f0;
+          --on-button: #1d1626;
+        }
+      }
+      body {
+        background: var(--bg);
+        color: var(--fg);
+        font:
+          1rem/1.5 system-ui,
+          sans-serif;
+        margin: 4rem auto;
+        max-width: 30rem;
+        padding: 0 1rem;
+      }
+      h1 {
+        font-size: 1.5rem;
+        line-height: 1.25;
+      }
+      section {
+        margin-bottom: 3rem;
+      }
+      a {
+        background: var(--button);
+        border-radius: 0.5rem;
+        color: var(--on-button);
+        display: inline-block;
+        padding: 0.625rem 1rem;
+        text-decoration: none;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section lang="sv">
+        <h1>Vi svarar inte just nu</h1>
+        <p>
+          Det brukar gå över på någon minut, till exempel när vi uppdaterar. Ditt konto och det du
+          redan har sparat finns kvar.
+        </p>
+        <p><a href="">Försök igen</a></p>
+      </section>
+      <section lang="nb">
+        <h1>Vi svarer ikke akkurat nå</h1>
+        <p>
+          Det går som regel over på et minutt eller to, for eksempel når vi oppdaterer. Kontoen din
+          og det du allerede har lagret, finnes fortsatt.
+        </p>
+        <p><a href="">Prøv igjen</a></p>
+      </section>
+      <section lang="en">
+        <h1>We are not answering right now</h1>
+        <p>
+          This usually passes in a minute or so, for example while we are updating. Your account and
+          what you have already saved are still there.
+        </p>
+        <p><a href="">Try again</a></p>
+      </section>
+    </main>
+    <script>
+      (function () {
+        var asked = (navigator.language || "").toLowerCase();
+        var lang = /^sv/.test(asked) ? "sv" : /^(nb|nn|no)\b/.test(asked) ? "nb" : "en";
+        document.querySelectorAll("section").forEach(function (section) {
+          section.hidden = section.lang !== lang;
+          if (!section.hidden) document.title = section.querySelector("h1").textContent;
+        });
+        document.documentElement.lang = lang;
+      })();
+    </script>
+  </body>
+</html>

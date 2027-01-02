@@ -17,13 +17,22 @@ import {
   secondFactorSetupUrl,
 } from "../../../server/second-factor.ts";
 import { loadSession } from "../../../server/sessions.ts";
+import { isValkeyUnavailable, UNAVAILABLE_PATH } from "../../../server/valkey.ts";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
   const config = webConfig();
   const returnTo = safeReturnTo(request.nextUrl.searchParams.get("returnTo"), "/me/profile");
-  const session = await loadSession(request.cookies.get(SESSION_COOKIE)?.value);
+  let session;
+  try {
+    session = await loadSession(request.cookies.get(SESSION_COOKIE)?.value);
+  } catch (error) {
+    if (!isValkeyUnavailable(error)) throw error;
+    return redirectTo(
+      `${UNAVAILABLE_PATH}?returnTo=${encodeURIComponent(secondFactorPage(returnTo))}`,
+    );
+  }
   const loginName = loginNameOf(session?.record.idToken ?? null);
   if (!oidcConfigured(config) || !config.AUTH_ISSUER || !loginName) {
     return redirectTo(secondFactorPage(returnTo));

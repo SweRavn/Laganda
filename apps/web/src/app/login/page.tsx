@@ -2,7 +2,7 @@
 // Login page: the real login (Zitadel) and, with DEV_AUTH, the persona
 // picker grouped by club with the personas' descriptions and tags from
 // docs/demodata (GET /api/v1/dev/personas).
-import { helpAddress, PROBLEMS } from "@laganda/help";
+import { helpAddress, PROBLEMS, solutionPlace } from "@laganda/help";
 import { enumKey, localeOf } from "@laganda/i18n";
 import { type PersonaList, PersonaListSchema } from "@laganda/shared";
 import { personLabel, RoleBadge } from "@laganda/ui";
@@ -12,6 +12,8 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { WithEnglish } from "../../components/in-club-language.tsx";
 import { apiFetch } from "../../server/api.ts";
 import { oidcConfigured, webConfig } from "../../server/config.ts";
+import { getSession } from "../../server/data.ts";
+import { loginErrorText, loginNoticeText } from "../../server/login-message.ts";
 import { safeReturnTo } from "../../server/return-to.ts";
 
 /** Mailpit, where every email of the development environment goes (docs/development.md). */
@@ -45,11 +47,14 @@ export default async function LoginPage({
   const returnTo = safeReturnTo(one(params.returnTo));
   const invitation = one(params.invitation);
   const error = one(params.error);
+  const notice = loginNoticeText(one(params.notice) ?? "");
   // From an invitation (JoinActions, the email of a first login): its club's
   // language, with English on the buttons.
   const lang = localeOf(one(params.lang));
   const config = webConfig();
-  const t = await getTranslations();
+  const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
+  // A step back after the login, or a page kept open: say so, and lead on.
+  const loggedIn = one(params.reauthenticate) !== "1" && (await getSession()) !== null;
   const start = `/auth/login/start?${new URLSearchParams({
     returnTo,
     ...(invitation ? { invitation } : {}),
@@ -60,19 +65,45 @@ export default async function LoginPage({
   return (
     <main id="main" className="mx-auto w-full max-w-3xl flex-1 space-y-6 px-4 py-8">
       <h1 className="text-2xl font-semibold">{t("login.title")}</h1>
-      {error === "rate_limited" ? (
-        <p role="alert" className="rounded-md bg-protected-soft px-3 py-2">
-          {t("login.rateLimited")}
+      {error ? (
+        <p
+          role="alert"
+          className="rounded-md bg-protected-soft px-3 py-2"
+          data-testid="login-error"
+        >
+          {t(loginErrorText(error))}{" "}
+          <TextLink
+            href={helpAddress(lang ?? locale, solutionPlace("cannot-log-in"))}
+            className="text-sm"
+            data-testid="login-solution"
+          >
+            {t("help.problems.solve")}
+          </TextLink>
+        </p>
+      ) : notice ? (
+        <p role="status" className="rounded-md bg-accent-soft px-3 py-2" data-testid="login-notice">
+          {t(notice)}
         </p>
       ) : null}
-      {error && error !== "rate_limited" ? (
-        <p role="alert" className="rounded-md bg-protected-soft px-3 py-2">
-          {t("login.failed")}
+      {loggedIn ? (
+        <p className="flex flex-wrap items-center gap-3" data-testid="already-logged-in">
+          {t("login.already")}
+          <LinkButton href={returnTo} look="primary">
+            {t("login.continue")}
+          </LinkButton>
         </p>
       ) : null}
+      {/* The login pages show nothing at all without it. */}
+      <noscript>
+        <p className="rounded-md bg-protected-soft px-3 py-2">{t("login.needsScript")}</p>
+      </noscript>
       {oidcConfigured(config) ? (
         <p className="flex flex-wrap gap-3">
-          <LinkButton href={start} data-testid="real-login" look="primary">
+          <LinkButton
+            href={start}
+            data-testid="real-login"
+            {...(loggedIn ? {} : { look: "primary" as const })}
+          >
             {lang ? <WithEnglish text={(tr) => tr("login.email")} /> : t("login.email")}
           </LinkButton>
           <LinkButton href={`${start}&signup=1`}>
@@ -87,10 +118,7 @@ export default async function LoginPage({
       )}
       {/* Whoever cannot log in finds what to do before the login (P3.45). */}
       <p className="text-sm">
-        <TextLink
-          href={helpAddress(lang ?? (await getLocale()), PROBLEMS)}
-          data-testid="login-problems"
-        >
+        <TextLink href={helpAddress(lang ?? locale, PROBLEMS)} data-testid="login-problems">
           {t("help.problems.title")}
         </TextLink>
       </p>

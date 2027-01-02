@@ -6,7 +6,7 @@ guides: member 72, administrator 20, treasurer 5
 screens: /me/second-factor, /me/sessions
 keywords: lösenord, engångskod, authenticator, säkerhetsnyckel, logga ut, MFA, 2FA, passkey, nyckel
 related: my-profile
-updated: 2026-12-30
+updated: 2027-01-02
 ---
 
 ## Lägg till tvåstegsverifiering {#second-factor}
@@ -27,4 +27,8 @@ Lägg gärna till båda, så har du en i reserv.
 
 ## Byt lösenord {#password}
 
-Logga ut och börja logga in igen. Skriv din e-postadress och välj att du har glömt lösenordet. Du får en kod med e-post och väljer ett nytt lösenord.
+Logga ut och börja logga in igen. Skriv din e-postadress och välj att du har glömt lösenordet. Om adressen hör till ett konto får du ett mejl med en kod, och väljer ett nytt lösenord. Koden fungerar en gång.
+
+## Om inloggningen avbryts {#interrupted}
+
+Du kan gå tillbaka i webbläsaren, vänta eller stänga sidan utan att något går förlorat. Börja bara om på inloggningssidan. Öppnar du länken i mejlet i en annan webbläsare bekräftas din adress ändå: gå sedan tillbaka och logga in där du började.
