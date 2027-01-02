@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "key": "laganda.weekly-letter",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "name": {
     "sv": "Veckobrev",
     "en": "Weekly letter",

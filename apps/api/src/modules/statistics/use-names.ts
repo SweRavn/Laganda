@@ -2610,6 +2610,7 @@ export const USE_CONTROLS: readonly string[] = [
   "matter",
   "matter-count",
   "matter-list",
+  "may-not-start-club",
   "me-join-code",
   "me-mfa",
   "me-name",

@@ -44,6 +44,8 @@ Under «Nye klubber» velger du hvem som kan starte en klubb. Ett trykk er nok, 
 
 Velger du «Som i .env», bestemmer innstillingen på serveren igjen.
 
+Under «Fra hvilken alder?» velger du hvor gammel man må være. Fra starten er det 18 år. Den som er yngre, kan verken starte en klubb eller søke om en.
+
 Lenger ned står de som venter på svar. De blir liggende selv om du endrer valget. Velg «Godkjenn» eller «Avslå». Skriv et svar til den som spurte. Sier du nei, skriv hvorfor.
 
 ## Logg ut noen overalt {#logout}

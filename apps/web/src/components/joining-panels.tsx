@@ -73,6 +73,10 @@ export async function Onboarding() {
           <h3 className="font-semibold">{t("onboarding.createClub")}</h3>
           {profile.clubCreation === "not_allowed" ? (
             <p className="text-sm text-muted">{t("onboarding.creationNotAllowed")}</p>
+          ) : profile.clubCreation === "too_young" ? (
+            <p className="text-sm text-muted">
+              {t("onboarding.creationTooYoung", { age: profile.clubCreationMinimumAge ?? 18 })}
+            </p>
           ) : (
             <LinkButton href="/clubs/new" data-testid="create-club">
               {profile.clubCreation === "request"

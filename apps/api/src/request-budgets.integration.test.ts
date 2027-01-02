@@ -1537,9 +1537,11 @@ const SUBJECT_CASES: Case[] = [
     method: "GET",
     url: () => `/api/v1/forums?alike=1&q=Budget`,
     from: () => `198.51.100.${(visitors = (visitors % 250) + 1)}`,
-    // 2 statements, 155→365 pages.
+    // 2 statements, 127→341 pages. At most the 50 newest invitations to one's clubs and a
+    // hundred names are looked at (app.find_forums), and the larger data fills both.
     statements: 2,
     pages: 470,
+    settled: 40,
   },
   {
     route: "GET /api/v1/forums/{forumId}",

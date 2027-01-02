@@ -239,6 +239,7 @@
     "comingSoon": "Gå med i eller skapa en förening i webbappen.",
     "requestClub": "Ansök om att skapa en förening",
     "creationNotAllowed": "På den här servern skapas föreningar bara av den som driver den.",
+    "creationTooYoung": "Du behöver ha fyllt {age} år för att starta en förening här. Be en vuxen i föreningen att göra det, så kan du gå med sedan.",
     "completeProfile": "Fyll i din profil först",
     "completeProfileText": "Föreningar behöver ditt namn och födelsedatum innan du kan gå med.",
     "haveCode": "Jag har en inbjudningskod",
@@ -1063,6 +1064,7 @@
     "club_slug_taken": "Webbadressen är upptagen.",
     "creation_request_exists": "Du har redan en väntande ansökan.",
     "club_creation_not_allowed": "Du får inte skapa föreningar här.",
+    "club_creation_too_young": "Du är för ung för att starta en förening här. Be en vuxen i föreningen att göra det.",
     "too_young_for_account": "Du är för ung för ett eget konto; en vårdnadshavare kan lägga till dig.",
     "email_taken": "E-postadressen hör till en annan inloggning.",
     "email_unchanged": "Det är redan din e-postadress.",
@@ -15132,6 +15134,11 @@
       },
       "env": "Som i .env",
       "envAbout": "Inställningen på servern bestämmer. Där står det nu: {mode}.",
+      "age": {
+        "title": "Från vilken ålder?",
+        "about": "Den som startar en förening blir dess administratör och ansvarar för medlemmarnas uppgifter. Gränsen gäller också den som ansöker, men inte operatörer.",
+        "from": "Från {age} år"
+      },
       "decides": {
         "env": "Som i .env",
         "choice": "Valt av {name} {date}",

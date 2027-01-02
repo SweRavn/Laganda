@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Who may start a club now (ADR 0018): one service for the whole process,
 // asked when it matters and never copied.
-import { readClubCreationChoice } from "@laganda/db";
+import { readClubCreation } from "@laganda/db";
 import type { Logger } from "@laganda/server-kit";
 import { clubCreationFromEnv, InstallationClubCreation } from "@laganda/server-kit/club-creation";
 
@@ -19,7 +19,7 @@ export const createClubCreation = (
 ): InstallationClubCreation =>
   new InstallationClubCreation({
     env: clubCreationFromEnv(config),
-    read: db ? () => readClubCreationChoice(db) : null,
+    read: db ? () => readClubCreation(db) : null,
     valkey,
     logger,
   });

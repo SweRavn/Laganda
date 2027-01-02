@@ -176,13 +176,15 @@ test("a page one may not see says who can help, and the same whatever the reason
     await page.goto(url);
     const main = page.getByTestId("not-found").or(page.getByTestId("forbidden"));
     await expect(main, url).toBeVisible();
-    return main.innerText();
+    // Without spaces: whether the two links stand on a line each is for the style sheet, which
+    // may come a moment later.
+    return (await main.innerText()).replace(/\s+/g, "");
   };
   // Erik is in the club: its administrators can help, whether he lacks the
   // permission (403) or there is nothing at the address (404).
   const erik = await asPersona(browser, PERSONAS.erik);
   const refused = await texts(erik, `/clubs/${CLUBS.svk}/settings`);
-  expect(refused).toContain("Strandvikens Volleybollklubb");
+  expect(refused).toContain("StrandvikensVolleybollklubb");
   const nothing = "0199a000-0000-7000-8002-0000000000ff";
   expect(await texts(erik, `/groups/${nothing}`)).toBe(refused);
   await erik.getByTestId("ask-managers").click();

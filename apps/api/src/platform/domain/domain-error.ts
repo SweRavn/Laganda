@@ -164,6 +164,7 @@ export const DOMAIN_ERRORS = {
   profile_incomplete: "conflict",
   email_not_verified: "forbidden",
   club_creation_not_allowed: "forbidden",
+  club_creation_too_young: "forbidden",
   creation_request_exists: "conflict",
   join_request_exists: "conflict",
   not_guardian: "forbidden",

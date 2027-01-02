@@ -50,7 +50,8 @@ export function readOfficialApplets(dir: string): AppletManifest[] {
   return out;
 }
 
-const checksum = (manifest: AppletManifest) =>
+/** What the API compares at start: another one for the same version stops it. */
+export const checksum = (manifest: AppletManifest) =>
   createHash("sha256").update(JSON.stringify(manifest), "utf8").digest("hex");
 
 /**

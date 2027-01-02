@@ -37,6 +37,7 @@ import { RoleNames } from "./role-names.service.ts";
       ) =>
         new AuthorizationService(requireDatabase(db), cache, {
           clubCreation: () => clubCreation.mode,
+          clubCreationAge: () => clubCreation.minimumAge,
           films: () => features.isOn("film"),
           forum: () => features.isOn("forum"),
         }),

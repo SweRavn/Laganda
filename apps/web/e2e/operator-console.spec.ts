@@ -311,6 +311,14 @@ test("who may start a club is chosen with one tap, and `.env` counts when it is 
   await expect(now).toHaveText("Bara operatörer");
   expect(await seriousOrWorse(page)).toEqual([]);
 
+  // From what age: 18 until somebody chooses, and the other choice stays.
+  await expect(choice("age-18")).toHaveAttribute("aria-pressed", "true");
+  await choice("age-16").click();
+  await expect(choice("age-16")).toHaveAttribute("aria-pressed", "true");
+  await expect(now).toHaveText("Bara operatörer");
+  await choice("age-18").click();
+  await expect(choice("age-18")).toHaveAttribute("aria-pressed", "true");
+
   await choice("env").click();
   await expect(now).toHaveText(before);
   await expect(section).toContainText("Som i .env");

@@ -216,7 +216,7 @@ describe("a club of the type", () => {
     const result = await c.s.onboarding.createOrRequest(
       actor(founder.id),
       { name: "Ekudden SK", slug: `ekudden-${Date.now()}`, country: "SE", clubTypeId: chess.id },
-      { mode: "approval", operator: false },
+      { mode: "approval", minimumAge: 18, operator: false },
     );
     if (!("request" in result)) throw new Error("expected a request");
     expect(result.request.clubTypeId).toBe(chess.id);

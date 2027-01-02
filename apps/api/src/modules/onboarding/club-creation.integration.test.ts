@@ -8,6 +8,7 @@ import { addOperator, createTestDatabase, type TestDatabase } from "@laganda/db/
 import type { CreateClubResult, MeResponse, MyProfile, OpsClubCreation } from "@laganda/shared";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
+import { defaultToday } from "../../platform/domain/default-day.ts";
 import { buildPerson, type BuiltPerson } from "../../testing/builders.ts";
 import { devToken, TEST_DEV_AUTH_KEY } from "../../testing/oidc.ts";
 import { createCoreServices } from "../../testing/services.ts";
@@ -77,6 +78,7 @@ async function api<T>(method: "GET" | "POST" | "PUT", url: string, options: Opti
 }
 const set = (choice: string, options: Options = {}) =>
   api<OpsClubCreation>("PUT", URL, { ...options, body: { choice } });
+const setAge = (minimumAge: number) => api<OpsClubCreation>("PUT", URL, { body: { minimumAge } });
 let clubs = 0;
 const startClub = (person: BuiltPerson, options: Options = {}) =>
   api<CreateClubResult>("POST", "/clubs", {
@@ -96,6 +98,7 @@ const profile = async (person: BuiltPerson, app = one) => {
 beforeEach(async () => {
   await set("operators_only");
   await set("env");
+  await setAge(18);
 });
 
 describe("who chooses who may start a club", () => {
@@ -127,6 +130,7 @@ describe("the choice", () => {
       mode: "open",
       choice: "env",
       env: "open",
+      minimumAge: 18,
       changedAt: null,
       changedBy: null,
     });
@@ -134,6 +138,7 @@ describe("the choice", () => {
       mode: "approval",
       choice: "approval",
       env: "open",
+      minimumAge: 18,
       changedAt: expect.any(String) as unknown,
       changedBy: "Drift",
     });
@@ -164,6 +169,57 @@ describe("the choice", () => {
     await set("env");
     expect(await profile(person)).toBe("create");
     expect((await startClub(person)).json).toMatchObject({ outcome: "created" });
+  });
+
+  it("has an age of its own: 18 until an operator chooses another, to the day", async () => {
+    const today = defaultToday();
+    const born = async (years: number, days = 0) => {
+      const person = await buildPerson(s);
+      const day = new Date(`${Number(today.slice(0, 4)) - years}${today.slice(4)}T12:00:00Z`);
+      day.setUTCDate(day.getUTCDate() + days);
+      await t.query("admin", "UPDATE public.people SET birth_date = $2 WHERE id = $1", [
+        person.id,
+        day.toISOString().slice(0, 10),
+      ]);
+      return person;
+    };
+    const eighteen = await born(18);
+    const almost = await born(18, 1);
+    const fifteen = await born(15);
+    expect([await profile(eighteen), await profile(almost)]).toEqual(["create", "too_young"]);
+    expect((await startClub(eighteen)).status).toBe(201);
+    const refused = await startClub(almost);
+    expect([refused.status, refused.body]).toEqual([
+      403,
+      expect.stringContaining("club_creation_too_young"),
+    ]);
+
+    // Asking is no way round it, and the two choices do not touch each other.
+    await set("approval");
+    expect((await startClub(almost)).status).toBe(403);
+    expect((await setAge(16)).json).toMatchObject({ choice: "approval", minimumAge: 16 });
+    expect([await profile(almost), await profile(fifteen)]).toEqual(["request", "too_young"]);
+    expect((await startClub(almost)).json).toMatchObject({ outcome: "requested" });
+    expect((await set("env")).json).toMatchObject({ choice: "env", minimumAge: 16 });
+    // Nobody may: then that is the reason, not the age.
+    await set("operators_only");
+    expect(await profile(fifteen)).toBe("not_allowed");
+
+    for (const body of [{ minimumAge: 12 }, {}])
+      expect((await api("PUT", URL, { body })).status).toBe(400);
+    const { rows } = await t.query<{ fields: string[] }>(
+      "admin",
+      `SELECT changed_fields AS fields FROM audit.events
+       WHERE action = 'platform.club_creation.changed' AND 'age_to:16' = ANY (changed_fields)`,
+    );
+    expect(rows).toEqual([{ fields: ["age_from:18", "age_to:16"] }]);
+  });
+
+  it("asks for a birth date that is missing before it says anything of the age", async () => {
+    const person = await buildPerson(s);
+    await t.query("admin", "UPDATE public.people SET birth_date = NULL WHERE id = $1", [person.id]);
+    expect(await profile(person)).toBe("create");
+    expect((await startClub(person)).body).toContain("profile_incomplete");
   });
 
   it("reaches the other process, and one that starts", async () => {

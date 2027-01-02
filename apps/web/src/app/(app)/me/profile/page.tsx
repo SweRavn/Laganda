@@ -92,7 +92,8 @@ export default async function ProfilePage({ searchParams }: Props) {
             {t("userMenu.logout")}
           </button>
           {/* As in the user menu, which needs JavaScript. */}
-          {profile.complete && profile.clubCreation !== "not_allowed" ? (
+          {profile.complete &&
+          (profile.clubCreation === "create" || profile.clubCreation === "request") ? (
             <LinkButton href="/clubs/new" data-testid="new-club">
               {t("userMenu.newClub")}
             </LinkButton>

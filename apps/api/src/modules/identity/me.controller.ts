@@ -140,7 +140,7 @@ export class MeController {
       trainingFriends: this.features.isOn("training_friends"),
       developmentPlans: this.features.isOn("development_plans"),
       useStatistics: this.features.isOn("use_statistics"),
-      clubCreation: this.authorization.clubCreationFor(actor),
+      clubCreation: this.authorization.clubCreationFor(actor, person.birthDate),
       // From the account's row above and the texts in memory: no statement of its own.
       unseenNews: this.news.unseen(actor, own.news),
     };
