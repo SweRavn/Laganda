@@ -2,6 +2,7 @@
 // Typed configuration from environment variables, validated once at startup.
 
 import {
+  CLUB_CREATION_MODES,
   FEATURES_ON_FROM_START,
   INSTALLATION_FEATURES,
   installationFeatureVariable,
@@ -116,7 +117,8 @@ export const baseConfigShape = {
     ReturnType<typeof envBoolean>
   >),
   USER_SIGNUP: z.enum(["open", "invite_only"]).default("open"),
-  CLUB_CREATION: z.enum(["open", "approval", "operators_only"]).optional(),
+  /** Until an operator chooses in the console (`/ops/creation-requests`, club-creation.ts). */
+  CLUB_CREATION: z.enum(CLUB_CREATION_MODES).optional(),
   /** Derives the tokens of email invitations (api and worker; at least 32 characters, ADR 0032). */
   INVITATION_TOKEN_KEY: z.string().min(32).optional(),
   DEFAULT_COUNTRY: z

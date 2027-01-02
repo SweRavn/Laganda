@@ -2449,6 +2449,17 @@ describe("permission matrix", () => {
       expected: ALL_FORBIDDEN,
       body: { name: "Matrix IF", slug: "matrix-if", country: "SE" },
     },
+    // Who may start a club (operators with `clubs`); the capability is in
+    // club-creation.integration.test.ts.
+    "GET /api/v1/ops/club-creation": {
+      url: () => "/api/v1/ops/club-creation",
+      expected: ALL_FORBIDDEN,
+    },
+    "PUT /api/v1/ops/club-creation": {
+      url: () => "/api/v1/ops/club-creation",
+      expected: ALL_FORBIDDEN,
+      body: { choice: "open" },
+    },
     "GET /api/v1/ops/club-creation-requests": {
       url: () => "/api/v1/ops/club-creation-requests",
       expected: ALL_FORBIDDEN,

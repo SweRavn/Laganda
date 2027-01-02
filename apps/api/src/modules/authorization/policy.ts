@@ -4,6 +4,7 @@
 // has allow and deny tests (authorization.policy.test.ts).
 
 import type {
+  ClubCreationMode,
   DevelopmentYes,
   FilmFactsRow,
   FilmMakers,
@@ -73,12 +74,10 @@ export interface ForumResource {
   chat: "off" | "on" | "joined" | null;
 }
 
-/** Who may create clubs in this installation (CLUB_CREATION, ADR 0018). */
-export type ClubCreationMode = "open" | "approval" | "operators_only";
-
 /** The installation as a whole (operator endpoints, club creation); no IDs. */
 export interface PlatformResource {
   kind: "platform";
+  /** Who may create clubs in this installation now (the console or CLUB_CREATION, ADR 0018). */
   clubCreation: ClubCreationMode;
 }
 

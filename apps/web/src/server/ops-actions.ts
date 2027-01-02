@@ -8,6 +8,7 @@ import {
   isUuid,
   OPERATOR_CAPABILITIES,
   PLATFORM_MESSAGE_LOCALES,
+  SetOpsClubCreationSchema,
 } from "@laganda/shared";
 
 import { localInstant } from "./data-protection-actions.ts";
@@ -143,6 +144,16 @@ export const OPS_ACTIONS: Record<string, FormAction> = {
         : null;
     },
     done: () => "/ops/suspensions?done=1",
+  },
+  // Who may start a club (ADR 0018): one tap.
+  "ops-club-creation": {
+    call: (form) => {
+      const body = SetOpsClubCreationSchema.safeParse({ choice: form.get("choice") });
+      return body.success
+        ? { path: "/api/v1/ops/club-creation", method: "PUT", body: body.data }
+        : null;
+    },
+    done: () => "/ops/creation-requests?saved=1",
   },
   "ops-club-request": {
     call: (form) => {

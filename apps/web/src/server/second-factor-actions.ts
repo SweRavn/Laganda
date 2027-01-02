@@ -50,6 +50,7 @@ export const SECOND_FACTOR_ACTIONS: ReadonlySet<string> = new Set([
   "governing-sign",
   "ops-applet-pause",
   "ops-assign-plan",
+  "ops-club-creation",
   "ops-club-request",
   "ops-cost-add",
   "ops-cost-confirm",

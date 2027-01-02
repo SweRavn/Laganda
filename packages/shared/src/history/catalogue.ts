@@ -567,6 +567,7 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "open_costs.settings.changed",
   "storage.settings.changed",
   "platform.feature.changed",
+  "platform.club_creation.changed",
   "platform.secret.changed",
   "platform.mail_server.tried",
   "platform.mail_server.changed",

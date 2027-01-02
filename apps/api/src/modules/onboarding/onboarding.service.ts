@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Getting started and running a club (ADR 0018): completing the profile after
-// sign-up, creating a club (or asking an operator to, CLUB_CREATION=approval)
+// sign-up, creating a club (or asking an operator to, where one must approve)
 // and the club's managers (appoint, remove, hand over, recovery). Lives
 // outside the clubs module because it combines clubs, memberships, roles,
 // people and accounts. Who may call what is decided by the authorization
@@ -18,6 +18,7 @@ import {
   type Tx,
 } from "@laganda/db";
 import {
+  type ClubCreationMode,
   type ClubCreationRequestStatus,
   type CompleteProfileInput,
   CompleteProfileSchema,
@@ -71,7 +72,6 @@ const administratorsToInvite = (input: {
 import * as repo from "./onboarding.repository.ts";
 
 export type ClubCreationRequest = repo.CreationRequestRow;
-export type ClubCreationMode = "open" | "approval" | "operators_only";
 
 const ageOn = (birthDate: string, today: Date): number => {
   const [y, m, d] = birthDate.split("-").map(Number) as [number, number, number];
@@ -296,6 +296,7 @@ export class OnboardingService {
         resourceType: "club_creation_request",
         resourceId: request.id,
       });
+      await outbox.publish(tx, "club_creation_request.created", { requestId: request.id });
       return { request };
     });
   }

@@ -185,6 +185,9 @@ export async function AppFrame({
   const inHelp = pathname === "/support" || /^\/forums?(\/|$)/.test(pathname);
   // What is about oneself is a submenu of its own; the same list as on /me/profile.
   const myPage = myPageOf(pathname);
+  // Who may start a club, or ask for one, whatever clubs they have (ADR 0018). The page says which.
+  const startsClubs = me.clubCreation === "create" || me.clubCreation === "request";
+  const startingClub = pathname === "/clubs/new";
   const userMenu: MenuItem[] = [
     {
       kind: "sub",
@@ -199,6 +202,17 @@ export async function AppFrame({
         })),
       ),
     },
+    ...(startsClubs
+      ? [
+          {
+            kind: "link" as const,
+            key: "new-club",
+            label: t("userMenu.newClub"),
+            href: "/clubs/new",
+            ...(startingClub ? { current: true } : {}),
+          },
+        ]
+      : []),
     // Only for those who run the installation (P3.26); the console asks the API itself.
     ...(me.operator
       ? [
@@ -302,6 +316,15 @@ export async function AppFrame({
             )}
             {/* Only on a phone: elsewhere it is in the menu beside. */}
             <div className="mainnav viewas">
+              {startsClubs ? (
+                <a
+                  href="/clubs/new"
+                  {...(startingClub ? { "aria-current": "page" } : {})}
+                  data-testid="nav-new-club"
+                >
+                  {t("userMenu.newClub")}
+                </a>
+              ) : null}
               <a
                 href="/support"
                 {...(inHelp ? { "aria-current": "page" } : {})}

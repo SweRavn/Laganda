@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import type { InstallationClubCreation } from "@laganda/server-kit/club-creation";
 import type { InstallationFeatures } from "@laganda/server-kit/features";
 import { Module } from "@nestjs/common";
 
-import { API_CONFIG, type ApiConfig, clubCreationMode } from "../../config.ts";
+import { CLUB_CREATION } from "../../platform/infra/club-creation.ts";
 import { DATABASE, type OptionalDatabase, requireDatabase } from "../../platform/infra/database.ts";
 import { FEATURES } from "../../platform/infra/features.ts";
 import { OBJECT_STORAGE, type OptionalObjectStorage } from "../../platform/infra/object-storage.ts";
@@ -27,15 +28,15 @@ import { RoleNames } from "./role-names.service.ts";
     },
     {
       provide: AuthorizationService,
-      inject: [DATABASE, AuthorizationCache, API_CONFIG, FEATURES],
+      inject: [DATABASE, AuthorizationCache, CLUB_CREATION, FEATURES],
       useFactory: (
         db: OptionalDatabase,
         cache: AuthorizationCache,
-        config: ApiConfig,
+        clubCreation: InstallationClubCreation,
         features: InstallationFeatures,
       ) =>
         new AuthorizationService(requireDatabase(db), cache, {
-          clubCreation: clubCreationMode(config),
+          clubCreation: () => clubCreation.mode,
           films: () => features.isOn("film"),
           forum: () => features.isOn("forum"),
         }),

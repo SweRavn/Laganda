@@ -19,6 +19,24 @@ async function createClub(page: Page, slug: string, administrators: string) {
   await form.getByRole("button", { name: "Skapa föreningen" }).click();
 }
 
+test("whoever has a club finds the way to a new one, on a computer and a phone", async ({
+  page,
+}) => {
+  await loginAs(page, PERSONAS.anna, { returnTo: "/" });
+  await page.getByTestId("user-menu").click();
+  await page.getByRole("menuitem", { name: "Ny förening" }).click();
+  await expect(page).toHaveURL(/\/clubs\/new$/);
+  await expect(page.getByTestId("create-club-form")).toBeVisible();
+  // On a phone also under "Mer", with the help.
+  const link = page.getByTestId("nav-new-club");
+  await expect(link).toBeHidden();
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("/");
+  await page.getByTestId("tab-more").click();
+  await link.click();
+  await expect(page).toHaveURL(/\/clubs\/new$/);
+});
+
 test("creates a club with several administrators and goes through the guide", async ({ page }) => {
   // Every page here is compiled on its first visit: 40 s in CI, more on a slow runner.
   test.setTimeout(120_000);

@@ -12,6 +12,8 @@ import { getCountryPack, isSupportedCountry } from "@laganda/country-packs";
 import type { ActorContext, Database } from "@laganda/db";
 import { isSwitchedOn, type Switch } from "@laganda/server-kit/features";
 import {
+  type ClubCreationAnswer,
+  type ClubCreationMode,
   FILM_LEARNING_AGE,
   filmStanding,
   type GroupKind,
@@ -91,7 +93,6 @@ import type {
   BookingRequestResource,
   CashDeskResource,
   ChatResource,
-  ClubCreationMode,
   ClubResource,
   DevelopmentPlanResource,
   DocumentResource,
@@ -148,7 +149,8 @@ const queryParam = (request: FastifyRequest, name: string): string | undefined =
 export class AuthorizationService {
   private readonly db: Database;
   private readonly cache: AuthorizationCache;
-  private readonly clubCreation: ClubCreationMode;
+  /** Who may create clubs now: an operator can change it while the API runs (ADR 0018). */
+  private readonly clubCreation: () => ClubCreationMode;
 
   /** FEATURE_FILM: off, no film and nothing about filming exists for anybody. */
   private readonly films: () => boolean;
@@ -158,8 +160,8 @@ export class AuthorizationService {
   constructor(
     db: Database,
     cache: AuthorizationCache,
-    options: { clubCreation: ClubCreationMode; films?: Switch; forum?: Switch } = {
-      clubCreation: "operators_only",
+    options: { clubCreation: () => ClubCreationMode; films?: Switch; forum?: Switch } = {
+      clubCreation: () => "operators_only",
     },
   ) {
     this.db = db;
@@ -255,6 +257,17 @@ export class AuthorizationService {
         return [{ clubId, groupId, ...leadingRef(scope), groupKind, archived }];
       });
     });
+  }
+
+  /** What starting a club does for the person now: the policy of `club.create`, and who must ask. */
+  clubCreationFor(actor: Actor): ClubCreationAnswer {
+    const clubCreation = this.clubCreation();
+    const allowed = policyFor("club.create")?.allows({
+      actor,
+      resource: { kind: "platform", clubCreation },
+    });
+    if (!allowed) return "not_allowed";
+    return clubCreation === "approval" && !actor.hasCapability("clubs") ? "request" : "create";
   }
 
   /** Checks the permission on the request's resource; on success stores the resource. */
@@ -421,7 +434,7 @@ export class AuthorizationService {
   ): Promise<Resource> {
     switch (kind) {
       case "platform":
-        return Promise.resolve({ kind: "platform", clubCreation: this.clubCreation });
+        return Promise.resolve({ kind: "platform", clubCreation: this.clubCreation() });
       case "club":
         return Promise.resolve(this.clubResource(request));
       case "group":

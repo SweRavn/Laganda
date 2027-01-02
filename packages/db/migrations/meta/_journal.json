@@ -1352,6 +1352,13 @@
       "when": 1809424800000,
       "tag": "0244_own_workouts_first",
       "breakpoints": true
+    },
+    {
+      "idx": 247,
+      "version": "7",
+      "when": 1809684000000,
+      "tag": "0247_club_creation",
+      "breakpoints": true
     }
   ]
 }

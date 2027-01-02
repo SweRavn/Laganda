@@ -74,6 +74,7 @@
   "userMenu": {
     "label": "Kontomeny",
     "profile": "Min profil",
+    "newClub": "Ny förening",
     "language": "Språk, tidszon och färger",
     "sessions": "Där jag är inloggad",
     "logout": "Logga ut",
@@ -709,6 +710,10 @@
         "refused": "En markering togs inte emot. Läs varför längst ner och kontrollera listan. Sedan kan du trycka på Klar.",
         "failed": "Det gick inte att bli klar med närvaron"
       }
+    },
+    "newClub": {
+      "text": "En ny förening startar du på webben.",
+      "link": "Ny förening på webben"
     }
   },
   "email": {
@@ -908,6 +913,7 @@
     "title": "Skapa en förening",
     "requestTitle": "Ansök om att skapa en förening",
     "requestIntro": "Den som driver den här servern granskar nya föreningar innan de skapas.",
+    "profileFirst": "Den som startar en förening behöver ha fyllt i namn och födelsedatum. Sedan kommer du tillbaka hit.",
     "name": "Föreningens namn",
     "shortName": "Kortnamn (valfritt)",
     "slug": "Webbadress",
@@ -3650,6 +3656,12 @@
           "body": "En operatör har ändrat vad som finns på servern. Öppna sidan för att se vem och när."
         }
       },
+      "club": {
+        "requested": {
+          "title": "Någon vill starta en förening",
+          "body": "En operatör behöver godkänna eller avslå. Öppna sidan för att se vilken förening det gäller."
+        }
+      },
       "secret": {
         "changed": {
           "title": "Ändrat på servern: {secret}",
@@ -5377,6 +5389,7 @@
       "open_costs_settings_changed": "{actor} ändrade varningarna om driftens kostnader",
       "storage_settings_changed": "{actor} ändrade hur mycket plats träningsprogrammens filer får ta",
       "platform_feature_changed": "{actor} slog på eller av en funktion på servern",
+      "platform_club_creation_changed": "{actor} ändrade vem som får starta en förening",
       "platform_secret_changed": "{actor} ändrade en nyckel till en annan tjänst",
       "platform_mail_server_tried": "{actor} provade en mejlserver",
       "platform_mail_server_changed": "{actor} bytte mejlserver",
@@ -13081,7 +13094,7 @@
       "overview": "Det som väntar på beslut eller har gått fel, och vägen dit där det ordnas.",
       "clubs": "Föreningarna med namn och åtkomst. Du ser ingenting om medlemmarna.",
       "club": "Här hjälper du en förening som har kört fast. Allt du gör syns i föreningens egen logg.",
-      "requests": "De som vill starta en förening här. Den som frågade får ditt svar.",
+      "requests": "Välj vem som får starta en förening här, och svara dem som väntar. Den som frågade får ditt svar.",
       "sessions": "Loggar ut en person på alla enheter, till exempel när en telefon är borta.",
       "jobs": "Det som sker i bakgrunden: utskick, städning och påminnelser. Ordna felet först och kör sedan igen.",
       "applets": "Hur många föreningar som har varje automatisering, och hur ofta den misslyckas.",
@@ -14505,8 +14518,8 @@
         "words": "operatör stäng av öppna ansvarig"
       },
       "opsRequests": {
-        "title": "Nya föreningar att godkänna",
-        "words": "operatör ansökan godkänn"
+        "title": "Nya föreningar: vem som får starta dem, och att godkänna",
+        "words": "operatör ansökan godkänn skapa förening starta registrera tillåta"
       },
       "opsSessions": {
         "title": "Logga ut någon överallt",
@@ -15054,6 +15067,7 @@
     },
     "requests": {
       "title": "Nya föreningar",
+      "waiting": "Väntar på beslut",
       "decided": "Beslutet är sparat och den som frågade har fått besked.",
       "empty": "Ingen väntar på beslut.",
       "asked": "Frågade {date}. Webbadress: {address}",
@@ -15061,6 +15075,28 @@
       "messageHelp": "Den som frågade får svaret direkt. Säger du ja står det också i den nya föreningens logg.",
       "approve": "Godkänn",
       "reject": "Avslå"
+    },
+    "clubCreation": {
+      "title": "Vem får starta en förening?",
+      "mode": {
+        "open": "Alla som har ett konto",
+        "approval": "Alla som har ett konto, efter att en operatör har godkänt",
+        "operators_only": "Bara operatörer"
+      },
+      "about": {
+        "open": "Föreningen skapas direkt, och den som startar den blir dess administratör.",
+        "approval": "Var och en kan fråga. Föreningen skapas när en operatör har godkänt den, och operatörerna får en notis när någon frågar.",
+        "operators_only": "Ingen annan kan starta en förening eller fråga om en."
+      },
+      "env": "Som i .env",
+      "envAbout": "Inställningen på servern bestämmer. Där står det nu: {mode}.",
+      "decides": {
+        "env": "Som i .env",
+        "choice": "Valt av {name} {date}",
+        "unnamed": "Valt av en operatör {date}"
+      },
+      "saved": "Ändringen är sparad. Den gäller överallt inom en minut.",
+      "waiting": "De som redan väntar på beslut ligger kvar vad du än väljer. Du kan fortfarande godkänna eller avslå dem."
     },
     "sessions": {
       "title": "Logga ut någon överallt",
@@ -15232,7 +15268,7 @@
     },
     "capabilityHelp": {
       "support": "Hjälpa en förening som själv har gett tillgång.",
-      "clubs": "Godkänna nya föreningar, stänga av och öppna, bjuda in en föreningsadministratör, logga ut någon.",
+      "clubs": "Godkänna nya föreningar och välja vem som får starta dem, stänga av och öppna, bjuda in en föreningsadministratör, logga ut någon.",
       "billing": "Abonnemang, fakturor, betalningar och vad driften kostar.",
       "messages": "Skriva till föreningarna. Du ser hur många som har läst, aldrig vilka.",
       "maintenance": "Jobb, säkerhetskopior, databasen, automatiseringar och tillägg.",

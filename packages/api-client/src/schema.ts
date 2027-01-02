@@ -1456,7 +1456,7 @@ export interface paths {
     get: operations["Joining_search"];
     put?: never;
     /**
-     * Create a club and become its manager, or ask an operator to (CLUB_CREATION=approval)
+     * Create a club and become its manager, or ask an operator to (where one must approve)
      * @description Requires permission `club.create` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
      */
     post: operations["Onboarding_create"];
@@ -18125,6 +18125,30 @@ export interface paths {
      */
     get: operations["Backups_status"];
     put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/ops/club-creation": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Who may create clubs, and what decides it
+     * @description Requires permission `ops.club_creation.manage` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["ClubCreation_read"];
+    /**
+     * Choose who may create clubs, or let `.env` decide; waiting requests stay
+     * @description Requires permission `ops.club_creation.manage` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    put: operations["ClubCreation_set"];
     post?: never;
     delete?: never;
     options?: never;
@@ -35868,6 +35892,8 @@ export interface components {
       trainingFriends?: boolean;
       developmentPlans?: boolean;
       useStatistics?: boolean;
+      /** @enum {string} */
+      clubCreation?: "create" | "request" | "not_allowed";
     };
     Preferences: {
       /** @enum {string|null} */
@@ -36283,6 +36309,7 @@ export interface components {
           | "ops.costs.manage"
           | "ops.storage.manage"
           | "ops.features.manage"
+          | "ops.club_creation.manage"
           | "ops.secrets.manage"
           | "group.cash_desk.manage"
           | "group.cash_desk.read"
@@ -38472,6 +38499,21 @@ export interface components {
         filesHours: number;
         verificationDays: number;
       };
+    };
+    OpsClubCreation: {
+      /** @enum {string} */
+      mode: "open" | "approval" | "operators_only";
+      /** @enum {string} */
+      choice: "env" | "open" | "approval" | "operators_only";
+      /** @enum {string} */
+      env: "open" | "approval" | "operators_only";
+      /** Format: date-time */
+      changedAt: string | null;
+      changedBy: string | null;
+    };
+    SetOpsClubCreation: {
+      /** @enum {string} */
+      choice: "env" | "open" | "approval" | "operators_only";
     };
     ClubCreationRequestList: {
       items: (components["schemas"]["ClubCreationRequest"] & {
@@ -126938,6 +126980,149 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["BackupStatus"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  ClubCreation_read: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OpsClubCreation"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  ClubCreation_set: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SetOpsClubCreation"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OpsClubCreation"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
         };
       };
       /** @description Not logged in */

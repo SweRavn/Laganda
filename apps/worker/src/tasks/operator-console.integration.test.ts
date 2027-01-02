@@ -381,3 +381,59 @@ describe("a function of the installation, turned on or off (P3.46)", () => {
     ]);
   });
 });
+
+describe("somebody asks to start a club (ADR 0018)", () => {
+  it("is told to the operators with `clubs` once, but for the one who asks, while it waits", async () => {
+    const [asks, told, without] = [uuidv7(), uuidv7(), uuidv7()];
+    for (const id of [asks, told, without]) {
+      await t.query(
+        "admin",
+        "INSERT INTO people (id, given_name, family_name) VALUES ($1, 'Test', 'Test')",
+        [id],
+      );
+      await t.query(
+        "admin",
+        "INSERT INTO accounts (person_id, email, email_verified_at) VALUES ($1, $2, now())",
+        [id, `${id}@example.test`],
+      );
+      await addOperator(t, id, { capabilities: [id === without ? "maintenance" : "clubs"] });
+    }
+    const requests = { pending: uuidv7(), rejected: uuidv7() };
+    for (const [status, id] of Object.entries(requests)) {
+      await t.query(
+        "admin",
+        `INSERT INTO club_creation_requests (id, requested_by_person_id, status, name, slug, country)
+         VALUES ($1, $2, $3, 'Ny klubb', $4, 'SE')`,
+        [id, asks, status, `ny-${id.slice(-8)}`],
+      );
+    }
+    const handler = notificationsHandler({
+      channels: { email: true, push: false },
+      mail: { webUrl: "https://laganda.test", invitationTokenKey: undefined },
+    });
+    for (const requestId of [requests.pending, requests.pending, requests.rejected]) {
+      const event = {
+        id: uuidv7(),
+        type: "club_creation_request.created",
+        payload: { requestId },
+        idempotencyKey: requestId,
+      };
+      await t.db.withSystem("test", {}, (tx) => handler.handle(event as never, tx));
+    }
+    const { rows } = await t.query(
+      "admin",
+      `SELECT recipient_person_id, club_id, subject_type, subject_id, params FROM notifications
+       WHERE type = 'ops.club.requested' AND recipient_person_id = ANY ($1)`,
+      [[asks, told, without]],
+    );
+    expect(rows).toEqual([
+      {
+        recipient_person_id: told,
+        club_id: null,
+        subject_type: "ops_club_requests",
+        subject_id: null,
+        params: {},
+      },
+    ]);
+  });
+});

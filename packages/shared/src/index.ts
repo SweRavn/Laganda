@@ -108,6 +108,7 @@ export * from "./mention-parts.ts";
 export * from "./mentions.ts";
 export * from "./notifications.ts";
 export * from "./ops/backup-status.ts";
+export * from "./ops/club-creation.ts";
 export * from "./ops/console.ts";
 export * from "./ops/features.ts";
 export * from "./ops/note.ts";

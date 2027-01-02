@@ -1,12 +1,12 @@
 ---
 id: help-a-club
 title: Så hjälper du en förening som har kört fast
-summary: Godkänn nya föreningar, bjud in en ny administratör, ge mer tid, stäng av eller logga ut någon.
+summary: Välj vem som får starta en förening, godkänn nya, bjud in en ny administratör, ge mer tid, stäng av eller logga ut någon.
 guides: operator 20
 screens: /ops/clubs, /ops/clubs/[clubId], /ops/creation-requests, /ops/sessions
-keywords: förening, ansvarig borta, styrelse, avstängd, tappad telefon
+keywords: förening, skapa förening, starta förening, ansvarig borta, styrelse, avstängd, tappad telefon
 related: operator-console, roles
-updated: 2026-12-26
+updated: 2027-01-02
 ---
 
 Du behöver ”Föreningar” för det här. Öppna ”Alla föreningar” och sök på namnet. Du ser föreningens åtkomst och hur många medlemmar och administratörer den har, men aldrig vilka de är.
@@ -36,7 +36,15 @@ Under ”Åtkomst” kan du välja ”Tillåt bara läsning”, ”Stäng av fö
 
 ## Nya föreningar {#new}
 
-Under ”Nya föreningar” väntar de som vill starta en förening här. Välj ”Godkänn” eller ”Avslå”. Skriv ett svar till den som frågade. Säger du nej, skriv varför.
+Under ”Nya föreningar” väljer du vem som får starta en förening. Ett tryck räcker, och det gäller inom en minut.
+
+- **”Alla som har ett konto”**: föreningen skapas direkt.
+- **”Alla som har ett konto, efter att en operatör har godkänt”**: den som vill starta en förening frågar, och du får en notis.
+- **”Bara operatörer”**: ingen annan kan starta en förening eller fråga om en.
+
+Väljer du ”Som i .env” bestämmer inställningen på servern igen.
+
+Längre ner står de som väntar på svar. De ligger kvar även om du ändrar valet. Välj ”Godkänn” eller ”Avslå”. Skriv ett svar till den som frågade. Säger du nej, skriv varför.
 
 ## Logga ut någon överallt {#logout}
 

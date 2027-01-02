@@ -304,6 +304,9 @@ export const NOTIFICATION_TYPES = {
   "ops.vulnerability.found": { category: "club_admin", immediate: true },
   // A function of the installation, on or off (P3.46): to the other operators with `features`.
   "ops.feature.changed": { category: "club_admin", immediate: true },
+  // Somebody asks to start a club (ADR 0018): to the operators with `clubs`.
+  // In the daily email, so that many requests are not as many emails.
+  "ops.club.requested": { category: "club_admin" },
   // A secret of the installation (P3.47): to every operator, whoever did it
   // too, so that one who did not notices.
   "ops.secret.changed": { category: "club_admin", mandatoryEmail: true, immediate: true },

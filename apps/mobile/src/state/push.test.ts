@@ -142,6 +142,10 @@ describe("appRoute", () => {
     expect(open).toHaveBeenLastCalledWith(
       expect.stringMatching(/^https?:\/\/.*\/ops\/training-friends$/),
     );
+    openNotice("/ops/creation-requests");
+    expect(open).toHaveBeenLastCalledWith(
+      expect.stringMatching(/^https?:\/\/.*\/ops\/creation-requests$/),
+    );
     expect(push).not.toHaveBeenCalled();
     openNotice("/me/training");
     expect(push).toHaveBeenCalledWith("/my-training");

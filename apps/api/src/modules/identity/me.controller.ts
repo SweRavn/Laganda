@@ -31,6 +31,7 @@ import { ProblemError } from "../../platform/http/problem-error.ts";
 import { FEATURES } from "../../platform/infra/features.ts";
 import { AccountsService } from "../accounts/index.ts";
 import {
+  AuthorizationService,
   clubPermissions,
   CurrentAuthorization,
   type GroupAssignment,
@@ -65,6 +66,7 @@ export class MeController {
   private readonly testServer: TestServerService;
   private readonly erasure: PendingDeletionLookup;
   private readonly features: InstallationFeatures;
+  private readonly authorization: AuthorizationService;
 
   constructor(
     people: PeopleService,
@@ -79,7 +81,9 @@ export class MeController {
     testServer: TestServerService,
     @Inject(PENDING_DELETION) erasure: PendingDeletionLookup,
     @Inject(FEATURES) features: InstallationFeatures,
+    authorization: AuthorizationService,
   ) {
+    this.authorization = authorization;
     this.people = people;
     this.clubs = clubs;
     this.sessions = sessions;
@@ -132,6 +136,7 @@ export class MeController {
       trainingFriends: this.features.isOn("training_friends"),
       developmentPlans: this.features.isOn("development_plans"),
       useStatistics: this.features.isOn("use_statistics"),
+      clubCreation: this.authorization.clubCreationFor(actor),
     };
   }
 

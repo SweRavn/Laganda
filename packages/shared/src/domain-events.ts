@@ -460,6 +460,8 @@ export const DOMAIN_EVENTS = {
     personId: id,
     change: z.enum(["appointed", "removed", "handed_over", "claimed", "reassigned"]),
   }),
+  /** Somebody asks to start a club: the operators with `clubs` are told. */
+  "club_creation_request.created": z.object({ requestId: id }),
   "club_creation_request.decided": z.object({ requestId: id }),
   /** Member register (P1.2): every club manager hears about an export. */
   "members.exported": z.object({ exportId: id, clubId: id }),

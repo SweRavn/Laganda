@@ -4956,6 +4956,31 @@ const CASES: Case[] = [
       await t.query("admin", "UPDATE ops.installation_features SET choice = 'env'");
     },
   },
+  // Who may start a club (ADR 0018): one row, once somebody has chosen.
+  {
+    route: "GET /api/v1/ops/club-creation",
+    persona: "operator",
+    method: "GET",
+    url: () => "/api/v1/ops/club-creation",
+    mfa: true,
+    statements: 1,
+    pages: 15,
+  },
+  {
+    route: "PUT /api/v1/ops/club-creation",
+    persona: "operator",
+    method: "PUT",
+    url: () => "/api/v1/ops/club-creation",
+    body: () => ({ choice: "approval" }),
+    mfa: true,
+    // One at a time, the choice before, the choice, its audit event and what
+    // the operator did; then this process reads it again.
+    statements: 6,
+    pages: 110,
+    reset: async () => {
+      await t.query("admin", "DELETE FROM ops.club_creation");
+    },
+  },
   // Keys to services outside and the mail server (P3.47): a row per secret somebody has changed.
   {
     route: "GET /api/v1/ops/secrets",

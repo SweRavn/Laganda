@@ -317,6 +317,7 @@ import {
   OperatorListSchema,
   OperatorSubscriptionPageSchema,
   OpsAppletsSchema,
+  OpsClubCreationSchema,
   OpsClubPageSchema,
   OpsClubSchema,
   OpsDatabaseReportSchema,
@@ -3490,6 +3491,10 @@ export const getOpsClubs = cache((query: string) =>
 );
 export const getOpsClub = cache((clubId: string) =>
   apiGet(`/api/v1/ops/clubs/${requireId(clubId)}`, OpsClubSchema, { nullOn: [403] }),
+);
+/** Who may start a club, and what decides it (ADR 0018). */
+export const getOpsClubCreation = cache(() =>
+  apiGet("/api/v1/ops/club-creation", OpsClubCreationSchema, { nullOn: [403] }),
 );
 export const getOpsClubRequests = cache((status: string, cursor: string | null) =>
   apiGet(

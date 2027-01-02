@@ -40,12 +40,23 @@ describe("operator forms", () => {
     const without = [
       ...["create", "save", "clubs", "delete"].map((a) => `ops-message-${a}`),
       "ops-support-note",
+      // One tap, as the switches for functions: who chose and when is kept, and can be taken back.
+      "ops-club-creation",
     ];
     for (const action of Object.keys(OPS_ACTIONS).filter((a) => !without.includes(a))) {
       const sent = call(action, values) as { body: Record<string, unknown> };
       // A paused automation's reason is the note its maker sees.
       expect([sent.body.reason, sent.body.note], action).toContain(REASON);
     }
+  });
+
+  it("chooses who may start a club with one tap, and only among the choices", () => {
+    expect(call("ops-club-creation", { choice: "approval" })).toMatchObject({
+      path: "/api/v1/ops/club-creation",
+      method: "PUT",
+      body: { choice: "approval" },
+    });
+    expect(call("ops-club-creation", { choice: "anybody" })).toBeNull();
   });
 
   it("send nothing without a real ID", () => {

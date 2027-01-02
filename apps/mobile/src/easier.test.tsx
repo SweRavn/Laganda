@@ -10,12 +10,14 @@ import { shippedProfile } from "@laganda/shared";
 import { onlineManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import type { ReactNode } from "react";
+import { Linking } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { IntlProvider } from "use-intl";
 
 import type { ChatSummary } from "./api/queries.ts";
 import { ChatRow } from "./components/chat-parts.tsx";
 import { HelpLink } from "./components/help.tsx";
+import { webUrl } from "./web-url.ts";
 
 const ME = "0199a000-0000-7000-8000-000000000001";
 const ELSA = "0199a000-0000-7000-8000-000000000003";
@@ -454,6 +456,35 @@ describe("Mer and Inställningar", () => {
       expect(screen.getByText(heading)).toBeTruthy();
     await press("open-payments");
     expect(mockPush).toHaveBeenCalledWith("/settings/payments");
+  });
+
+  it.each([
+    ["create", true],
+    ["request", true],
+    ["not_allowed", false],
+    // An older server, or a kept answer from before the field.
+    [undefined, false],
+  ])("says that a new club is started on the web: %s", async (clubCreation, shown) => {
+    const opened = jest.spyOn(Linking, "openURL").mockResolvedValue(true);
+    Object.assign(answers["/api/v1/me"] as object, clubCreation ? { clubCreation } : {});
+    // With a club, and without one.
+    for (const clubs of [answers["/api/v1/me/clubs"], { clubs: [] }]) {
+      opened.mockClear();
+      answers["/api/v1/me/clubs"] = clubs;
+      await open("more");
+      const text = screen.queryByText("En ny förening startar du på webben.");
+      expect(text !== null).toBe(shown);
+      expect(screen.queryByTestId("new-club-on-web") !== null).toBe(shown);
+      if (shown) {
+        // Larger letters take more lines; nothing is cut.
+        expect(text!.props.numberOfLines).toBeUndefined();
+        expect(screen.getByText("Ny förening på webben").props.numberOfLines).toBeUndefined();
+        await press("new-club-on-web");
+        expect(opened).toHaveBeenCalledWith(webUrl("/clubs/new"));
+      }
+      screen.unmount();
+    }
+    opened.mockRestore();
   });
 
   it("points from the settings to the fees, and shows the time zone as one row", async () => {

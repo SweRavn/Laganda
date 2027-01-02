@@ -5,6 +5,7 @@
 
 import { PersonSummarySchema } from "../auth/schemas.ts";
 import { ClubLookSchema } from "../look/schemas.ts";
+import { CLUB_CREATION_ANSWERS } from "../ops/club-creation.ts";
 import { OperatorExplanationSchema } from "../ops/note.ts";
 import { z } from "../zod.ts";
 import {
@@ -53,8 +54,8 @@ export const MyProfileSchema = z
     birthDate: z.iso.date().nullable(),
     /** Name and birth date are known: the person may create clubs and join. */
     complete: z.boolean(),
-    /** What POST /clubs does for this person (CLUB_CREATION, ADR 0018). */
-    clubCreation: z.enum(["create", "request", "not_allowed"]),
+    /** What POST /clubs does for this person now (ADR 0018). */
+    clubCreation: z.enum(CLUB_CREATION_ANSWERS),
     /** P2.7d: the contact details the person changes themselves. */
     phone: z.string().nullable().optional(),
     address: PostalAddressSchema.nullable().optional(),

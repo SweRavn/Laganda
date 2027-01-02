@@ -120,7 +120,7 @@ export function appRoute(link: string): string {
  * Opens what a notice is about. A reported comment on a workout (P3.25 parts D and E)
  * or programme (P3.38 parts B and C) is handled on the web only, and opens there; so is
  * what a moderator of the forum has decided about oneself, and what waits for
- * the moderators of a forum (P3.42).
+ * the moderators of a forum (P3.42), and who asks the operators for a club.
  */
 export function openNotice(link: string): void {
   const [path = ""] = link.split("?");
@@ -131,6 +131,7 @@ export function openNotice(link: string): void {
     path === "/forum/mine" ||
     /^\/forums\/[0-9a-f-]{36}\/moderate$/.test(path) ||
     path === "/ops/forum" ||
+    path === "/ops/creation-requests" ||
     path === "/ops/training-friends"
   ) {
     void Linking.openURL(webUrl(path));

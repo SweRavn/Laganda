@@ -2,7 +2,7 @@
 // The operator console (P3.26 part B, ADR 0084) on the demo data: the first
 // page, a failed job dropped with a reason, what the service costs (D.1),
 // known vulnerabilities (S.8), statistics (P3.48), how much room films may take (P3.38), a function turned
-// off and on (P3.46), a key typed in and taken back (P3.47), a club made read
+// off and on (P3.46), who may start a club (ADR 0018), a key typed in and taken back (P3.47), a club made read
 // only and opened again, and a volunteer with support only, who sees no club.
 import { expect, type Page, test } from "@playwright/test";
 
@@ -266,6 +266,54 @@ test("a function is turned off and on for the whole server, without a restart", 
   await expect(forum).toContainText("Som i .env");
   await expect(state).toHaveText("På");
   await member.context().close();
+});
+
+test("who may start a club is chosen with one tap, and `.env` counts when it is taken back", async ({
+  page,
+  browser,
+}) => {
+  // What a member of a club has in the menu, all the while logged in.
+  const member = await (await browser.newContext()).newPage();
+  await loginAs(member, PERSONAS.anna, { returnTo: "/" });
+  const newClub = async () => {
+    await member.goto("/");
+    await member.getByTestId("user-menu").click();
+    await expect(member.getByRole("menuitem", { name: "Min profil" })).toBeVisible();
+    return member.getByRole("menuitem", { name: "Ny förening" }).count();
+  };
+  await loginAs(page, PERSONAS.operator, { returnTo: "/ops/creation-requests", mfa: true });
+  const section = page.getByTestId("club-creation");
+  const now = page.getByTestId("club-creation-now");
+  const choice = (name: string) => page.getByTestId(`club-creation-${name}`);
+  await expect(section).toContainText("Vem får starta en förening?");
+  await expect(choice("env")).toHaveAttribute("aria-pressed", "true");
+  const before = await now.innerText();
+
+  await choice("approval").click();
+  await expect(now).toHaveText("Alla som har ett konto, efter att en operatör har godkänt");
+  await expect(choice("approval")).toHaveAttribute("aria-pressed", "true");
+  await expect(section).toContainText("Valt av");
+  // It is there for who has to ask, too, and the page says which.
+  expect(await newClub()).toBe(1);
+  await member.goto("/clubs/new");
+  await expect(member.getByTestId("create-club-form")).toContainText("Skicka ansökan");
+  await choice("operators_only").click();
+  await expect(now).toHaveText("Bara operatörer");
+  await expect(choice("approval")).toHaveAttribute("aria-pressed", "false");
+  expect(await newClub()).toBe(0);
+  await expect(member.getByTestId("nav-new-club")).toHaveCount(0);
+  await member.goto("/clubs/new");
+  await expect(member.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(member.getByTestId("create-club-form")).toHaveCount(0);
+  await member.context().close();
+  // It is kept, and is not only shown.
+  await page.reload();
+  await expect(now).toHaveText("Bara operatörer");
+  expect(await seriousOrWorse(page)).toEqual([]);
+
+  await choice("env").click();
+  await expect(now).toHaveText(before);
+  await expect(section).toContainText("Som i .env");
 });
 
 test("a key is typed in and never shown again, and `.env` counts when it is taken back", async ({

@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import type { InstallationClubCreation } from "@laganda/server-kit/club-creation";
 import { Module } from "@nestjs/common";
 
 import { API_CONFIG, type ApiConfig } from "../../config.ts";
+import { CLUB_CREATION } from "../../platform/infra/club-creation.ts";
 import { DATABASE, type OptionalDatabase, requireDatabase } from "../../platform/infra/database.ts";
 import { AccountsModule, AccountsService } from "../accounts/index.ts";
 import { AntiAbuseModule } from "../anti-abuse/index.ts";
@@ -13,6 +15,8 @@ import { InvitationsService, JoiningModule } from "../joining/index.ts";
 import { MembershipsModule, MembershipsService } from "../memberships/index.ts";
 import { PeopleModule, PeopleService } from "../people/index.ts";
 import { RolesModule, RolesService } from "../roles/index.ts";
+import { ClubCreationController } from "./club-creation.controller.ts";
+import { ClubCreationService } from "./club-creation.service.ts";
 import { ManagersController } from "./managers.controller.ts";
 import { OnboardingController } from "./onboarding.controller.ts";
 import { OnboardingService } from "./onboarding.service.ts";
@@ -30,7 +34,7 @@ import { OnboardingService } from "./onboarding.service.ts";
     PeopleModule,
     RolesModule,
   ],
-  controllers: [OnboardingController, ManagersController],
+  controllers: [OnboardingController, ClubCreationController, ManagersController],
   providers: [
     {
       provide: OnboardingService,
@@ -69,6 +73,12 @@ import { OnboardingService } from "./onboarding.service.ts";
           setup,
           defaultCountry: config.DEFAULT_COUNTRY,
         }),
+    },
+    {
+      provide: ClubCreationService,
+      inject: [DATABASE, CLUB_CREATION],
+      useFactory: (db: OptionalDatabase, clubCreation: InstallationClubCreation) =>
+        new ClubCreationService(requireDatabase(db), clubCreation),
     },
   ],
   exports: [OnboardingService],

@@ -435,6 +435,8 @@ export type EnumNamespace =
   | "ops.issues"
   | "openCosts.kinds"
   | "openCosts.done"
+  | "ops.clubCreation.mode"
+  | "ops.clubCreation.about"
   | "ops.fine"
   | "ops.accessStates"
   | "ops.club.done"

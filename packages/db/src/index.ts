@@ -12,6 +12,7 @@ export {
   invalidatesAuthorization,
 } from "./authorization-cache.ts";
 export { inClub } from "./club-context.ts";
+export { readClubCreationChoice } from "./club-creation.ts";
 export { refreshConsoleNumbers } from "./console-numbers.ts";
 export type { ActorContext, ActorKind, TenantContext } from "./context.ts";
 export {

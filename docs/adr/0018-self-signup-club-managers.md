@@ -88,3 +88,29 @@ and settings are in `docs/security.md`, "Rate limits".
   the registered domain by a simple rule instead of the public suffix list
   (a large, often updated file); under a rare registry, unrelated domains
   can share a limit, and the operators then help.
+
+## Amendment (2027-01-02): chosen in the operators' console
+
+An operator with `clubs` chooses on `/ops/creation-requests` who may start a
+club: everyone with an account, everyone once an operator has approved, or
+operators only. It follows the installation's functions (ADR 0107).
+
+- **Precedence.** The choice counts before `CLUB_CREATION`. Without one, or
+  with "as in `.env`", `CLUB_CREATION` decides, else the default of
+  `DEPLOYMENT_MODE`.
+- **At once.** The choice (`ops.club_creation`, migration 0247) is in memory in
+  every API process (`InstallationClubCreation`), told by Valkey and read again
+  every 20 seconds. The policy of `club.create`, its second factor, the
+  profile's `clubCreation` and `POST /clubs` ask it each time; no request reads
+  the table.
+- **Strict until known.** Until the database has answered once, only operators
+  may create clubs, whatever `.env` says. If it stops answering later, the last
+  known choice stands.
+- **Who changes it.** Permission `ops.club_creation.manage`, with a second factor
+  and a recent login; no typed reason. The audit log and the operators' log
+  say from what to what.
+- **What waits stays.** A change touches no request. Operators can approve or
+  refuse those that wait in every mode, and the page says so.
+- **Operators are told.** A new request gives a notice to the operators with
+  `clubs`, but for the one who asks: that somebody wants to start a club, never
+  which or who. By email it comes in the daily one.

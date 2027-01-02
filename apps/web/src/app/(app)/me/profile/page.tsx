@@ -8,7 +8,7 @@
 // logs in and the page says the change is waiting. Children's contact
 // details are changed on their profiles (a guardian acting for them).
 import { formatDateTime, personLabel, PersonName } from "@laganda/ui";
-import { foldClass, quietButtonClass, RowLink, TextLink } from "@laganda/ui/links";
+import { foldClass, LinkButton, quietButtonClass, RowLink, TextLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {
@@ -82,14 +82,22 @@ export default async function ProfilePage({ searchParams }: Props) {
           {". "}
           <span data-testid="me-mfa">{me.mfa ? t("account.mfa.on") : t("account.mfa.off")}</span>
         </p>
-        <button
-          type="submit"
-          form={LOGOUT_FORM}
-          data-testid="logout"
-          className={secondaryButtonClass}
-        >
-          {t("userMenu.logout")}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="submit"
+            form={LOGOUT_FORM}
+            data-testid="logout"
+            className={secondaryButtonClass}
+          >
+            {t("userMenu.logout")}
+          </button>
+          {/* As in the user menu, which needs JavaScript. */}
+          {profile.complete && profile.clubCreation !== "not_allowed" ? (
+            <LinkButton href="/clubs/new" data-testid="new-club">
+              {t("userMenu.newClub")}
+            </LinkButton>
+          ) : null}
+        </div>
       </div>
 
       {/* Whoever has just signed up fills in their name first. */}

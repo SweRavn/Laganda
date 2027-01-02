@@ -1398,7 +1398,8 @@ export const POLICIES: readonly Policy[] = [
   operatorPolicy("billing.subscriptions.list", "platform"),
   operatorPolicy("billing.invoices.list", "platform"),
   operatorPolicy("billing.invoices.manage", "platform"),
-  // Joining (P1.1, ADR 0018). Club creation follows CLUB_CREATION: anyone
+  // Joining (P1.1, ADR 0018). Club creation follows the
+  // operators' choice, or CLUB_CREATION: anyone
   // logged in (open, approval: the service then files a request), only
   // operators (operators_only, with a second factor). The service also
   // requires a completed profile.
@@ -1410,6 +1411,7 @@ export const POLICIES: readonly Policy[] = [
     { mfa: ({ resource }) => resource.clubCreation === "operators_only" },
   ),
   operatorPolicy("club.creation.decide", "platform"),
+  operatorPolicy("ops.club_creation.manage", "platform"),
   // All waiting lists and the out-of-order decisions (P1.10b): managers and
   // registrars (they approve the club memberships that follow); owners see
   // their own lists only.

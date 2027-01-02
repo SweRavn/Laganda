@@ -341,9 +341,3 @@ export const loadApiConfig = (env: NodeJS.ProcessEnv = process.env): ApiConfig =
 
 /** Dependency-injection token for the configuration. */
 export const API_CONFIG = Symbol("API_CONFIG");
-
-/** CLUB_CREATION, or its default: open on the hosted service, operators only when self-hosted (ADR 0018). */
-export const clubCreationMode = (
-  config: Pick<ApiConfig, "CLUB_CREATION" | "DEPLOYMENT_MODE">,
-): "open" | "approval" | "operators_only" =>
-  config.CLUB_CREATION ?? (config.DEPLOYMENT_MODE === "hosted" ? "open" : "operators_only");

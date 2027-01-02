@@ -1029,6 +1029,8 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
     "changes of mail server (P3.47) asked for, made by the host's service or taken back; a day",
   "ops.installation_secrets":
     "which of the installation's secrets were changed in the console (P3.47), never a value; changes are in the audit log (platform.secret.changed)",
+  "ops.club_creation":
+    "who may start a club, chosen by the operators (ADR 0018); changes are in the audit log (platform.club_creation.changed)",
   "ops.installation_features":
     "which of the installation's functions the operators have on (P3.46); changes are in the audit log (platform.feature.changed)",
   "ops.storage_settings":

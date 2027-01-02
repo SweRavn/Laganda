@@ -100,6 +100,22 @@ describe("notice texts", () => {
     expect(JSON.stringify(changed("MAIL_SERVER", "console"))).not.toContain("never shown");
   });
 
+  it("say that somebody wants to start a club, never which or who (ADR 0018)", () => {
+    const notice = renderNotice("sv", {
+      type: "ops.club.requested",
+      clubId: null,
+      clubName: null,
+      subjectType: "ops_club_requests",
+      subjectId: null,
+      params: { title: "never shown" },
+    });
+    expect(notice).toMatchObject({
+      title: "Någon vill starta en förening",
+      link: "/ops/creation-requests",
+    });
+    expect(JSON.stringify(notice)).not.toContain("never shown");
+  });
+
   it("say which function was turned on or off (P3.46)", () => {
     const changed = (feature: string, featureOn: boolean) =>
       renderNotice("sv", {

@@ -1,12 +1,12 @@
 ---
 id: help-a-club
 title: How to help a club that is stuck
-summary: Approve new clubs, invite a new administrator, give more time, suspend, or log someone out.
+summary: Choose who may start a club, approve new ones, invite a new administrator, give more time, suspend, or log someone out.
 guides: operator 20
 screens: /ops/clubs, /ops/clubs/[clubId], /ops/creation-requests, /ops/sessions
-keywords: club, manager gone, board, suspended, lost phone
+keywords: club, create club, start club, manager gone, board, suspended, lost phone
 related: operator-console, roles
-updated: 2026-12-26
+updated: 2027-01-02
 ---
 
 You need “Clubs” for this. Open “All clubs” and search for the name. You see the club’s access and how many members and administrators it has, but never who they are.
@@ -36,7 +36,15 @@ Under “Access” you can choose “Allow reading only”, “Suspend the club�
 
 ## New clubs {#new}
 
-Under “New clubs” are those who want to start a club here. Choose “Approve” or “Refuse”. Write an answer to the applicant. If you refuse, say why.
+Under “New clubs” you choose who may start a club. One tap is enough, and it counts within a minute.
+
+- **“Everyone who has an account”**: the club is created at once.
+- **“Everyone who has an account, once an operator has approved”**: whoever wants to start a club asks, and you get a notification.
+- **“Operators only”**: nobody else can start a club or ask for one.
+
+Choose “As in .env” and the setting on the server decides again.
+
+Further down are those who wait for an answer. They stay there even if you change the choice. Choose “Approve” or “Refuse”. Write an answer to the applicant. If you refuse, say why.
 
 ## Log someone out everywhere {#logout}
 

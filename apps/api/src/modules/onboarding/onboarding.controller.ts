@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Completing the profile after sign-up and creating clubs (ADR 0018, P1.1).
 
+import type { InstallationClubCreation } from "@laganda/server-kit/club-creation";
 import {
   type ClubCreationRequestList,
   ClubCreationRequestListSchema,
@@ -26,12 +27,13 @@ import {
 } from "@laganda/shared";
 import { Body, Controller, Inject, Param, Query } from "@nestjs/common";
 
-import { API_CONFIG, type ApiConfig, clubCreationMode } from "../../config.ts";
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { Endpoint } from "../../platform/http/endpoint.ts";
+import { CLUB_CREATION } from "../../platform/infra/club-creation.ts";
 import { type Account, AccountsService } from "../accounts/index.ts";
 import { AntiAbuseService } from "../anti-abuse/index.ts";
 import {
+  AuthorizationService,
   CurrentAuthorization,
   operatorActor,
   PersonPresenter,
@@ -65,7 +67,8 @@ export class OnboardingController {
   private readonly onboarding: OnboardingService;
   private readonly people: PeopleService;
   private readonly presenter: PersonPresenter;
-  private readonly mode: ReturnType<typeof clubCreationMode>;
+  private readonly authorization: AuthorizationService;
+  private readonly clubCreation: InstallationClubCreation;
   private readonly accounts: AccountsService;
   private readonly antiAbuse: AntiAbuseService;
 
@@ -73,16 +76,18 @@ export class OnboardingController {
     onboarding: OnboardingService,
     people: PeopleService,
     presenter: PersonPresenter,
-    @Inject(API_CONFIG) config: ApiConfig,
+    @Inject(CLUB_CREATION) clubCreation: InstallationClubCreation,
     accounts: AccountsService,
     antiAbuse: AntiAbuseService,
+    authorization: AuthorizationService,
   ) {
+    this.authorization = authorization;
     this.antiAbuse = antiAbuse;
     this.accounts = accounts;
     this.onboarding = onboarding;
     this.people = people;
     this.presenter = presenter;
-    this.mode = clubCreationMode(config);
+    this.clubCreation = clubCreation;
   }
 
   @Endpoint({
@@ -167,7 +172,7 @@ export class OnboardingController {
   @Endpoint({
     method: "POST",
     path: "clubs",
-    summary: "Create a club and become its manager, or ask an operator to (CLUB_CREATION=approval)",
+    summary: "Create a club and become its manager, or ask an operator to (where one must approve)",
     tags: ["clubs"],
     access: { permission: "club.create", resource: "platform" },
     request: { body: CreateClubRequestSchema },
@@ -181,7 +186,10 @@ export class OnboardingController {
   ): Promise<CreateClubResult> {
     const operator = authz.actor.hasCapability("clubs") && authz.actor.mfa;
     const create = () =>
-      this.onboarding.createOrRequest(authz.context, body, { mode: this.mode, operator });
+      this.onboarding.createOrRequest(authz.context, body, {
+        mode: this.clubCreation.mode,
+        operator,
+      });
     // At most a few clubs a day per email domain on the hosted service (S.1).
     const limited = this.antiAbuse.limitsDomains && !operator;
     const result = limited
@@ -278,18 +286,11 @@ export class OnboardingController {
     const summary = await this.presenter.presentOne(authz, null, person);
     const account = known === undefined ? await this.accounts.getOwnAccount(authz.context) : known;
     if (!summary) throw new DomainError("not_found");
-    const operator = authz.actor.hasCapability("clubs");
-    const clubCreation =
-      this.mode === "open" || operator
-        ? "create"
-        : this.mode === "approval"
-          ? "request"
-          : "not_allowed";
     return {
       person: summary,
       birthDate: person.birthDate,
       complete: person.birthDate !== null,
-      clubCreation,
+      clubCreation: this.authorization.clubCreationFor(authz.actor),
       // P2.7d: one's own contact details and login email (ADR 0057).
       phone: person.phone,
       address: person.address,

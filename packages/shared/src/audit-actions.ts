@@ -451,6 +451,8 @@ export const AUDIT_ACTIONS = [
   "storage.settings.changed",
   // A function of the installation, on or off (P3.46): which, from, to, and that the conditions were read.
   "platform.feature.changed",
+  // Who may start a club (ADR 0018): from and to.
+  "platform.club_creation.changed",
   // A key to a service outside (P3.47): which, and from where to where it is taken. Never anything of the value.
   "platform.secret.changed",
   // The mail server: one was tried, and one replaced another.

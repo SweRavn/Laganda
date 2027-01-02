@@ -32,6 +32,7 @@ export type OperatorCapability = (typeof OPERATOR_CAPABILITIES)[number];
 export const OPERATOR_PERMISSIONS = {
   "club.access_state.update": "clubs",
   "club.creation.decide": "clubs",
+  "ops.club_creation.manage": "clubs",
   "club.managers.reassign": "clubs",
   "club.administrators.extend_grace": "clubs",
   "club_types.read": "clubs",

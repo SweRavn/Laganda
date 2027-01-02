@@ -3,6 +3,8 @@
 // club type whose roles the club gets (P1.15 B).
 import { enumKey } from "@laganda/i18n";
 import { CLUB_ADMINISTRATORS_MAX, JOIN_POLICIES, parseEmailList } from "@laganda/shared";
+import { EmptyState } from "@laganda/ui";
+import { LinkButton } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass } from "../../../../components/action-form.tsx";
@@ -33,7 +35,35 @@ export default async function NewClubPage({ searchParams }: Props) {
     texts?.[locale.slice(0, 2)] ?? texts?.sv ?? texts?.en ?? "";
   const request = profile.clubCreation === "request";
   if (profile.clubCreation === "not_allowed") {
-    return <p className="text-muted">{t("onboarding.creationNotAllowed")}</p>;
+    return (
+      <div className="max-w-lg space-y-4">
+        <PageHeading helpTopic="club.create">{t("createClubForm.title")}</PageHeading>
+        <p className="text-muted">{t("onboarding.creationNotAllowed")}</p>
+      </div>
+    );
+  }
+  const title = request ? t("createClubForm.requestTitle") : t("createClubForm.title");
+  // The club's first administrator needs a name and a birth date: first that, then back here.
+  if (!profile.complete) {
+    return (
+      <div className="max-w-lg space-y-4">
+        <PageHeading helpTopic="club.create">{title}</PageHeading>
+        <EmptyState
+          title={t("onboarding.completeProfile")}
+          actions={
+            <LinkButton
+              href="/me/profile?next=%2Fclubs%2Fnew"
+              look="primary"
+              data-testid="complete-profile"
+            >
+              {t("profileForm.title")}
+            </LinkButton>
+          }
+        >
+          <p>{t("createClubForm.profileFirst")}</p>
+        </EmptyState>
+      </div>
+    );
   }
   // What was typed, when it could not be saved (?error).
   const typed = (name: string) => draft?.get(name)?.[0];
@@ -44,9 +74,7 @@ export default async function NewClubPage({ searchParams }: Props) {
   const regionNames = new Intl.DisplayNames([locale], { type: "region" });
   return (
     <div className="max-w-lg space-y-4">
-      <PageHeading helpTopic="club.create">
-        {request ? t("createClubForm.requestTitle") : t("createClubForm.title")}
-      </PageHeading>
+      <PageHeading helpTopic="club.create">{title}</PageHeading>
       {request ? <p className="text-muted">{t("createClubForm.requestIntro")}</p> : null}
       <FormError code={params.error} />
       <ActionForm action="create-club" className="space-y-4" testId="create-club-form">

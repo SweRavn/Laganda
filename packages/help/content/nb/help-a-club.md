@@ -1,12 +1,12 @@
 ---
 id: help-a-club
 title: Slik hjelper du en klubb som står fast
-summary: Godkjenn nye klubber, inviter en ny administrator, gi mer tid, steng eller logg ut noen.
+summary: Velg hvem som kan starte en klubb, godkjenn nye, inviter en ny administrator, gi mer tid, steng eller logg ut noen.
 guides: operator 20
 screens: /ops/clubs, /ops/clubs/[clubId], /ops/creation-requests, /ops/sessions
-keywords: klubb, ansvarlig borte, styre, stengt, mistet telefon
+keywords: klubb, opprette klubb, starte klubb, ansvarlig borte, styre, stengt, mistet telefon
 related: operator-console, roles
-updated: 2026-12-26
+updated: 2027-01-02
 ---
 
 Du trenger «Klubber» for dette. Åpne «Alle klubber» og søk på navnet. Du ser klubbens tilgang og hvor mange medlemmer og administratorer den har, men aldri hvem de er.
@@ -36,7 +36,15 @@ Under «Tilgang» kan du velge «Tillat bare lesing», «Steng klubben» eller �
 
 ## Nye klubber {#new}
 
-Under «Nye klubber» venter de som vil starte en klubb her. Velg «Godkjenn» eller «Avslå». Skriv et svar til den som spurte. Sier du nei, skriv hvorfor.
+Under «Nye klubber» velger du hvem som kan starte en klubb. Ett trykk er nok, og det gjelder innen et minutt.
+
+- **«Alle som har en konto»**: klubben opprettes med en gang.
+- **«Alle som har en konto, etter at en operatør har godkjent»**: den som vil starte en klubb, spør, og du får et varsel.
+- **«Bare operatører»**: ingen andre kan starte en klubb eller spørre om en.
+
+Velger du «Som i .env», bestemmer innstillingen på serveren igjen.
+
+Lenger ned står de som venter på svar. De blir liggende selv om du endrer valget. Velg «Godkjenn» eller «Avslå». Skriv et svar til den som spurte. Sier du nei, skriv hvorfor.
 
 ## Logg ut noen overalt {#logout}
 

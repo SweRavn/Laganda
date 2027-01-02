@@ -792,13 +792,16 @@ missing one ("Lägg till från mallen"; a deleted one is restored).
   (`operatorInvitationWait` in `packages/db`, `invitation_not_yet` before), and
   they are told when it is sent and accepted (`club.manager.invited`,
   `club.manager.invitation_accepted`).
-- Club creation is governed by `CLUB_CREATION` (`open` | `approval` |
+- Club creation is governed by the operators' choice in the console
+  (`ops.club_creation`, below), else `CLUB_CREATION` (`open` | `approval` |
   `operators_only`; default open when hosted, operators only when
   self-hosted). With `approval`, `club_creation_requests` (global: the
   requester and platform operators; the club fields, `status`,
   `decided_by_person_id`, `decided_at`, `decision_message`,
   `created_club_id`) are decided by an operator; approving creates the club
-  with the requester as its first manager.
+  with the requester as its first manager, whatever the mode is by then. The
+  other operators with `clubs` are told of a new request
+  (`club_creation_request.created`).
 - `club_manager_reassignments`: an operator appointing a manager on the
   club's documented request, with the reason (recovery, ADR 0018); refused
   while anyone administers the club (`club_has_manager`, ADR 0084).
@@ -1810,6 +1813,12 @@ chosen something for (`env`, `on` or `off`), by which operator and when, with
 history. No row is as `env`: `FEATURE_*` decides. Every process has the choices in
 memory (`InstallationFeatures`, `packages/server-kit/src/features.ts`).
 
+Who may start a club (ADR 0018, amendment 2027-01-02; migration 0247; capability
+`clubs`): `ops.club_creation`, at most one row (`env`, `open`, `approval` or
+`operators_only`), by which operator and when, with history. No row is as `env`:
+`CLUB_CREATION` decides. The API has it in memory (`InstallationClubCreation`,
+`packages/server-kit/src/club-creation.ts`).
+
 Secrets changed in the console (P3.47, ADR 0108; capability `secrets`):
 `ops.installation_secrets`, a row per secret that somebody has changed (`console` or
 `env`), by which operator and when, with history and without anything of the value.
@@ -2576,6 +2585,7 @@ each role the permissions listed here.
 | `ops.costs.manage` | platform | capability `billing`, with MFA: what running the installation costs, how long the money lasts and when to warn (D.1); also with billing off |
 | `ops.storage.manage` | platform | capability `maintenance`, with MFA: how much training programmes' pictures and films may take, and how much they take together (P3.38) |
 | `ops.features.manage` | platform | capability `features`, with MFA (a change: a recent login): the installation's functions, on, off or as in `.env` (P3.46, ADR 0107) |
+| `ops.club_creation.manage` | platform | capability `clubs`, with MFA (a change: a recent login): who may start a club, and whether an operator must approve (ADR 0018) |
 | `ops.secrets.manage` | platform | capability `secrets`, with MFA (a change: a recent login): keys to services outside and the mail server, never their values (P3.47, ADR 0108) |
 | `ops.hosting.manage` | platform | platform operators, with MFA: the hosting organisation's name, link, texts and logo |
 | `ops.sources.manage` | platform | platform operators, with MFA: the watch sources' health and following counts, adding catalogue feeds, disabling a source (P3.19, ADR 0067) |
@@ -2605,7 +2615,7 @@ each role the permissions listed here.
 | `billing.subscriptions.list` | platform | platform operators, with MFA (billing on only): every club's subscription (club name and country only) |
 | `billing.invoices.list` | platform | platform operators, with MFA (billing on only): invoices and payments of every club, CSV exports |
 | `billing.invoices.manage` | platform | platform operators, with MFA (billing on only): bank payments, credit notes, resends |
-| `club.create` | platform | anyone logged in with `CLUB_CREATION` `open` or `approval` (then a request); only platform operators, with MFA, with `operators_only`. The service also requires a verified email and a completed profile |
+| `club.create` | platform | anyone logged in when it is `open` or `approval` (then a request); only platform operators, with MFA, when it is `operators_only` (the console's choice, else `CLUB_CREATION`; asked at each request). The service also requires a verified email and a completed profile |
 | `club.creation.decide` | platform | platform operators, with MFA |
 | `club.join_requests.manage` | club | club managers, registrars |
 | `club.invitations.manage` | club | club managers, registrars (a role preset also needs `club.roles.manage`) |

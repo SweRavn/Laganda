@@ -74,6 +74,7 @@
   "userMenu": {
     "label": "Account menu",
     "profile": "My profile",
+    "newClub": "New club",
     "language": "Language, time zone and colours",
     "sessions": "Where I am logged in",
     "logout": "Log out",
@@ -709,6 +710,10 @@
         "refused": "A mark was not accepted. Read why at the bottom and check the list. Then you can press Done.",
         "failed": "The attendance could not be finished"
       }
+    },
+    "newClub": {
+      "text": "You start a new club on the web.",
+      "link": "New club on the web"
     }
   },
   "email": {
@@ -908,6 +913,7 @@
     "title": "Create a club",
     "requestTitle": "Ask to create a club",
     "requestIntro": "Whoever runs this server reviews new clubs before they are created.",
+    "profileFirst": "Whoever starts a club needs to have filled in their name and birth date. Then you come back here.",
     "name": "Club name",
     "shortName": "Short name (optional)",
     "slug": "Web address",
@@ -3650,6 +3656,12 @@
           "body": "An operator has changed what the server has. Open the page to see who and when."
         }
       },
+      "club": {
+        "requested": {
+          "title": "Somebody wants to start a club",
+          "body": "An operator needs to approve or refuse. Open the page to see which club it is."
+        }
+      },
       "secret": {
         "changed": {
           "title": "Changed on the server: {secret}",
@@ -5377,6 +5389,7 @@
       "open_costs_settings_changed": "{actor} changed the warnings about the running costs",
       "storage_settings_changed": "{actor} changed how much room the training programmes' files may take",
       "platform_feature_changed": "{actor} turned a function on the server on or off",
+      "platform_club_creation_changed": "{actor} changed who may start a club",
       "platform_secret_changed": "{actor} changed a key to another service",
       "platform_mail_server_tried": "{actor} tried a mail server",
       "platform_mail_server_changed": "{actor} changed the mail server",
@@ -13081,7 +13094,7 @@
       "overview": "What waits for a decision or has gone wrong, and the way to where it is put right.",
       "clubs": "The clubs by name and access. You see nothing about their members.",
       "club": "Here you help a club that is stuck. Everything you do shows in the club’s own log.",
-      "requests": "Those who want to start a club here. The applicant gets your answer.",
+      "requests": "Choose who may start a club here, and answer those who wait. The applicant gets your answer.",
       "sessions": "Logs a person out on every device, for example when a phone is lost.",
       "jobs": "What happens in the background: messages, cleaning and reminders. Fix the cause first, then run again.",
       "applets": "How many clubs have each automation, and how often it fails.",
@@ -14505,8 +14518,8 @@
         "words": "operator suspend reopen manager"
       },
       "opsRequests": {
-        "title": "New clubs to approve",
-        "words": "operator application approve"
+        "title": "New clubs: who may start them, and approving",
+        "words": "operator application approve create club start register allow"
       },
       "opsSessions": {
         "title": "Log someone out everywhere",
@@ -15054,6 +15067,7 @@
     },
     "requests": {
       "title": "New clubs",
+      "waiting": "Waiting for a decision",
       "decided": "The decision is saved and the applicant is told.",
       "empty": "Nobody is waiting for a decision.",
       "asked": "Asked on {date}. Web address: {address}",
@@ -15061,6 +15075,28 @@
       "messageHelp": "The applicant gets the answer at once. If you approve, it is also in the new club’s log.",
       "approve": "Approve",
       "reject": "Refuse"
+    },
+    "clubCreation": {
+      "title": "Who may start a club?",
+      "mode": {
+        "open": "Everyone who has an account",
+        "approval": "Everyone who has an account, once an operator has approved",
+        "operators_only": "Operators only"
+      },
+      "about": {
+        "open": "The club is created at once, and whoever starts it becomes its administrator.",
+        "approval": "Anyone can ask. The club is created once an operator has approved it, and the operators get a notification when somebody asks.",
+        "operators_only": "Nobody else can start a club or ask for one."
+      },
+      "env": "As in .env",
+      "envAbout": "The setting on the server decides. It now says: {mode}.",
+      "decides": {
+        "env": "As in .env",
+        "choice": "Chosen by {name} on {date}",
+        "unnamed": "Chosen by an operator on {date}"
+      },
+      "saved": "The change is saved. It counts everywhere within a minute.",
+      "waiting": "Those who already wait for a decision stay, whatever you choose. You can still approve or refuse them."
     },
     "sessions": {
       "title": "Log someone out everywhere",
@@ -15232,7 +15268,7 @@
     },
     "capabilityHelp": {
       "support": "Help a club that has given access itself.",
-      "clubs": "Approve new clubs, suspend and reopen, invite a club administrator, log someone out.",
+      "clubs": "Approve new clubs and choose who may start them, suspend and reopen, invite a club administrator, log someone out.",
       "billing": "Subscriptions, invoices, payments and what running the service costs.",
       "messages": "Write to the clubs. You see how many have read it, never who.",
       "maintenance": "Jobs, backups, the database, automations and add-ons.",

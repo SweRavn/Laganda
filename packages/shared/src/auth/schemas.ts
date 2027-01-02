@@ -3,6 +3,7 @@
 
 import { CLUB_ROLES } from "../domain/core.ts";
 import { isTimeZone } from "../domain/schemas.ts";
+import { CLUB_CREATION_ANSWERS } from "../ops/club-creation.ts";
 import { z } from "../zod.ts";
 import { SessionMetadataSchema } from "./sessions.ts";
 
@@ -95,6 +96,8 @@ export const MeResponseSchema = z
     developmentPlans: z.boolean().optional(),
     /** Opened functions are counted, as sums per day (P3.48, ADR 0109); else the clients count nothing. */
     useStatistics: z.boolean().optional(),
+    /** What POST /clubs does for this person now (ADR 0018): whether to show the way to it. */
+    clubCreation: z.enum(CLUB_CREATION_ANSWERS).optional(),
   })
   .openapi("Me");
 export type MeResponse = z.infer<typeof MeResponseSchema>;

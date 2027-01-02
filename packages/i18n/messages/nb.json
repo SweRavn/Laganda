@@ -74,6 +74,7 @@
   "userMenu": {
     "label": "Kontomeny",
     "profile": "Min profil",
+    "newClub": "Ny klubb",
     "language": "Språk, tidssone og farger",
     "sessions": "Hvor jeg er logget inn",
     "logout": "Logg ut",
@@ -709,6 +710,10 @@
         "refused": "En markering ble ikke godtatt. Les hvorfor nederst, og sjekk listen. Så kan du trykke på Ferdig.",
         "failed": "Oppmøtet kunne ikke fullføres"
       }
+    },
+    "newClub": {
+      "text": "En ny klubb starter du på nettet.",
+      "link": "Ny klubb på nettet"
     }
   },
   "email": {
@@ -908,6 +913,7 @@
     "title": "Opprett en klubb",
     "requestTitle": "Søk om å opprette en klubb",
     "requestIntro": "Den som drifter denne serveren går gjennom nye klubber før de opprettes.",
+    "profileFirst": "Den som starter en klubb, må ha fylt inn navn og fødselsdato. Deretter kommer du tilbake hit.",
     "name": "Klubbens navn",
     "shortName": "Kortnavn (valgfritt)",
     "slug": "Nettadresse",
@@ -3650,6 +3656,12 @@
           "body": "En operatør har endret hva som finnes på serveren. Åpne siden for å se hvem og når."
         }
       },
+      "club": {
+        "requested": {
+          "title": "Noen vil starte en klubb",
+          "body": "En operatør må godkjenne eller avslå. Åpne siden for å se hvilken klubb det gjelder."
+        }
+      },
       "secret": {
         "changed": {
           "title": "Endret på serveren: {secret}",
@@ -5377,6 +5389,7 @@
       "open_costs_settings_changed": "{actor} endret varslene om driftens kostnader",
       "storage_settings_changed": "{actor} endret hvor mye plass treningsprogrammenes filer får ta",
       "platform_feature_changed": "{actor} slo på eller av en funksjon på serveren",
+      "platform_club_creation_changed": "{actor} endret hvem som kan starte en klubb",
       "platform_secret_changed": "{actor} endret en nøkkel til en annen tjeneste",
       "platform_mail_server_tried": "{actor} prøvde en e-postserver",
       "platform_mail_server_changed": "{actor} byttet e-postserver",
@@ -13081,7 +13094,7 @@
       "overview": "Det som venter på en avgjørelse eller har gått galt, og veien dit det ordnes.",
       "clubs": "Klubbene med navn og tilgang. Du ser ingenting om medlemmene.",
       "club": "Her hjelper du en klubb som står fast. Alt du gjør, vises i klubbens egen logg.",
-      "requests": "De som vil starte en klubb her. Den som spurte, får svaret ditt.",
+      "requests": "Velg hvem som kan starte en klubb her, og svar dem som venter. Den som spurte, får svaret ditt.",
       "sessions": "Logger ut en person på alle enheter, for eksempel når en telefon er borte.",
       "jobs": "Det som skjer i bakgrunnen: utsendinger, opprydding og påminnelser. Ordne feilen først, og kjør så på nytt.",
       "applets": "Hvor mange klubber som har hver automatisering, og hvor ofte den mislykkes.",
@@ -14505,8 +14518,8 @@
         "words": "operatør steng åpne ansvarlig"
       },
       "opsRequests": {
-        "title": "Nye klubber å godkjenne",
-        "words": "operatør søknad godkjenn"
+        "title": "Nye klubber: hvem som kan starte dem, og å godkjenne",
+        "words": "operatør søknad godkjenn opprette klubb starte registrere tillate"
       },
       "opsSessions": {
         "title": "Logg ut noen overalt",
@@ -15054,6 +15067,7 @@
     },
     "requests": {
       "title": "Nye klubber",
+      "waiting": "Venter på en avgjørelse",
       "decided": "Avgjørelsen er lagret, og den som spurte, har fått beskjed.",
       "empty": "Ingen venter på en avgjørelse.",
       "asked": "Spurte {date}. Nettadresse: {address}",
@@ -15061,6 +15075,28 @@
       "messageHelp": "Den som spurte, får svaret med en gang. Sier du ja, står det også i den nye klubbens logg.",
       "approve": "Godkjenn",
       "reject": "Avslå"
+    },
+    "clubCreation": {
+      "title": "Hvem kan starte en klubb?",
+      "mode": {
+        "open": "Alle som har en konto",
+        "approval": "Alle som har en konto, etter at en operatør har godkjent",
+        "operators_only": "Bare operatører"
+      },
+      "about": {
+        "open": "Klubben opprettes med en gang, og den som starter den, blir administrator for den.",
+        "approval": "Alle kan spørre. Klubben opprettes når en operatør har godkjent den, og operatørene får et varsel når noen spør.",
+        "operators_only": "Ingen andre kan starte en klubb eller spørre om en."
+      },
+      "env": "Som i .env",
+      "envAbout": "Innstillingen på serveren bestemmer. Der står det nå: {mode}.",
+      "decides": {
+        "env": "Som i .env",
+        "choice": "Valgt av {name} {date}",
+        "unnamed": "Valgt av en operatør {date}"
+      },
+      "saved": "Endringen er lagret. Den gjelder overalt innen et minutt.",
+      "waiting": "De som allerede venter på en avgjørelse, blir liggende uansett hva du velger. Du kan fortsatt godkjenne eller avslå dem."
     },
     "sessions": {
       "title": "Logg ut noen overalt",
@@ -15232,7 +15268,7 @@
     },
     "capabilityHelp": {
       "support": "Hjelpe en klubb som selv har gitt tilgang.",
-      "clubs": "Godkjenne nye klubber, stenge og åpne, invitere en klubbadministrator, logge ut noen.",
+      "clubs": "Godkjenne nye klubber og velge hvem som kan starte dem, stenge og åpne, invitere en klubbadministrator, logge ut noen.",
       "billing": "Abonnementer, fakturaer, betalinger og hva driften koster.",
       "messages": "Skrive til klubbene. Du ser hvor mange som har lest, aldri hvem.",
       "maintenance": "Jobber, sikkerhetskopier, databasen, automatiseringer og tillegg.",

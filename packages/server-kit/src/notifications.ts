@@ -459,6 +459,9 @@ export function noticeLink(input: NoticeInput): string {
     // The installation's functions, on or off (P3.46).
     case "ops_features":
       return "/ops/features";
+    // Those who ask to start a club (ADR 0018).
+    case "ops_club_requests":
+      return "/ops/creation-requests";
     // A key to a service outside, or the mail server (P3.47).
     case "ops_secrets":
       return "/ops/secrets";

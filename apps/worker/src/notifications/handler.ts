@@ -477,6 +477,8 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       "ops.vulnerability.found",
       // A function of the installation, on or off (P3.46).
       "ops.feature.changed",
+      // Somebody asks to start a club (ADR 0018).
+      "club_creation_request.created",
       "ops.secret.changed",
       "privacy.export.ready",
       "privacy.erasure.scheduled",
@@ -3250,6 +3252,33 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
               about: [],
               params: { feature, featureOn: on },
               dedupeKey: `ops.feature.changed:${event.idempotencyKey}`,
+            })),
+          );
+          return;
+        }
+        case "club_creation_request.created": {
+          // To the operators with `clubs` (ADR 0018), but for the one who
+          // asks, while it waits. Never which club or who.
+          const { requestId } = DOMAIN_EVENTS["club_creation_request.created"].parse(event.payload);
+          const { rows } = await tx.execute<{ person_id: string }>(sql`
+            SELECT DISTINCT o.person_id
+            FROM public.club_creation_requests r
+            CROSS JOIN public.platform_operators o
+            JOIN public.platform_operator_capabilities k ON k.person_id = o.person_id
+            WHERE r.id = ${requestId}::uuid AND r.status = 'pending'
+              AND o.person_id <> r.requested_by_person_id
+              AND o.valid_to IS NULL AND k.valid_to IS NULL AND k.capability = 'clubs'`);
+          await notify(
+            tx,
+            rows.map((r) => ({
+              recipientPersonId: r.person_id,
+              clubId: null,
+              type: "ops.club.requested" as const,
+              subjectType: "ops_club_requests",
+              subjectId: null,
+              about: [],
+              params: {},
+              dedupeKey: `ops.club.requested:${requestId}`,
             })),
           );
           return;

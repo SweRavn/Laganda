@@ -11,7 +11,7 @@ import { clubRoleName, enumKey, groupFunctionName, ownRoleName } from "@laganda/
 import { personLabel } from "@laganda/shared";
 import { router, Stack } from "expo-router";
 import type { ReactNode } from "react";
-import { View } from "react-native";
+import { Linking, View } from "react-native";
 import { useLocale, useTimeZone, useTranslations } from "use-intl";
 
 import { useMyDevelopment } from "../../../api/development-plans.ts";
@@ -46,6 +46,7 @@ import { hasFeature } from "../../../state/client-info.ts";
 import { useCurrentClub } from "../../../state/club.tsx";
 import { useSession } from "../../../state/session.tsx";
 import { useTheme } from "../../../theme.ts";
+import { webUrl } from "../../../web-url.ts";
 
 /** A heading with the places one goes to from it. */
 function Links({
@@ -74,6 +75,25 @@ function Links({
       ))}
       {children}
     </Section>
+  );
+}
+
+/** A new club is started on the web: says so, and leads there, to those who may start or ask for one. */
+function NewClubOnTheWeb() {
+  const t = useTranslations();
+  const theme = useTheme();
+  const starts = useMe().data?.clubCreation;
+  // An older server, or what was kept from before the field, does not say: then nothing.
+  if (starts !== "create" && starts !== "request") return null;
+  return (
+    <View style={{ paddingTop: theme.space(2) }}>
+      <Muted>{t("mobile.newClub.text")}</Muted>
+      <LinkButton
+        label={t("mobile.newClub.link")}
+        onPress={() => void Linking.openURL(webUrl("/clubs/new"))}
+        testID="new-club-on-web"
+      />
+    </View>
   );
 }
 
@@ -225,7 +245,7 @@ export default function Home() {
       {myClubs.length === 0 ? (
         <Section title={t("onboarding.title")}>
           <EmptyState title={t("onboarding.text")} body={t("onboarding.findClubText")} />
-          {/* Joining in the app (P3.2, #17); creating a club stays on the web. */}
+          {/* Joining in the app (P3.2, #17); a new club is started on the web, below. */}
           <LinkButton
             label={t("onboarding.findClub")}
             onPress={() => router.push("/join/find")}
@@ -236,6 +256,7 @@ export default function Home() {
             onPress={() => router.push("/join/code")}
             testID="onboarding-have-code"
           />
+          <NewClubOnTheWeb />
         </Section>
       ) : (
         <Section title={t("mobile.clubs")} testID="more-clubs">
@@ -274,6 +295,7 @@ export default function Home() {
               </Row>
             );
           })}
+          <NewClubOnTheWeb />
         </Section>
       )}
 

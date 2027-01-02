@@ -251,6 +251,8 @@ export const PERMISSIONS = [
   "ops.storage.manage",
   // The installation's functions, on or off (P3.46).
   "ops.features.manage",
+  // Who may start a club (ADR 0018).
+  "ops.club_creation.manage",
   "ops.secrets.manage",
   // Team cash desks (P3.8): keeping a group's desk (team managers) and
   // reading it (head coaches); every desk of the club (treasurer manages;
