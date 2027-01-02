@@ -128,8 +128,12 @@ test("the link in the email, opened in a tab of its own, logs in", async ({ brow
   const context = await browser.newContext({ ignoreHTTPSErrors: true });
   await signUp(await context.newPage(), address);
   const mail = (await waitForMail(address)).replaceAll("&amp;", "&");
-  const link = /https:\/\/[^\s"'<>()]*[?&]code=[^\s"'<>()]*/.exec(mail)?.[0];
-  expect(link).toBeTruthy();
+  // The login UI writes http:// for an address at localhost; Caddy leads on to https.
+  const link = /https?:\/\/[^\s"'<>()]*[?&]code=[^\s"'<>()]*/.exec(mail)?.[0];
+  expect(
+    link,
+    `the addresses in the email: ${mail.match(/https?:\/\/[^\s"'<>()]*/g)?.join(" ")}`,
+  ).toBeTruthy();
   const page = await context.newPage();
   await page.goto(link!);
   await page.waitForLoadState("networkidle");
