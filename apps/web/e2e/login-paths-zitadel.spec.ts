@@ -147,11 +147,8 @@ test("no reason in an address is shown as it stands, and each leads to help", as
 test("an error in the login pages is said in our words, with a way on", async ({ page }) => {
   await page.goto(`${AUTH_URL}/ui/v2/login/loginname`);
   await ready(page);
-  // infra/zitadel/login-image/pages: in the image that compose.yml pins from then on.
-  test.skip(
-    (await page.locator("[data-start-again]").count()) === 0,
-    "the pinned login image is from before our own error pages",
-  );
+  // infra/zitadel/login-image/pages.
+  await expect(page.locator("[data-start-again]")).toBeVisible();
   // An account that does not exist (any more): upstream fails on the server.
   await page.goto(`${AUTH_URL}/ui/v2/login/verify?userId=1&code=ABC123`);
   await expect(page.getByTestId("login-page-error")).toContainText("Inloggningen kom av sig");
