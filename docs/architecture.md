@@ -766,6 +766,9 @@ shutdown with the API through `@laganda/server-kit`.
 | `announcements:process_picture` | per uploaded picture for an announcement (outbox handler `announcement-pictures`) | Scans it and makes two images without metadata; the upload is deleted either way (P3.28 part B) |
 | `announcements:delete_picture_objects` | per deleted one (trigger on `announcement_pictures`) | Deletes its files from the files bucket |
 | `announcements:cleanup_pictures` | daily 03:21 UTC | Deletes announcements' pictures that no text has had for a day |
+| `documents:process_picture` | per uploaded picture for a governing document or a meeting's minutes (outbox handler `document-pictures`) | As for announcements (P3.28 part C) |
+| `documents:delete_picture_objects` | per deleted one (trigger on `document_pictures`) | Deletes its files from the files bucket |
+| `documents:cleanup_pictures` | daily 03:27 UTC | Deletes the pictures that no version of a governing document and no meeting's minutes has had for a day |
 | `forum:process_picture` | per uploaded picture in the forum (outbox handler `forum-pictures`) | Scans it and makes two images without metadata; the upload is deleted either way (P3.42 part B) |
 | `forum:delete_picture_objects` | per deleted one (trigger on `forum_pictures`) | Deletes its files from the files bucket |
 | `forum:retention` | daily 03:57 UTC | Deletes threads three years after their last post, but for those with a marked answer; messages in forums' chats after 12 months; reports and decisions 12 months after they were closed; pictures never sent, after a day; for forums on other subjects also unanswered requests, invitations and questions to moderate, forums that never opened, and closed ones that are empty |

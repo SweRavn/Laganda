@@ -7,7 +7,7 @@ permissions: club.public_pages.manage, group.public_page.manage
 screens: /clubs/[clubId]/public-site, /groups/[groupId]/public-page
 keywords: hjemmeside, nettsted, offentlig, tropp, logo, samtykke, fjerne navn
 related: club-look, write-for-website, protected-identity, roles
-updated: 2026-12-27
+updated: 2027-01-02
 ---
 
 Nettsiden kan leses av alle på internett, uten innlogging. Den er slått av til noen i klubben slår den på.
@@ -20,6 +20,8 @@ Du trenger tillatelsen «Administrere klubbens nettside».
 2. Velg utseende. Farger og logo er [klubbens egne](help:club-look). Skriv noen linjer under «Om klubben».
 3. Se på «Slik ser siden ut». Der er forsiden slik andre kommer til å se den.
 4. Velg «Vis siden for alle».
+
+Teksten kan ha overskrifter, lister, lenker og bilder. Bildene velger du blant dem i klubbens publiserte nyheter, for der står det hvem som er på dem. Trekker noen på et bilde samtykket sitt, forsvinner det også her.
 
 Med «Steng siden» forsvinner den med en gang. Kommer du til en side som ikke finnes når du velger «Nettside»? Da er åpne nettsider slått av for alle klubber på denne serveren.
 

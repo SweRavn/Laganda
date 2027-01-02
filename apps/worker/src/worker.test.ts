@@ -73,6 +73,7 @@ describe("worker", () => {
       "public_pages:cleanup",
       "training:cleanup_pictures",
       "announcements:cleanup_pictures",
+      "documents:cleanup_pictures",
       "forum:retention",
       "forum:waiting",
       "forum:memberships",

@@ -8,6 +8,7 @@ import type { Tx } from "@laganda/db";
 import { format, localeOf } from "@laganda/i18n";
 import {
   isIndexable,
+  pictureReferences,
   publicBlocks,
   type PublicContact,
   type PublicContactList,
@@ -39,6 +40,7 @@ import {
   type PublicPostSummaryRow,
   type PublicSiteRow,
   readContent,
+  textPictures,
 } from "./public-content.ts";
 
 /** How much a page shows; the lists of the home page are shorter. */
@@ -123,10 +125,17 @@ export class PublicReader {
       posts: (c.posts ?? []).map(postOfRow),
       sponsors: c.sponsors ?? [],
     }));
+    const about = keys.has("about") ? (site.about ?? "") : "";
+    const inText = pictureReferences(about).map((p) => p.id);
+    const aboutPictures = await textPictures(tx, site.clubId, inText);
+    const aboutText = withPicturesOf(
+      about,
+      aboutPictures.map((p) => p.id),
+    ).trim();
     const blocks = shown.flatMap((b): PublicSiteBlock[] => {
       switch (b.key) {
         case "about":
-          return site.about ? [{ key: "about", text: site.about }] : [];
+          return aboutText ? [{ key: "about", text: aboutText }] : [];
         case "groups":
           return content.groups.length > 0 ? [{ key: "groups", groups: content.groups }] : [];
         case "open_places": {
@@ -172,6 +181,7 @@ export class PublicReader {
         ...(content.contacts.length > 0 ? (["contact"] as const) : []),
       ],
       blocks,
+      aboutPictures: aboutText ? aboutPictures : [],
     };
   }
 

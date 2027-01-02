@@ -8,6 +8,7 @@
 // (ADR 0022).
 
 import { PersonSummarySchema } from "../auth/schemas.ts";
+import { pictureReferences } from "../markdown.ts";
 import { z } from "../zod.ts";
 import { DECISION_BODIES } from "./core.ts";
 import {
@@ -16,9 +17,29 @@ import {
   GOVERNING_STATUSES,
   SERIES_KINDS,
 } from "./documents.ts";
+import { TEXT_PICTURE_SIZES, TextPictureSchema, type TextPictureSize } from "./pictures.ts";
 
 /** A governing document's text is at most this long (characters). */
 export const GOVERNING_BODY_MAX = 200_000;
+/** Pictures in a governing document, and in all of a meeting's items (P3.28, ADR 0088). */
+export const DOCUMENT_PICTURES_MAX = 30;
+
+export const documentPictureObjectKey = (pictureId: string, size: TextPictureSize): string =>
+  `document-pictures/${pictureId}/${TEXT_PICTURE_SIZES[size]}.webp`;
+export const documentPictureUploadKey = (pictureId: string): string =>
+  `uploads/document-pictures/${pictureId}`;
+export const DocumentPictureParamsSchema = z.object({
+  clubId: z.uuid(),
+  pictureId: z.uuid(),
+});
+
+/** Which pictures the text may have is checked by the service: the document's own. */
+const governingBody = z
+  .string()
+  .max(GOVERNING_BODY_MAX)
+  .refine((text) => pictureReferences(text).length <= DOCUMENT_PICTURES_MAX, {
+    message: "too_many_pictures",
+  });
 
 const name = (max: number) =>
   z
@@ -137,8 +158,10 @@ export const GoverningVersionSchema = z
 export type GoverningVersion = z.infer<typeof GoverningVersionSchema>;
 
 export const GoverningVersionTextSchema = GoverningVersionSchema.extend({
-  /** The Markdown text, with settings markers. */
+  /** The Markdown text, with settings markers and `![what it shows](picture:<id>)`. */
   body: z.string(),
+  /** Those the text refers to. */
+  pictures: z.array(TextPictureSchema),
 }).openapi("GoverningVersionText");
 export type GoverningVersionText = z.infer<typeof GoverningVersionTextSchema>;
 
@@ -179,7 +202,7 @@ export const CreateGoverningDocumentSchema = z
     /** The series (a folder of the purpose `series`). */
     seriesId: z.uuid(),
     name: name(200),
-    body: z.string().max(GOVERNING_BODY_MAX),
+    body: governingBody,
   })
   .strict()
   .openapi("CreateGoverningDocument");
@@ -189,7 +212,7 @@ export const UpdateGoverningDocumentSchema = z
   .object({
     name: name(200).optional(),
     /** The draft's text; when the latest version is adopted, a new draft version. */
-    body: z.string().max(GOVERNING_BODY_MAX).optional(),
+    body: governingBody.optional(),
   })
   .strict()
   .openapi("UpdateGoverningDocument");

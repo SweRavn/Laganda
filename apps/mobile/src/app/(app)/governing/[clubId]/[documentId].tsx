@@ -8,9 +8,11 @@ import { personLabel } from "@laganda/shared";
 import { useLocalSearchParams } from "expo-router";
 import { useTranslations } from "use-intl";
 
+import { useKeptPictures } from "../../../../api/kept-pictures.ts";
 import { useGoverningDocument } from "../../../../api/queries.ts";
 import { DataAge } from "../../../../components/data-age.tsx";
 import { ErrorView } from "../../../../components/error-view.tsx";
+import { KeptPicture } from "../../../../components/kept-picture.tsx";
 import { Markdown } from "../../../../components/markdown.tsx";
 import { Heading, Loading, Muted, Screen, Section } from "../../../../components/ui.tsx";
 import { useFormatter } from "../../../../i18n/use-formatter.ts";
@@ -20,6 +22,12 @@ export default function GoverningDocumentScreen() {
   const format = useFormatter();
   const { clubId, documentId } = useLocalSearchParams<{ clubId: string; documentId: string }>();
   const doc = useGoverningDocument(clubId, documentId);
+  const shown = doc.data?.current ?? doc.data?.draft;
+  // From before there were any (this phone's own copy, or an older server): none.
+  const pictures = shown?.pictures ?? [];
+  const kept = useKeptPictures(
+    pictures.flatMap((p) => (p.images ? [{ id: p.id, url: p.images.large }] : [])),
+  );
   if (!doc.data) {
     if (doc.isError)
       return (
@@ -30,7 +38,6 @@ export default function GoverningDocumentScreen() {
     return <Loading label={t("common.loading")} />;
   }
   const d = doc.data;
-  const shown = d.current ?? d.draft;
   return (
     <Screen
       refreshing={doc.isRefetching}
@@ -42,7 +49,15 @@ export default function GoverningDocumentScreen() {
       <Muted>{`${d.series.name} · ${t(enumKey("governing.statuses", d.status))}`}</Muted>
       {shown ? (
         <Section title={d.current ? t("governing.current") : t("governing.draft")}>
-          <Markdown source={shown.body} settings testID="governing-text" />
+          <Markdown
+            source={shown.body}
+            settings
+            testID="governing-text"
+            picture={(id, alt) => {
+              const picture = pictures.find((p) => p.id === id);
+              return picture ? <KeptPicture picture={{ ...picture, alt }} kept={kept} /> : null;
+            }}
+          />
         </Section>
       ) : (
         <Muted>{t("governing.noCurrent")}</Muted>

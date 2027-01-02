@@ -358,6 +358,14 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
     status: "implemented",
   },
   {
+    // Pictures in governing documents and minutes (P3.28 part C) that no
+    // version and no meeting has; the others are kept with their text.
+    key: "document_pictures_unused",
+    period: { value: 1, unit: "days" },
+    task: "documents:cleanup_pictures",
+    status: "implemented",
+  },
+  {
     // "Min träning" (P3.25, ADR 0082): until the person takes the consent
     // back, removes a workout or is erased. No club decides about it.
     key: "workouts",

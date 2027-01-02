@@ -11,7 +11,8 @@ import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import { loadEnvFiles } from "@laganda/server-kit";
 import { ObjectStorage, objectStorageConfig } from "@laganda/server-kit/object-storage";
 import type { VirusScanner } from "@laganda/server-kit/virus-scan";
-import { uuidv7 } from "@laganda/shared";
+import { documentPictureObjectKey, uuidv7 } from "@laganda/shared";
+import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
@@ -329,5 +330,69 @@ describe("the signature page (P2.4 part C)", () => {
     expect(pdf?.subarray(0, 5).toString("latin1")).toBe("%PDF-");
     // Made once.
     expect(await makeSignaturePage(t.db, storage, club, versionId)).toBe(false);
+  });
+
+  it("shows the text with its pictures, each with its description, read from the storage", async () => {
+    const [documentId, versionId, picture, lost, late] = Array.from({ length: 5 }, () => uuidv7());
+    const body = [
+      "# Protokoll",
+      `![Kartan](picture:${picture})`,
+      `![Skissen](picture:${lost})`,
+      "Avgiften är {{setting fee_due = 30}} dagar, se [stadgarna](https://example.org/stadgar).",
+      "- **Ett**\n- *Två*",
+    ].join("\n\n");
+    await admin(
+      `INSERT INTO documents (id, club_id, folder_id, kind, governing_status, name)
+       VALUES ($1, $2, $3, 'governing', 'draft', 'Protokoll 2')`,
+      [documentId, club, folder],
+    );
+    await admin(
+      `INSERT INTO document_versions (id, club_id, document_id, number, file_name, body, size, sha256,
+         content_type, status)
+       VALUES ($1, $2, $3, 1, 'Protokoll.md', $5, $6, $4, 'text/markdown', 'clean')`,
+      [versionId, club, documentId, "a".repeat(64), body, body.length],
+    );
+    await admin(
+      `INSERT INTO document_signatures (club_id, version_id, signer_person_id, role, signed_at,
+         level, provider, sha256)
+       VALUES ($1, $2, $3, 'chair', now(), 'simple', 'in_app', $4)`,
+      [club, versionId, uploader, "a".repeat(64)],
+    );
+    const row = async (id: string, status: string) =>
+      admin(
+        `INSERT INTO document_pictures (id, club_id, document_id, content_type, size, status, width,
+           height, unused_since) VALUES ($1, $2, $3, 'image/png', 1, $4, 600, 300, NULL)`,
+        [id, club, documentId, status],
+      );
+    await row(picture!, "ready");
+    await storage.putObject(
+      documentPictureObjectKey(picture!, "large"),
+      await sharp({ create: { width: 600, height: 300, channels: 3, background: "#3366aa" } })
+        .webp()
+        .toBuffer(),
+      "image/webp",
+    );
+    // One whose image is not there: its description stands for it. One that is being checked: wait.
+    await row(lost!, "processing");
+    await expect(makeSignaturePage(t.db, storage, club, versionId!)).rejects.toThrow(/not ready/);
+    await admin(
+      "UPDATE document_pictures SET created_at = now() - interval '2 hours' WHERE id = $1",
+      [lost],
+    );
+    await row(late!, "processing");
+    expect(await makeSignaturePage(t.db, storage, club, versionId!)).toBe(true);
+    const pdf = await storage.getObject(
+      `documents/${club}/${documentId}/${versionId}-signatures.pdf`,
+      { maxBytes: 5_000_000 },
+    );
+    const file = pdf!.toString("latin1");
+    expect(file.match(/\/Subtype \/Image/g)).toHaveLength(1);
+    expect(file).toContain("/Alt (Kartan)");
+    expect(file).toContain("/S /Figure");
+    expect(file).toContain("(https://example.org/stadgar)");
+    // Two pages at least: the text, and the signatures.
+    expect(file.match(/\/Type \/Page\b/g)!.length).toBeGreaterThanOrEqual(2);
+    // No link to the picture, and nothing about where it is kept.
+    expect(file).not.toMatch(/X-Amz|document-pictures/);
   });
 });

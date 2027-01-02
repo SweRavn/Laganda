@@ -105,7 +105,8 @@ export const PUBLIC_SITE_ACTIONS: Record<string, FormAction> = {
     done: clubPage,
   },
   "public-site-about": {
-    call: (form) => patchSite(form, { about: text(form, "about") || null }),
+    call: (form) =>
+      patchSite(form, { about: text(form, "about").replaceAll("\r\n", "\n") || null }),
     done: clubPage,
   },
   "public-site-blocks": {

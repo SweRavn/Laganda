@@ -22,6 +22,80 @@ export interface TextOptions {
   pictures: boolean;
   /** Settings markers (governing documents) are markers, not text. */
   settings: boolean;
+  /**
+   * The placeholders of an automatic letter (`{club_name}`), with what each is
+   * called: units like the markers. Any other word in braces is text.
+   */
+  variables?: Readonly<Record<string, string>> | undefined;
+}
+
+// --- Placeholders ---------------------------------------------------------------
+
+const variable = (labels: Readonly<Record<string, string>>): NodeSpec => ({
+  group: "inline",
+  inline: true,
+  atom: true,
+  attrs: { name: {} },
+  labels,
+  toDOM: (node) => [
+    "span",
+    {
+      "data-variable": String(node.attrs.name),
+      title: `{${String(node.attrs.name)}}`,
+      class: "rounded bg-accent-soft px-1 font-medium",
+    },
+    labels[String(node.attrs.name)] ?? String(node.attrs.name),
+  ],
+  parseDOM: [
+    {
+      tag: "span[data-variable]",
+      getAttrs: (dom) => {
+        const name = dom.getAttribute("data-variable") ?? "";
+        return Object.hasOwn(labels, name) && { name };
+      },
+    },
+  ],
+});
+const labelsOf = (schema: Schema): Readonly<Record<string, string>> | undefined =>
+  schema.nodes.variable?.spec.labels as Readonly<Record<string, string>> | undefined;
+
+/** A link to a placeholder, `[words]({item_link})`, is a link once the letter is sent: kept as one. */
+const VARIABLE_HOST = "https://variable.invalid/";
+const LINKED = /\]\(\{([a-z][a-z0-9_]*)\}\)/gi;
+/** The address as it is written, for the writer. */
+export const shownAddress = (href: string): string =>
+  href.startsWith(VARIABLE_HOST) ? `{${href.slice(VARIABLE_HOST.length)}}` : href;
+/** The link to a placeholder that was written as an address; null: it is not one. */
+export function variableAddress(
+  written: string,
+  labels: Readonly<Record<string, string>> | undefined,
+): string | null {
+  const name = /^\{(\w+)\}$/.exec(written.trim())?.[1];
+  return name && labels && Object.hasOwn(labels, name) ? VARIABLE_HOST + name : null;
+}
+function readable(schema: Schema, source: string): string {
+  const labels = labelsOf(schema);
+  return labels
+    ? source.replace(LINKED, (all, name: string) =>
+        Object.hasOwn(labels, name) ? `](${VARIABLE_HOST}${name})` : all,
+      )
+    : source;
+}
+const written = (schema: Schema, text: string): string =>
+  labelsOf(schema) ? text.replace(/https:\/\/variable\.invalid\/(\w+)/g, "{$1}") : text;
+
+function textNodes(schema: Schema, text: string, marks: readonly Mark[]): Node[] {
+  const labels = labelsOf(schema);
+  if (!labels) return [schema.text(text, marks)];
+  return text
+    .split(/(\{[a-z][a-z0-9_]*\})/i)
+    .filter(Boolean)
+    .map((part) => {
+      const name = part.slice(1, -1);
+      return part.startsWith("{") && Object.hasOwn(labels, name)
+        ? schema.nodes.variable!.create({ name }, null, marks)
+        : schema.text(part, marks);
+    });
 }
 
 /** The looks are those of the page where the text is read (markdown.tsx). */
@@ -99,7 +173,11 @@ const list = (tag: "ul" | "ol", className: string): NodeSpec => ({
   parseDOM: [{ tag }],
 });
 
-export function schemaFor({ pictures, settings }: Pick<TextOptions, "pictures" | "settings">) {
+export function schemaFor({
+  pictures,
+  settings,
+  variables,
+}: Pick<TextOptions, "pictures" | "settings" | "variables">) {
   return new Schema<string, string>({
     nodes: {
       doc: { content: "block+" },
@@ -112,7 +190,7 @@ export function schemaFor({ pictures, settings }: Pick<TextOptions, "pictures" |
       },
       heading: {
         group: "block",
-        content: `(text${settings ? " | setting" : ""})*`,
+        content: `(text${settings ? " | setting" : ""}${variables ? " | variable" : ""})*`,
         defining: true,
         attrs: { level: { default: 2 } },
         toDOM: (node) => {
@@ -141,6 +219,7 @@ export function schemaFor({ pictures, settings }: Pick<TextOptions, "pictures" |
       },
       ...((pictures ? { picture } : {}) as Record<string, NodeSpec>),
       ...((settings ? { setting } : {}) as Record<string, NodeSpec>),
+      ...((variables ? { variable: variable(variables) } : {}) as Record<string, NodeSpec>),
       hard_break: {
         group: "inline",
         inline: true,
@@ -195,7 +274,7 @@ function inlineNodes(schema: Schema, nodes: readonly MarkdownInline[], marks: re
       : mark.addToSet(marks);
   };
   for (const n of nodes) {
-    if (n.type === "text") out.push(schema.text(n.text, marks));
+    if (n.type === "text") out.push(...textNodes(schema, n.text, marks));
     else if (n.type === "break") out.push(schema.nodes.hard_break!.create(null, null, marks));
     else if (n.type === "setting") {
       const { key, value } = n;
@@ -250,14 +329,25 @@ function withPlace(schema: Schema, nodes: readonly Node[]): Fragment {
 
 /** Text as nodes, for what is pasted. */
 export const nodesOf = (schema: Schema, source: string): Fragment =>
-  Fragment.from(parseMarkdown(source, optionsOf(schema)).map((block) => nodeOf(schema, block)));
+  Fragment.from(
+    parseMarkdown(readable(schema, source), optionsOf(schema)).map((block) =>
+      nodeOf(schema, block),
+    ),
+  );
+
+/** What is written as one unit, a marker or a placeholder; null: it is only text. */
+export function unitOf(schema: Schema, source: string): Node | null {
+  const inside = nodesOf(schema, source).firstChild;
+  const unit = inside?.childCount === 1 ? inside.firstChild! : null;
+  return unit && ["setting", "variable"].includes(unit.type.name) ? unit : null;
+}
 
 /** The text as a document, and how to write that document as text again. */
 export function documentOf(
   schema: Schema,
   source: string,
 ): { doc: Node; write: (doc: Node) => string } {
-  const text = source.replace(/\r\n?/g, "\n");
+  const text = readable(schema, source.replace(/\r\n?/g, "\n"));
   const parts = markdownParts(text, optionsOf(schema));
   const nodes = parts.map((part) => nodeOf(schema, part.block));
   const doc = schema.nodes.doc!.create(null, withPlace(schema, nodes));
@@ -273,13 +363,13 @@ export function documentOf(
       now.forEach((node) => {
         const place = places.get(node) ?? -1;
         const part = parts[place];
-        const written = part?.text ?? serialiseBlock(blockOf(node), optionsOf(schema));
-        if (!written) return;
+        const words = part?.text ?? serialiseBlock(blockOf(node), optionsOf(schema));
+        if (!words) return;
         const follows = part && place === before + 1;
-        out += (follows ? part.before : out ? "\n\n" : "") + written;
+        out += (follows ? part.before : out ? "\n\n" : "") + words;
         before = part ? place : -2;
       });
-      return before === parts.length - 1 ? out + end : out;
+      return written(schema, before === parts.length - 1 ? out + end : out);
     },
   };
 }
@@ -294,6 +384,7 @@ function inlinesOf(node: Node): MarkdownInline[] {
     if (child.isText) inline = { type: "text", text: child.text! };
     else if (type.name === "setting")
       inline = { type: "setting", key: String(attrs.key), value: String(attrs.value) };
+    else if (type.name === "variable") inline = { type: "text", text: `{${String(attrs.name)}}` };
     else inline = { type: "break" };
     for (const mark of child.marks) {
       inline =

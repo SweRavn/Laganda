@@ -5,6 +5,7 @@
 import {
   type AssessedFunction,
   PUBLIC_ABOUT_MAX,
+  PUBLIC_ABOUT_PICTURES_MAX,
   PUBLIC_POST_APPROVAL,
   PUBLIC_SQUADS,
   squadsFunction,
@@ -23,6 +24,8 @@ import {
 import { Copy } from "../../../../../components/copy.tsx";
 import { AssessmentGate } from "../../../../../components/data-protection.tsx";
 import { DragRows } from "../../../../../components/drag-rows.tsx";
+import { EditorTexts } from "../../../../../components/editor/editor-texts.tsx";
+import { TextEditor } from "../../../../../components/editor/text-editor.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { PublicFrame, PublicHome } from "../../../../../components/public-site.tsx";
@@ -231,17 +234,33 @@ export default async function PublicSiteSettingsPage({ params, searchParams }: P
             </h2>
             <ActionForm action="public-site-about" className="space-y-2">
               {club}
-              <label className="block space-y-1">
-                <span className="text-sm">{t("content.about")}</span>
-                <textarea
+              <EditorTexts
+                pictures={{
+                  // Only those of its posts, which say who can be recognised (ADR 0077).
+                  upload: null,
+                  max: PUBLIC_ABOUT_PICTURES_MAX,
+                  rule: t("content.aboutPictures"),
+                  // The page's own address when it is on: a signed link is half a kilobyte.
+                  known: settings.aboutPictures.map((p) => ({
+                    id: p.id,
+                    alt: p.alt,
+                    src: settings.turnedOnAt ? `${address}/media/${p.id}/480` : p.url,
+                  })),
+                }}
+              >
+                <TextEditor
                   name="about"
+                  label={t("content.about")}
                   rows={5}
                   maxLength={PUBLIC_ABOUT_MAX}
                   defaultValue={settings.about ?? ""}
+                  headings
+                  pictures
+                  load="focus"
+                  testId="site-about"
                   className={inputClass}
-                  data-testid="site-about"
                 />
-              </label>
+              </EditorTexts>
               <button type="submit" className={buttonClass} data-testid="site-about-save">
                 {t("content.saveAbout")}
               </button>

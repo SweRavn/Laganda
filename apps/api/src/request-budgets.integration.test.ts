@@ -68,6 +68,7 @@ const key = (k: string) => {
 const LOAD_CLUBS = 40;
 /** What the operator has written down (D.1): a cost that repeats, and one that does not. */
 const PICTURED_ANNOUNCEMENT_ID = uuidv7();
+const PICTURED_DOCUMENT_ID = uuidv7();
 const COST_SERIES_ID = uuidv7();
 const COST_ENTRY_ID = uuidv7();
 const COST_MONTH = new Date().toISOString().slice(0, 7);
@@ -3600,25 +3601,27 @@ const CASES: Case[] = [
     settled: 120,
   },
   {
-    // Measured 60→104 pages.
+    // Measured 359→515 pages.
+    // P3.28 part C: +1 statement, which of the posts' latest 24 pictures a visitor may see now,
+    // for the editor of the text about the club: all of them at once, never more.
     route: "GET /api/v1/clubs/{clubId}/public-site",
     persona: "anna",
     method: "GET",
     url: () => `/api/v1/clubs/${key("svk")}/public-site`,
     mfa: true,
-    statements: 5,
-    pages: 150,
+    statements: 6,
+    pages: 600,
   },
   {
-    // Measured 63→107 pages.
+    // Measured 358→475 pages (+1 statement as above: the answer is the same).
     route: "PATCH /api/v1/clubs/{clubId}/public-site",
     persona: "anna",
     method: "PATCH",
     url: () => `/api/v1/clubs/${key("svk")}/public-site`,
     body: () => ({ theme: "bold" }),
     mfa: true,
-    statements: 6,
-    pages: 150,
+    statements: 7,
+    pages: 600,
   },
   {
     // Measured 383→838 pages.
@@ -4004,6 +4007,15 @@ const CASES: Case[] = [
     method: "GET",
     url: () => `/api/v1/clubs/${key("ikn")}/governing-documents/${ids.minutes}`,
     statements: 11,
+    pages: 90,
+  },
+  {
+    // With pictures in the text (P3.28 part C): one question more, by the document.
+    route: "GET /api/v1/clubs/{clubId}/governing-documents/{documentId}",
+    persona: "peter",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("ikn")}/governing-documents/${PICTURED_DOCUMENT_ID}`,
+    statements: 12,
     pages: 90,
   },
   // Announcements (P2.3, ADR 0053): Erik in IK Norrbacka's F2015.
@@ -10393,6 +10405,38 @@ beforeAll(async () => {
     trainingSession: planned.rows[0]!.session,
     programmePicture: uuidv7(),
   };
+  // Adopted minutes with two pictures in their text (P3.28 part C).
+  const [inMinutes, alsoInMinutes] = [uuidv7(), uuidv7()];
+  await t.query(
+    "admin",
+    `WITH d AS (
+       INSERT INTO documents (id, club_id, folder_id, group_id, kind, governing_status, name)
+       SELECT $1, club_id, folder_id, group_id, kind, 'draft', 'Med bilder'
+       FROM documents WHERE id = $2 RETURNING id, club_id),
+     v AS (
+       INSERT INTO document_versions (club_id, document_id, number, file_name, body, size, sha256,
+         content_type, status, adopted_on, effective_from, adopted_at)
+       SELECT club_id, id, 1, 'Med bilder.md', $5, 1, repeat('a', 64), 'text/markdown', 'clean',
+         current_date, current_date, now()
+       FROM d)
+     INSERT INTO document_pictures (id, club_id, document_id, content_type, size, status, width,
+       height, unused_since)
+     SELECT p, d.club_id, d.id, 'image/png', 1000, 'ready', 800, 600, NULL
+     FROM d, unnest(ARRAY[$3, $4]::uuid[]) p`,
+    [
+      PICTURED_DOCUMENT_ID,
+      ids.minutes,
+      inMinutes,
+      alsoInMinutes,
+      [inMinutes, alsoInMinutes].map((id) => `![Kartan](picture:${id})`).join("\n\n"),
+    ],
+  );
+  await t.query(
+    "admin",
+    `UPDATE documents d SET governing_status = 'adopted', current_version_id = v.id
+     FROM document_versions v WHERE v.document_id = d.id AND d.id = $1`,
+    [PICTURED_DOCUMENT_ID],
+  );
   await t.query(
     "admin",
     `INSERT INTO training_media (id, person_id, programme_id, kind, state, shows, content_type,

@@ -65,6 +65,7 @@ import { PublicSiteSettingsService } from "./public-site-settings.service.ts";
         ClubRolesService,
         ClubLooksService,
         PrivacyAssessmentsService,
+        OBJECT_STORAGE,
       ],
       useFactory: (
         db: OptionalDatabase,
@@ -72,7 +73,15 @@ import { PublicSiteSettingsService } from "./public-site-settings.service.ts";
         roles: ClubRolesService,
         looks: ClubLooksService,
         assessments: PrivacyAssessmentsService,
-      ) => new PublicSiteSettingsService(requireDatabase(db), { clubs, roles, looks, assessments }),
+        storage: OptionalObjectStorage,
+      ) =>
+        new PublicSiteSettingsService(requireDatabase(db), {
+          clubs,
+          roles,
+          looks,
+          assessments,
+          storage,
+        }),
     },
     {
       provide: PublicPostsService,
