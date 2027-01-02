@@ -26,6 +26,7 @@ import {
 } from "../server/data.ts";
 import { inputClass } from "./action-form.tsx";
 import { localized, runtimeTranslations } from "./automations.tsx";
+import { EditorTexts } from "./editor/editor-texts.tsx";
 import type { Tr } from "./history-list.tsx";
 import { roleName } from "./roles.ts";
 import { TemplateField, type TemplateFieldTexts } from "./template-field.tsx";
@@ -100,7 +101,7 @@ export async function ParameterFields({
   if (parameters.length === 0) {
     return <p className="text-sm text-muted">{t("automations.noParameters")}</p>;
   }
-  return (
+  const fields = (
     <div className="space-y-4">
       <input
         type="hidden"
@@ -126,6 +127,8 @@ export async function ParameterFields({
       ))}
     </div>
   );
+  // A letter's text has the editor, without pictures (P3.28 part C).
+  return kinds.has("markdown") ? <EditorTexts>{fields}</EditorTexts> : fields;
 }
 
 /** The documents of the club's own folders (not the groups'), by folder. */

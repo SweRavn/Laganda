@@ -45,6 +45,7 @@ export function EditorSurface({
   words,
   headings,
   settings,
+  variables,
   onCursor,
   onReady,
 }: {
@@ -58,9 +59,12 @@ export function EditorSurface({
   words: Words;
   headings: boolean;
   settings: boolean;
+  /** A letter's placeholders and what they are called. */
+  variables?: Readonly<Record<string, string>> | undefined;
   /** What stands before the cursor in its paragraph, and what writes instead of the end of it. */
   onCursor?: (before: string | null, put: (typed: number, text: string) => void) => void;
-  onReady: () => void;
+  /** With what writes at the cursor. */
+  onReady: (type: (text: string) => void) => void;
 }) {
   const { texts, emoji } = words;
   const { pictures: own } = shared;
@@ -107,7 +111,7 @@ export function EditorSurface({
     editor.current = createEditor({
       textarea,
       place: home,
-      options: { headings, pictures: own !== null, settings },
+      options: { headings, pictures: own !== null, settings, variables },
       labelId: `${id}-label`,
       noAlt: texts.altMissing,
       imageOf: (picture) => now.current.own && knownPicture(now.current.own, picture),
@@ -120,7 +124,7 @@ export function EditorSurface({
       onTooLong: () => setTooLong(true),
       isBusy: () => busy.current,
     });
-    onReady();
+    onReady((text) => editor.current?.type(text));
     return () => editor.current?.destroy();
     // The field is made once; its settings do not change.
   }, []);
@@ -270,7 +274,12 @@ export function EditorSurface({
           />
         </span>
       </div>
-      <div ref={place} id={`${id}-text`} className="max-h-[70vh] overflow-y-auto" />
+      <div
+        ref={place}
+        id={`${id}-text`}
+        lang={textarea.lang || undefined}
+        className="max-h-[70vh] overflow-y-auto"
+      />
       <p
         role="alert"
         className="px-3 pb-2 text-protected empty:hidden"
@@ -282,6 +291,7 @@ export function EditorSurface({
         asked.what === "link" ? (
           <LinkDialog
             link={asked.link}
+            variables={variables}
             texts={texts}
             onClose={answered}
             onDone={(href, text) => {

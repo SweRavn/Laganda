@@ -1398,6 +1398,12 @@
               "$ref": "#/components/schemas/AgendaItem"
             }
           },
+          "pictures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TextPicture"
+            }
+          },
           "minutesDocumentId": {
             "type": [
               "string",
@@ -1412,6 +1418,7 @@
         "required": [
           "meeting",
           "items",
+          "pictures",
           "minutesDocumentId",
           "canEdit"
         ]
@@ -1620,6 +1627,63 @@
           "status"
         ]
       },
+      "TextPicture": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "uploading",
+              "processing",
+              "ready",
+              "failed"
+            ]
+          },
+          "width": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "height": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "images": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "small": {
+                "type": "string",
+                "format": "uri"
+              },
+              "large": {
+                "type": "string",
+                "format": "uri"
+              }
+            },
+            "required": [
+              "small",
+              "large"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "width",
+          "height",
+          "images"
+        ]
+      },
       "PutAgenda": {
         "type": "object",
         "properties": {
@@ -1761,6 +1825,58 @@
         },
         "required": [
           "items"
+        ],
+        "additionalProperties": false
+      },
+      "PictureUploadStarted": {
+        "type": "object",
+        "properties": {
+          "pictureId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "uploadUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "headers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "uploadExpiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "pictureId",
+          "uploadUrl",
+          "headers",
+          "uploadExpiresAt"
+        ]
+      },
+      "StartTextPicture": {
+        "type": "object",
+        "properties": {
+          "contentType": {
+            "type": "string",
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "image/webp"
+            ]
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10485760
+          }
+        },
+        "required": [
+          "contentType",
+          "size"
         ],
         "additionalProperties": false
       },
@@ -13804,58 +13920,6 @@
         ],
         "additionalProperties": false
       },
-      "PictureUploadStarted": {
-        "type": "object",
-        "properties": {
-          "pictureId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "uploadUrl": {
-            "type": "string",
-            "format": "uri"
-          },
-          "headers": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "string"
-            }
-          },
-          "uploadExpiresAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        },
-        "required": [
-          "pictureId",
-          "uploadUrl",
-          "headers",
-          "uploadExpiresAt"
-        ]
-      },
-      "StartTextPicture": {
-        "type": "object",
-        "properties": {
-          "contentType": {
-            "type": "string",
-            "enum": [
-              "image/jpeg",
-              "image/png",
-              "image/webp"
-            ]
-          },
-          "size": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 10485760
-          }
-        },
-        "required": [
-          "contentType",
-          "size"
-        ],
-        "additionalProperties": false
-      },
       "AnnouncementArchive": {
         "type": "object",
         "properties": {
@@ -14310,63 +14374,6 @@
           "groupId",
           "groupName",
           "roleIds"
-        ]
-      },
-      "TextPicture": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "uploading",
-              "processing",
-              "ready",
-              "failed"
-            ]
-          },
-          "width": {
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "height": {
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "images": {
-            "type": [
-              "object",
-              "null"
-            ],
-            "properties": {
-              "small": {
-                "type": "string",
-                "format": "uri"
-              },
-              "large": {
-                "type": "string",
-                "format": "uri"
-              }
-            },
-            "required": [
-              "small",
-              "large"
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "status",
-          "width",
-          "height",
-          "images"
         ]
       },
       "UpdateAnnouncement": {
@@ -27869,10 +27876,17 @@
             "properties": {
               "body": {
                 "type": "string"
+              },
+              "pictures": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/TextPicture"
+                }
               }
             },
             "required": [
-              "body"
+              "body",
+              "pictures"
             ]
           }
         ]
@@ -40555,6 +40569,33 @@
               "null"
             ]
           },
+          "aboutPictures": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "alt": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uri"
+                }
+              },
+              "required": [
+                "id",
+                "alt",
+                "url"
+              ]
+            }
+          },
           "blocks": {
             "type": "array",
             "items": {
@@ -40738,6 +40779,7 @@
           "colours",
           "adjusted",
           "about",
+          "aboutPictures",
           "blocks",
           "groupItems",
           "indexed",
@@ -41278,6 +41320,38 @@
                 }
               ]
             }
+          },
+          "aboutPictures": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "alt": {
+                  "type": "string"
+                },
+                "width": {
+                  "type": "integer"
+                },
+                "height": {
+                  "type": "integer"
+                },
+                "version": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "alt",
+                "width",
+                "height",
+                "version"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
@@ -41292,7 +41366,8 @@
           "indexed",
           "joinPath",
           "pages",
-          "blocks"
+          "blocks",
+          "aboutPictures"
         ],
         "additionalProperties": false
       },
@@ -76115,6 +76190,114 @@
         }
       }
     },
+    "/api/v1/activities/{activityId}/agenda/pictures": {
+      "post": {
+        "operationId": "Meetings_startActivityPicture",
+        "summary": "Start uploading a picture for a meeting's minutes",
+        "tags": [
+          "meetings"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `activity.manage` on the activity. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "activityId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartTextPicture"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PictureUploadStarted"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/activities/{activityId}/attachments": {
       "get": {
         "operationId": "NoticeAttachments_activityAttachments",
@@ -107004,6 +107187,203 @@
         }
       }
     },
+    "/api/v1/clubs/{clubId}/document-pictures": {
+      "post": {
+        "operationId": "Governing_startPicture",
+        "summary": "Start uploading a picture for the text of a governing document",
+        "tags": [
+          "documents"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `club.governing_documents.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "clubId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartTextPicture"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PictureUploadStarted"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clubs/{clubId}/document-pictures/{pictureId}/uploaded": {
+      "post": {
+        "operationId": "Governing_pictureUploaded",
+        "summary": "My picture is uploaded: check it, take place data away and make its images",
+        "tags": [
+          "documents"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "clubId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "pictureId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Done"
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/clubs/{clubId}/document-series": {
       "get": {
         "operationId": "Governing_series",
@@ -107893,7 +108273,7 @@
     "/api/v1/clubs/{clubId}/documents/{documentId}/versions/{versionId}/signature-page": {
       "get": {
         "operationId": "Governing_signaturePage",
-        "summary": "A short-lived link to the version's signature page (PDF)",
+        "summary": "A short-lived link to the signed version: its text and signatures (PDF)",
         "tags": [
           "documents"
         ],
@@ -156256,6 +156636,114 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Agenda"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/events/{eventId}/agenda/pictures": {
+      "post": {
+        "operationId": "Meetings_startEventPicture",
+        "summary": "Start uploading a picture for the annual meeting's minutes",
+        "tags": [
+          "meetings"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `event.manage` on the event. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "eventId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartTextPicture"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PictureUploadStarted"
                 }
               }
             }

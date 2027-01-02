@@ -7,7 +7,7 @@ permissions: group.activities.manage, club.governing_documents.manage
 screens: /activities/[activityId]/agenda, /events/[eventId]/agenda
 keywords: styremøte, årsmøte, saksliste, dagsorden, protokoll, vedtak, tiltak, sekretær
 related: board-group, governing-documents
-updated: 2026-12-28
+updated: 2027-01-02
 ---
 
 ## Før møtet {#agenda}
@@ -20,6 +20,8 @@ updated: 2026-12-28
 ## Under møtet {#during}
 
 Skriv ved hver sak hva som ble sagt og vedtatt. Skriv ett vedtak på hver linje.
+
+I «Protokoll» finnes knapper for overskrifter, lister og lenker. Med «Bilde» setter du inn et bilde, for eksempel av en skisse dere så på. Det følger med til protokollen.
 
 Skal noen gjøre noe? Skriv det under «Oppfølgingspunkter» med ansvarlig og siste dag. Det dukker opp hos personen under «Mine oppgaver».
 

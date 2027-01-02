@@ -6,7 +6,7 @@ guides: operator 25
 screens: /ops/messages, /ops/messages/new, /ops/messages/[messageId]
 keywords: utskick, meddelande, incident, säkerhet, bekräfta, kontaktlista, nyheter
 related: operator-console, keep-it-running
-updated: 2026-12-26
+updated: 2027-01-02
 ---
 
 Du behöver ”Utskick” för det här. Välj först vad det handlar om:
@@ -18,7 +18,7 @@ Du behöver ”Utskick” för det här. Välj först vad det handlar om:
 ## Skriv och skicka {#send}
 
 1. Öppna ”Meddelanden till föreningarna” och välj ”Skriv ett meddelande”. Har något hänt? Börja från mallen för en säkerhetsincident.
-2. Skriv på de språk som mottagarna har. Välj ”Spara utkastet”. Inget skickas än.
+2. Skriv på de språk som mottagarna har. Knapparna ovanför texten gör fetstil, listor och länkar. Välj ”Spara utkastet”. Inget skickas än.
 3. Ska bara några föreningar få det? Sök upp dem och lägg till dem.
 4. Under ”Vem som får det” står det hur många det går till, och om en text saknas på något språk.
 5. Läs förhandsvisningen. Skriv varför du skickar och tryck på knappen.

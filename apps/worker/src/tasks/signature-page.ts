@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The signature page (P2.4 part C, ADR 0049 decision 6): when everyone named
-// has signed a governing document's version, the worker renders one PDF
-// page with pdfkit (as invoices, P1.13): the document, the version, the
+// The signed document (P2.4 part C, ADR 0049 decision 6): when everyone named
+// has signed a governing document's version, the worker renders one PDF with
+// pdfkit (as invoices, P1.13): the text with its pictures (P3.28 part C), read
+// from the storage here and never by a link, then a page with the version, the
 // SHA-256 of exactly the signed text and each signer with role, level and
 // time; it is stored beside the version. A later change to the text no
 // longer matches the hash. Names follow protected identity (ADR 0022):
@@ -10,11 +11,12 @@
 import { type Database, sql, type Tx } from "@laganda/db";
 import { type Locale, localeOf } from "@laganda/i18n";
 import type { ObjectStorage } from "@laganda/server-kit/object-storage";
-import { DOMAIN_EVENTS } from "@laganda/shared";
+import { documentPictureObjectKey, DOMAIN_EVENTS, pictureReferences } from "@laganda/shared";
 import type { Task } from "graphile-worker";
 
 import { render } from "../mail.ts";
 import { drawPdfLook, loadPdfLook, type PdfLook } from "../pdf-look.ts";
+import { drawMarkdown, type PdfPictures, pictureForPdf } from "../pdf-markdown.ts";
 import { PdfDocument } from "../pdf-text.ts";
 import { visibleName } from "../presenters/mail-names.ts";
 
@@ -24,25 +26,15 @@ export interface SignaturePageInput {
   versionNumber: number;
   sha256: string;
   timeZone: string;
+  /** The signed text, as Markdown. */
+  body: string;
   signers: { name: string | null; role: string; signedAt: Date; level: string; provider: string }[];
 }
 
 const label = (locale: Locale, key: string, values: Record<string, string> = {}) =>
   render(locale, key, values, "signaturePage.");
 
-/** The page as a PDF. */
-export function renderSignaturePage(
-  locale: Locale,
-  page: SignaturePageInput,
-  look?: PdfLook | null,
-): Promise<Buffer> {
-  const pdf = new PdfDocument({ size: "A4", margin: 56, info: { Title: page.documentName } });
-  drawPdfLook(pdf, look);
-  const chunks: Buffer[] = [];
-  pdf.on("data", (chunk: Buffer) => chunks.push(chunk));
-  const done = new Promise<Buffer>((resolve) =>
-    pdf.on("end", () => resolve(Buffer.concat(chunks))),
-  );
+function drawSignatures(pdf: PdfDocument, locale: Locale, page: SignaturePageInput): void {
   const when = (d: Date) =>
     new Intl.DateTimeFormat(locale, {
       timeZone: page.timeZone,
@@ -50,6 +42,7 @@ export function renderSignaturePage(
       timeStyle: "medium",
       hourCycle: "h23",
     }).format(d);
+  pdf.font("Helvetica");
   pdf.fontSize(18).text(label(locale, "title"));
   pdf.moveDown(0.5).fontSize(11).text(page.clubName);
   pdf.moveDown().fontSize(12).text(`${page.documentName}`, { continued: false });
@@ -74,6 +67,43 @@ export function renderSignaturePage(
       )
       .moveDown(0.5);
   }
+}
+
+/** The text and its signatures as a PDF, with what is read aloud said in its structure. */
+export function renderSignaturePage(
+  locale: Locale,
+  page: SignaturePageInput,
+  look?: PdfLook | null,
+  pictures: PdfPictures = new Map(),
+): Promise<Buffer> {
+  const pdf = new PdfDocument({
+    size: "A4",
+    margin: 56,
+    info: { Title: page.documentName },
+    // A picture's description is read by a screen reader, as on the web.
+    pdfVersion: "1.7",
+    tagged: true,
+    displayTitle: true,
+    lang: locale,
+  });
+  drawPdfLook(pdf, look);
+  const chunks: Buffer[] = [];
+  pdf.on("data", (chunk: Buffer) => chunks.push(chunk));
+  const done = new Promise<Buffer>((resolve) =>
+    pdf.on("end", () => resolve(Buffer.concat(chunks))),
+  );
+  const structure = pdf.struct("Document");
+  pdf.addStructure(structure);
+  if (page.body.trim()) {
+    drawMarkdown(pdf, structure, page.body, {
+      pictures,
+      missing: (alt) => label(locale, alt ? "pictureMissing" : "pictureMissingNoText", { alt }),
+      undescribed: label(locale, "pictureNoText"),
+    });
+    pdf.addPage();
+  }
+  structure.add(pdf.struct("Sect", {}, () => drawSignatures(pdf, locale, page)));
+  structure.end();
   pdf.end();
   return done;
 }
@@ -82,7 +112,12 @@ async function pageInput(
   tx: Tx,
   clubId: string,
   versionId: string,
-): Promise<{ input: SignaturePageInput; key: string; locale: Locale } | null> {
+): Promise<{
+  input: SignaturePageInput;
+  key: string;
+  locale: Locale;
+  pictures: readonly { id: string; status: string; recent: boolean }[];
+} | null> {
   const { rows } = await tx.execute<{
     club_name: string;
     locale: string;
@@ -91,10 +126,12 @@ async function pageInput(
     document_name: string;
     number: number;
     sha256: string | null;
+    body: string | null;
     page_key: string | null;
   }>(sql`
     SELECT c.name AS club_name, c.default_locale AS locale, c.time_zone, d.id AS document_id,
-      d.name AS document_name, v.number, v.sha256, v.signature_page_object_key AS page_key
+      d.name AS document_name, v.number, v.sha256, v.body,
+      v.signature_page_object_key AS page_key
     FROM public.document_versions v
     JOIN public.documents d ON d.id = v.document_id
     JOIN public.clubs c ON c.id = v.club_id
@@ -121,7 +158,18 @@ async function pageInput(
       provider: s.provider ?? "in_app",
     });
   }
+  const body = row.body ?? "";
+  const shown = pictureReferences(body).map((p) => p.id);
+  const { rows: pictures } =
+    shown.length > 0
+      ? await tx.execute<{ id: string; status: string; recent: boolean }>(sql`
+          SELECT id, status, created_at > now() - interval '1 hour' AS recent
+          FROM public.document_pictures
+          WHERE document_id = ${row.document_id}::uuid
+            AND id = ANY (${`{${shown.join(",")}}`}::uuid[])`)
+      : { rows: [] };
   return {
+    pictures,
     key: `documents/${clubId}/${row.document_id}/${versionId}-signatures.pdf`,
     locale: localeOf(row.locale) ?? "sv",
     input: {
@@ -130,12 +178,16 @@ async function pageInput(
       versionNumber: row.number,
       sha256: row.sha256,
       timeZone: row.time_zone,
+      body,
       signers: people,
     },
   };
 }
 
-/** Makes and stores a fully signed version's signature page; false when there is nothing to do. */
+/** An image the worker made itself, at most 1600 pixels. */
+const PICTURE_BYTES = 8 * 1024 * 1024;
+
+/** Makes and stores a fully signed version's PDF; false when there is nothing to do. */
 export async function makeSignaturePage(
   db: Database,
   storage: ObjectStorage,
@@ -147,7 +199,20 @@ export async function makeSignaturePage(
     return page && { ...page, look: await loadPdfLook(tx, storage, clubId) };
   });
   if (!found) return false;
-  const pdf = await renderSignaturePage(found.locale, found.input, found.look);
+  // The picture is being checked still: the job comes back. One that never was is described.
+  if (found.pictures.some((p) => p.status === "processing" && p.recent))
+    throw new Error("a picture in the signed text is not ready");
+  const pictures = new Map<string, Buffer>();
+  for (const { id, status } of found.pictures) {
+    if (status !== "ready") continue;
+    // A storage that does not answer stops the job, which comes back; one without it goes on.
+    const data = await storage.getObject(documentPictureObjectKey(id, "large"), {
+      maxBytes: PICTURE_BYTES,
+    });
+    const picture = data && (await pictureForPdf(data));
+    if (picture) pictures.set(id, picture);
+  }
+  const pdf = await renderSignaturePage(found.locale, found.input, found.look, pictures);
   await storage.putObject(found.key, pdf, "application/pdf");
   await db.withSystem("documents:signature_page", { clubId }, (tx) =>
     tx.execute(sql`
@@ -162,7 +227,7 @@ export function signaturePageTask(db: Database, storage: ObjectStorage | null): 
   return async (payload, helpers) => {
     const { clubId, versionId } = DOMAIN_EVENTS["document.signed"].parse(payload);
     if (!storage) {
-      helpers.logger.warn("no object storage: signature page not made", { versionId });
+      helpers.logger.warn("no object storage: signed document not made", { versionId });
       return;
     }
     const made = await makeSignaturePage(db, storage, clubId, versionId);

@@ -6,7 +6,7 @@ guides: operator 25
 screens: /ops/messages, /ops/messages/new, /ops/messages/[messageId]
 keywords: utsending, melding, hendelse, sikkerhet, bekrefte, kontaktliste, nyheter
 related: operator-console, keep-it-running
-updated: 2026-12-26
+updated: 2027-01-02
 ---
 
 Du trenger «Utsendinger» for dette. Velg først hva det handler om:
@@ -18,7 +18,7 @@ Du trenger «Utsendinger» for dette. Velg først hva det handler om:
 ## Skriv og send {#send}
 
 1. Åpne «Meldinger til klubbene», og velg «Skriv en melding». Har noe skjedd? Start fra malen for en sikkerhetshendelse.
-2. Skriv på språkene mottakerne har. Velg «Lagre utkastet». Ingenting sendes ennå.
+2. Skriv på språkene mottakerne har. Knappene over teksten lager fet skrift, lister og lenker. Velg «Lagre utkastet». Ingenting sendes ennå.
 3. Skal bare noen klubber få den? Søk dem opp, og legg dem til.
 4. Under «Hvem som får den» står det hvor mange den går til, og om det mangler tekst på et språk.
 5. Les forhåndsvisningen. Skriv hvorfor du sender, og trykk på knappen.

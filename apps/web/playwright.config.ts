@@ -231,10 +231,11 @@ const PROJECTS: Suite[] = [
     dependencies: ["bookings"],
   },
   // The text editor (P3.28), on an exercise of Erik's own that he takes away again, and
-  // on an announcement of his (part B), deleted at the end.
+  // on an announcement of his (part B), deleted at the end; then in a document, minutes, a
+  // letter and the text about the club (part C), each set back.
   {
     name: "text-editor",
-    testMatch: /(text-editor|announcement-editor)\.spec\.ts/,
+    testMatch: /(text-editor|announcement-editor|document-editor)\.spec\.ts/,
     dependencies: ["training-library"],
   },
   // Training plans (P3.13): Erik on F2017's series and one training of it.

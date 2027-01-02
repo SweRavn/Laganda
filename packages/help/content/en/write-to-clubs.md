@@ -6,7 +6,7 @@ guides: operator 25
 screens: /ops/messages, /ops/messages/new, /ops/messages/[messageId]
 keywords: message, incident, security, confirm, contact list, news
 related: operator-console, keep-it-running
-updated: 2026-12-26
+updated: 2027-01-02
 ---
 
 You need “Messages” for this. First choose what it is about:
@@ -18,7 +18,7 @@ You need “Messages” for this. First choose what it is about:
 ## Write and send {#send}
 
 1. Open “Messages to the clubs” and choose “Write a message”. Has something happened? Start from the template for a security incident.
-2. Write in the languages the recipients have. Choose “Save the draft”. Nothing is sent yet.
+2. Write in the languages the recipients have. The buttons above the text make bold text, lists and links. Choose “Save the draft”. Nothing is sent yet.
 3. Should only some clubs get it? Search for them and add them.
 4. Under “Who gets it” you see how many it goes to, and whether a text is missing in a language.
 5. Read the preview. Write why you are sending it and press the button.

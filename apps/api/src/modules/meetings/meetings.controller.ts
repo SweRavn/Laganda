@@ -21,12 +21,16 @@ import {
   type MyTasksQuery,
   MyTasksQuerySchema,
   type PersonSummary,
+  type PictureUploadStarted,
+  PictureUploadStartedSchema,
   type PutAgendaInput,
   PutAgendaSchema,
   type PutAgendaTemplatesInput,
   PutAgendaTemplatesSchema,
   type SetTaskStatusInput,
   SetTaskStatusSchema,
+  type StartTextPictureInput,
+  StartTextPictureSchema,
   TaskAssignmentParamsSchema,
   z,
 } from "@laganda/shared";
@@ -41,18 +45,28 @@ import {
   resourceOf,
   tenantContext,
 } from "../authorization/index.ts";
+import { DocumentPicturesService } from "../documents/index.ts";
 import { PeopleService } from "../people/index.ts";
 import { type AgendaView, type MeetingKey, MeetingsService } from "./meetings.service.ts";
 
 const TAGS = ["meetings"];
+/** One picture after another, by hand. */
+const UPLOADS = { max: 20, timeWindowMs: 60_000 };
 
 @Controller()
 export class MeetingsController {
   private readonly meetings: MeetingsService;
   private readonly people: PeopleService;
   private readonly presenter: PersonPresenter;
+  private readonly pictures: DocumentPicturesService;
 
-  constructor(meetings: MeetingsService, people: PeopleService, presenter: PersonPresenter) {
+  constructor(
+    meetings: MeetingsService,
+    people: PeopleService,
+    presenter: PersonPresenter,
+    pictures: DocumentPicturesService,
+  ) {
+    this.pictures = pictures;
     this.meetings = meetings;
     this.people = people;
     this.presenter = presenter;
@@ -117,6 +131,7 @@ export class MeetingsController {
           })),
         })),
       })),
+      pictures: agenda.pictures,
       minutesDocumentId: agenda.minutesDocumentId,
       canEdit,
     };
@@ -279,6 +294,48 @@ export class MeetingsController {
       m,
       body,
     );
+  }
+
+  // --- Pictures in the minutes (P3.28, ADR 0088) ------------------------------------
+
+  @Endpoint({
+    method: "POST",
+    path: "activities/:activityId/agenda/pictures",
+    summary: "Start uploading a picture for a meeting's minutes",
+    tags: TAGS,
+    access: { permission: "activity.manage", resource: "activity" },
+    request: { params: ActivityAgendaParamsSchema, body: StartTextPictureSchema },
+    response: PictureUploadStartedSchema,
+    status: 201,
+    rateLimit: UPLOADS,
+  })
+  startActivityPicture(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: { activityId: string },
+    @Body() body: StartTextPictureInput,
+  ): Promise<PictureUploadStarted> {
+    const { clubId } = this.meetingOf(authz, { kind: "activity", id: params.activityId });
+    return this.pictures.start(tenantContext(authz, clubId), body);
+  }
+
+  @Endpoint({
+    method: "POST",
+    path: "events/:eventId/agenda/pictures",
+    summary: "Start uploading a picture for the annual meeting's minutes",
+    tags: TAGS,
+    access: { permission: "event.manage", resource: "event" },
+    request: { params: EventAgendaParamsSchema, body: StartTextPictureSchema },
+    response: PictureUploadStartedSchema,
+    status: 201,
+    rateLimit: UPLOADS,
+  })
+  startEventPicture(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: { eventId: string },
+    @Body() body: StartTextPictureInput,
+  ): Promise<PictureUploadStarted> {
+    const { clubId } = this.meetingOf(authz, { kind: "event", id: params.eventId });
+    return this.pictures.start(tenantContext(authz, clubId), body);
   }
 
   // --- "Mina uppgifter" -------------------------------------------------------------

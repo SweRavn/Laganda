@@ -3060,6 +3060,12 @@ const SIGNER_ROLES = new Set(["chair", "secretary", "adjuster", "other"]);
 const DECISION_BODIES = new Set(["board", "annual_meeting", "extra_meeting"]);
 const TASK_STATUSES = new Set(["planned", "done", "missed"]);
 
+/** A formatted text as it was written: a form sends its line breaks as two characters. */
+const written = (form: FormData, name: string): string | null => {
+  const value = form.get(name);
+  return typeof value === "string" ? value.replaceAll("\r\n", "\n") : null;
+};
+
 /**
  * A meeting's agenda from the editor's form (P2.4): items `item.N.*` in
  * order (N from 0), each with its decisions (one per line) and action items
@@ -3079,7 +3085,7 @@ export function agendaFrom(form: FormData): Record<string, unknown>[] | null {
     if (itemId) item.id = itemId;
     const presenter = id(form, `${prefix}presenter`);
     item.presenterPersonId = presenter;
-    const minutes = (form.get(`${prefix}minutes`) as string | null) ?? null;
+    const minutes = written(form, `${prefix}minutes`);
     if (minutes !== null) item.minutes = minutes.trim() === "" ? null : minutes.slice(0, 50_000);
     if (form.has(`${prefix}decisions`)) {
       item.decisions = lines(text(form, `${prefix}decisions`), 100, 5000);
@@ -3144,7 +3150,7 @@ const GOVERNING_ACTIONS: Record<string, FormAction> = {
       const seriesId = id(form, "seriesId");
       const name = text(form, "name").slice(0, 200);
       if (!clubId || !seriesId || !name) return null;
-      const body = ((form.get("body") as string | null) ?? "").slice(0, 200_000);
+      const body = (written(form, "body") ?? "").slice(0, 200_000);
       return {
         path: `/api/v1/clubs/${clubId}/governing-documents`,
         method: "POST",
@@ -3165,7 +3171,7 @@ const GOVERNING_ACTIONS: Record<string, FormAction> = {
       const documentId = id(form, "documentId");
       if (!clubId || !documentId) return null;
       const name = text(form, "name").slice(0, 200);
-      const body = form.get("body");
+      const body = written(form, "body");
       return {
         path: `/api/v1/clubs/${clubId}/governing-documents/${documentId}`,
         method: "PATCH",

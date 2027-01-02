@@ -1007,6 +1007,8 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
   "public.forum_threads": "questions, wishes and news in the forum; no club has them",
   "public.forum_posts":
     "what somebody wrote in the forum or in a forum's chat: their own, and no club's",
+  "public.document_pictures":
+    "pictures in governing documents and minutes (their state and size): on the document's page",
   "public.announcement_pictures":
     "pictures in announcements' texts (their state and size): on the announcement's page",
   "public.forum_pictures": "the pictures of posts in the forum, as the posts themselves",

@@ -25,6 +25,7 @@ import {
   type PublicPostList,
   type PublicReportReceipt,
   type PublicSite,
+  type PublicSiteSettings,
   publicSiteVersionKey,
   type ReadPost,
   uuidv7,
@@ -698,6 +699,85 @@ describe("pictures", () => {
     expect((await used()) - before).toBe(1000);
     await ok(x.coach, "DELETE", pictureUrl(id, picture));
     expect(await used()).toBe(before);
+  });
+
+  it("in the text about the club are of its shown posts, and go when their people's yes does", async () => {
+    const [x, b] = [await setting(), await setting()];
+    const site = `/clubs/${x.club.id}/public-site`;
+    const yes = await x.join(9);
+    const no = await x.join(9);
+    await consent(x.club.id, yes.id, "photo_publication");
+    const post = await published(x);
+    const picked = (...people: { id: string }[]) => ({
+      recognisable: "picked",
+      personIds: people.map((p) => p.id),
+    });
+    const fine = await shown(x, post.id, picked(yes));
+    const refusedOne = await shown(x, post.id, picked(no));
+    const inside = await published(x);
+    const forMembers = await shown(x, inside.id);
+    await admin("UPDATE public_posts SET reach = 'club' WHERE id = $1", [inside.id]);
+    const draft = await shown(x, (await write(x, x.coach)).id);
+    const others = await shown(b, (await published(b)).id);
+    await ok(x.club.manager, "PATCH", site, {
+      blocks: ["about", "news", "groups"].map((key) => ({ key, shown: true })),
+    });
+
+    // All at once they are the same that the images' own rule gives one by one.
+    const same = async () => {
+      const rows = await admin(
+        `SELECT coalesce(array_agg(id ORDER BY id), '{}') = ARRAY(
+           SELECT id FROM public_pictures WHERE club_id = $1 AND post_id IS NOT NULL
+             AND app.public_picture_version($1, id) IS NOT NULL ORDER BY id) AS same
+         FROM app.public_text_pictures($1, ARRAY(SELECT id FROM public_pictures))`,
+        [x.club.id],
+      );
+      expect(rows).toEqual([{ same: true }]);
+    };
+    await same();
+    // Teams show no posts: nor do their pictures.
+    await ok(x.club.manager, "PATCH", site, { groupItems: [] });
+    expect((await ok<PublicSiteSettings>(x.club.manager, "GET", site)).aboutPictures).toEqual([]);
+    await same();
+    await ok(x.club.manager, "PATCH", site, { groupItems: ["match_reports", "blog"] });
+    const settings = await ok<PublicSiteSettings>(x.club.manager, "GET", site);
+    expect(settings.aboutPictures).toMatchObject([{ id: fine, alt: "Laget jublar" }]);
+    expect(settings.aboutPictures[0]!.url).toContain(fine);
+    // Every other gets the same answer as one that has never been.
+    for (const id of [refusedOne, forMembers, draft, others, uuidv7()])
+      await refused(400, "public_text_picture_unknown", x.club.manager, "PATCH", site, {
+        about: `![x](picture:${id})`,
+      });
+    const many = Array.from({ length: 7 }, () => `![x](picture:${uuidv7()})`).join("\n\n");
+    await refused(400, "too_many_pictures", x.club.manager, "PATCH", site, { about: many });
+
+    await ok(x.club.manager, "PATCH", site, {
+      about: `## Vi\n\n![Elsa](picture:${fine})\n\nVälkomna!`,
+    });
+    await changed(x.club.id);
+    const about = async () => {
+      const shown = await read<PublicSite>(x.club.slug, "site");
+      const block = shown.blocks.find((k) => k.key === "about");
+      return { ...block, pictures: shown.aboutPictures };
+    };
+    // What it shows is said by the picture, which the post's rules have been through.
+    expect(await about()).toMatchObject({
+      text: `## Vi\n\n![](picture:${fine})\n\nVälkomna!`,
+      pictures: [{ id: fine, alt: "Laget jublar", width: 1600, height: 800 }],
+    });
+    await admin(
+      "UPDATE consents SET revoked_at = now(), revoked_reason = 'withdrawn' WHERE person_id = $1",
+      [yes.id],
+    );
+    await changed(x.club.id);
+    expect(await about()).toMatchObject({
+      text: expect.stringMatching(/^## Vi\s+Välkomna!$/) as string,
+      pictures: [],
+    });
+    // The text can still be changed: it had the picture.
+    await ok(x.club.manager, "PATCH", site, { about: `Ny.\n\n![](picture:${fine})` });
+    await changed(x.club.id);
+    expect(await about()).toMatchObject({ text: "Ny.", pictures: [] });
   });
 
   it("with somebody without a yes, protected or gone is served to nobody, whatever its row says", async () => {

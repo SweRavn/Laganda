@@ -32,6 +32,7 @@ import {
   readsTheSame,
   schemaFor,
   type TextOptions,
+  unitOf,
 } from "./document.ts";
 
 export const TOOLS = [
@@ -168,6 +169,20 @@ function typingRules(schema: Schema, headings: boolean): Plugin {
       markRule(strong!, /\*\*([^*\s](?:[^*]*[^*\s])?)\*\*$/),
       markRule(em!, /(?<!\*)\*([^*\s](?:[^*]*[^*\s])?)\*$/),
       markRule(em!, /(?<![\p{L}\p{N}_])_([^_\s](?:[^_]*[^_\s])?)_$/u),
+      // A marker or a placeholder written by hand is one unit at once.
+      ...(schema.nodes.setting || schema.nodes.variable
+        ? [
+            new InputRule(
+              /(?:\{\{setting [^{}]+\}\}|(?<!\{)\{\w+\})$/,
+              (state, match, start, end) => {
+                const unit = unitOf(schema, match[0]);
+                return (
+                  unit && state.tr.replaceWith(start, end, unit.mark(state.selection.$from.marks()))
+                );
+              },
+            ),
+          ]
+        : []),
     ],
   });
 }
@@ -457,6 +472,14 @@ export function createEditor(setup: EditorSetup): EditorHandle {
   const { form } = textarea;
   form?.addEventListener("reset", onReset);
   if (document.activeElement === textarea) {
+    // All of it chosen in the field is chosen here too: what is typed next replaces it.
+    const { doc, tr } = view.state;
+    if (textarea.value && textarea.selectionEnd - textarea.selectionStart === textarea.value.length)
+      view.dispatch(
+        tr.setSelection(
+          TextSelection.between(TextSelection.atStart(doc).$head, TextSelection.atEnd(doc).$head),
+        ),
+      );
     view.focus();
     setup.onCursor(before(view.state));
   }
@@ -469,7 +492,11 @@ export function createEditor(setup: EditorSetup): EditorHandle {
     },
     type(text, instead = 0) {
       const { from, to } = view.state.selection;
-      view.dispatch(view.state.tr.insertText(text, from - instead, to).scrollIntoView());
+      const unit = unitOf(schema, text);
+      const { tr } = view.state;
+      if (unit) tr.replaceWith(from - instead, to, unit.mark(view.state.selection.$from.marks()));
+      else tr.insertText(text, from - instead, to);
+      view.dispatch(tr.scrollIntoView());
       view.focus();
     },
     link() {

@@ -326,7 +326,8 @@ minutes and signing.
   document, the version, the hash, each signer with role, level and time;
   a protected signer without a name) and store it beside the version
   (`signature_page_object_key`); readers download it through a short-lived
-  link.
+  link. Since P3.28 part C the PDF has the signed text with its pictures
+  before the signatures (ADR 0088).
 - **Push**: adopting publishes `document.adopted`; its audience (but the
   one who recorded it) gets a notice of the type `document.adopted` in the
   category `documents`, a fixed text per series kind ("Nya stadgar har

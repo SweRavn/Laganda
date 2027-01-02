@@ -8,6 +8,7 @@ import { safeHref } from "@laganda/shared/markdown";
 import { type FormEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
+import { shownAddress, variableAddress } from "./document.ts";
 import type { EditorPictures, EditorTexts } from "./types.ts";
 import { describePicture, isFull, knownPicture, knownPictures, uploadPicture } from "./uploaded.ts";
 
@@ -88,16 +89,19 @@ export function linkAddress(typed: string): string | null {
 
 export function LinkDialog({
   link,
+  variables,
   texts,
   onClose,
   onDone,
 }: {
   link: { href: string; text: string };
+  /** A letter's placeholders, one of which can be the address. */
+  variables?: Readonly<Record<string, string>> | undefined;
   texts: EditorTexts;
   onClose: () => void;
   onDone: (href: string | null, text: string) => void;
 }) {
-  const [address, setAddress] = useState(link.href.replace(/^mailto:/, ""));
+  const [address, setAddress] = useState(shownAddress(link.href).replace(/^mailto:/, ""));
   const [words, setWords] = useState(link.text);
   const [wrong, setWrong] = useState(false);
   return (
@@ -106,7 +110,7 @@ export function LinkDialog({
       testId="editor-link-dialog"
       onClose={onClose}
       onSubmit={() => {
-        const href = linkAddress(address);
+        const href = variableAddress(address, variables) ?? linkAddress(address);
         if (href) onDone(href, words.trim() || address.trim());
         else setWrong(true);
       }}

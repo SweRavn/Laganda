@@ -3,11 +3,13 @@
 // minutes, policies) with their documents and status. Those who manage
 // governing documents create series and drafts.
 import { enumKey } from "@laganda/i18n";
-import { SERIES_KINDS } from "@laganda/shared";
+import { DOCUMENT_PICTURES_MAX, GOVERNING_BODY_MAX, SERIES_KINDS } from "@laganda/shared";
 import { openerClass, RowLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass } from "../../../../../components/action-form.tsx";
+import { EditorTexts } from "../../../../../components/editor/editor-texts.tsx";
+import { TextEditor } from "../../../../../components/editor/text-editor.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getDocumentSeries, getFolder } from "../../../../../server/data.ts";
@@ -76,11 +78,31 @@ export default async function GoverningPage({ params, searchParams }: Props) {
                     {t("governing.documentName")}
                     <input name="name" required maxLength={200} className={inputClass} />
                   </label>
-                  <label className="block text-sm">
-                    {t("governing.body")}
-                    <textarea name="body" rows={8} className={inputClass} />
-                    <span className="mt-1 block text-xs text-muted">{t("governing.bodyHelp")}</span>
-                  </label>
+                  <EditorTexts
+                    pictures={{
+                      upload: `/clubs/${clubId}/governing/pictures`,
+                      max: DOCUMENT_PICTURES_MAX,
+                      rule: t("governing.pictureRule"),
+                      known: [],
+                    }}
+                  >
+                    <TextEditor
+                      name="body"
+                      label={t("governing.body")}
+                      rows={8}
+                      maxLength={GOVERNING_BODY_MAX}
+                      defaultValue=""
+                      headings
+                      pictures
+                      settings
+                      describedBy={`governing-body-help-${s.id}`}
+                      load="focus"
+                      className={inputClass}
+                    />
+                  </EditorTexts>
+                  <p id={`governing-body-help-${s.id}`} className="text-xs text-muted">
+                    {t("governing.bodyHelp")}
+                  </p>
                   <button type="submit" className={buttonClass}>
                     {t("governing.create")}
                   </button>

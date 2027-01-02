@@ -8,6 +8,7 @@ import { CONSENT_PURPOSES, GENDER_CATEGORIES, GROUP_KINDS } from "../domain/core
 import { PICTURE_CONTENT_TYPES, PICTURE_MAX_BYTES } from "../domain/pictures.ts";
 import { SPONSOR_LEVELS } from "../domain/sponsors.ts";
 import { HEADER_PATTERNS } from "../look/patterns.ts";
+import { pictureReferences } from "../markdown.ts";
 import { WithoutAssessmentSchema } from "../privacy/assessments.ts";
 import { z } from "../zod.ts";
 import { HEX_COLOUR } from "./colours.ts";
@@ -21,7 +22,7 @@ import {
   PUBLIC_SHOWS,
   PUBLIC_SQUADS,
 } from "./items.ts";
-import { PublicPostSummarySchema } from "./post-schemas.ts";
+import { PublicPictureSchema, PublicPostSummarySchema } from "./post-schemas.ts";
 import { PUBLIC_POST_PICTURE_SIZES } from "./posts.ts";
 
 export const PUBLIC_THEMES = ["clear", "bold", "classic"] as const;
@@ -29,6 +30,8 @@ export type PublicTheme = (typeof PUBLIC_THEMES)[number];
 export const DEFAULT_PRIMARY_COLOUR = "#1d4e89";
 
 export const PUBLIC_ABOUT_MAX = 5_000;
+/** Pictures in the text about the club (P3.28): of its own posts, which have who is in them. */
+export const PUBLIC_ABOUT_PICTURES_MAX = 6;
 export const PUBLIC_INTRODUCTION_MAX = 1_000;
 export const PUBLIC_CONTACTS_MAX = 50;
 /** A public answer lives at most this long in the cache if its invalidation fails (decision 16). */
@@ -210,6 +213,8 @@ export const PublicSiteSchema = z
     pages: z.array(z.enum(["teams", "news", "events", "documents", "contact"])),
     /** The home page, in the club's order; empty parts are left out. */
     blocks: z.array(PublicSiteBlockSchema),
+    /** The pictures in the text about the club that are shown now (P3.28): it has no others. */
+    aboutPictures: z.array(z.object(PublicPictureSchema.shape).strict()),
   })
   .strict()
   .openapi("PublicSite");
@@ -332,6 +337,15 @@ export const PublicSiteSettingsSchema = z
     /** Which of the club's colours are shown darker than chosen, to be readable. */
     adjusted: z.array(z.enum(["primary", "accent"])),
     about: z.string().nullable(),
+    /** What the text about the club can show (P3.28): the latest in its posts, and those it has. */
+    aboutPictures: z.array(
+      z.object({
+        id: z.uuid(),
+        alt: z.string(),
+        /** A short-lived link, for the editor. */
+        url: z.url().nullable(),
+      }),
+    ),
     blocks: z.array(blockSetting),
     /** What teams may show. */
     groupItems: z.array(z.enum(PUBLIC_GROUP_ITEMS)),
@@ -368,7 +382,15 @@ export const UpdatePublicSiteSchema = z
     theme: z.enum(PUBLIC_THEMES),
     primaryColour: z.string().trim().toLowerCase().regex(HEX_COLOUR),
     accentColour: z.string().trim().toLowerCase().regex(HEX_COLOUR).nullable(),
-    about: z.string().trim().min(1).max(PUBLIC_ABOUT_MAX).nullable(),
+    about: z
+      .string()
+      .trim()
+      .min(1)
+      .max(PUBLIC_ABOUT_MAX)
+      .refine((text) => pictureReferences(text).length <= PUBLIC_ABOUT_PICTURES_MAX, {
+        message: "too_many_pictures",
+      })
+      .nullable(),
     blocks: z
       .array(blockSetting)
       .max(PUBLIC_CLUB_ITEMS.length)

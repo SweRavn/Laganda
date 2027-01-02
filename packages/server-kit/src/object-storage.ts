@@ -166,6 +166,7 @@ export const FILE_EXPIRY_RULES = [
   { id: "training-picture-uploads", prefix: "uploads/training-pictures/", days: 2 },
   // P3.28: and pictures in announcements.
   { id: "announcement-picture-uploads", prefix: "uploads/announcement-pictures/", days: 2 },
+  { id: "document-picture-uploads", prefix: "uploads/document-pictures/", days: 2 },
   // P3.38: and pictures and films of training programmes. The row of one that
   // nobody saved goes after seven days (training:cleanup_media).
   { id: "training-media-uploads", prefix: "uploads/training-media/", days: 8 },
