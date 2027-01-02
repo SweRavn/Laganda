@@ -37,7 +37,6 @@ import { useSession } from "../state/session.tsx";
 import { useTheme } from "../theme.ts";
 import { Choice, FormError, formErrorsOf, TextField, useOnline } from "./form.tsx";
 import { ExercisePicker, knownExercises } from "./gym.tsx";
-import { Markdown } from "./markdown.tsx";
 import { useTrainingLabels } from "./my-training.tsx";
 import { readPlannedSets, usePlannedSets } from "./planned-sets.ts";
 import { AddProgrammeMedia, ProgrammeMedia } from "./programme-media.tsx";
@@ -51,6 +50,7 @@ import {
   type TypedSession,
 } from "./programme-typed.ts";
 import { useProgrammeLabels } from "./programmes.tsx";
+import { TextEditorField } from "./text-editor.tsx";
 import { Body, Button, LinkButton, Muted, Row, Section } from "./ui.tsx";
 
 /** What the editor began from; kept with what has been typed since. */
@@ -299,31 +299,10 @@ export function ProgrammeEditor({
   );
 }
 
-/** Text in Markdown, as an announcement's: written, and looked at as it will be read. */
-function MarkdownField({ value, ...field }: Omit<ComponentProps<typeof TextField>, "hint">) {
+/** Text with formatting, without pictures: they are in the list of the exercise's own. */
+function MarkdownField(field: Omit<ComponentProps<typeof TextEditorField>, "plainHint">) {
   const t = useTranslations();
-  const [preview, setPreview] = useState(false);
-  const shown = preview && value.trim() !== "";
-  return (
-    <>
-      {shown ? (
-        <>
-          <Muted>{field.label}</Muted>
-          <Markdown source={value} testID={`${field.name}-preview`} />
-        </>
-      ) : (
-        <TextField {...field} value={value} hint={t("trainingProgrammes.app.textHint")} multiline />
-      )}
-      {value.trim() === "" ? null : (
-        <LinkButton
-          label={t(shown ? "mobile.write" : "mobile.preview")}
-          accessibilityLabel={`${t(shown ? "mobile.write" : "mobile.preview")}: ${field.label}`}
-          onPress={() => setPreview(!shown)}
-          testID={`${field.name}-toggle`}
-        />
-      )}
-    </>
-  );
+  return <TextEditorField {...field} plainHint={t("trainingProgrammes.app.textHint")} />;
 }
 
 type Change<T> = (to: (now: T) => T) => void;

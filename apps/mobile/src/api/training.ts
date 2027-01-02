@@ -6,7 +6,7 @@
 // are put together on the web.
 
 import type { ApiClient } from "@laganda/api-client";
-import { TRAINING_LANGUAGES } from "@laganda/shared";
+import { pictureReferences, TRAINING_LANGUAGES } from "@laganda/shared";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { File, UploadType } from "expo-file-system";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
@@ -17,7 +17,10 @@ import { useSession } from "../state/session.tsx";
 import { receiptSize } from "./cash-desk-receipts.ts";
 import { useKeptPictures } from "./kept-pictures.ts";
 import { data, type Schemas, type Scope, useScope } from "./queries.ts";
+import type { TextDraft } from "./text-drafts.ts";
+import { type Photo, sendPictures, trainingPictureRoute } from "./text-pictures.ts";
 
+export type { Photo } from "./text-pictures.ts";
 export type ActivityTrainingPlans = Schemas["ActivityTrainingPlans"];
 export type TrainingPicture = Schemas["TrainingPicture"];
 type PlanItems = Schemas["PutActivityTrainingPlans"]["items"];
@@ -121,12 +124,6 @@ export function useTrainingItems(
   });
 }
 
-export interface Photo {
-  uri: string;
-  width: number;
-  height: number;
-}
-
 /**
  * Uploads a photo as a JPEG drawn anew on the phone (so that where it was
  * taken is not in it); returns its ID.
@@ -168,6 +165,8 @@ export interface NewExercise {
   instructions: string;
   minutes: number | null;
   photo: Photo | null;
+  /** The pictures in the text that are on the phone. */
+  draft?: Pick<TextDraft<object>, "pictures" | "sentPicture">;
 }
 
 /** What the web's editor asks for beyond this. */
@@ -204,8 +203,12 @@ export function useWriteExercise(
   const own = locale.split("-")[0];
   const language = TRAINING_LANGUAGES.find((l) => l === own) ?? "en";
   return useMutation({
-    mutationFn: async ({ photo, title, instructions, minutes }: NewExercise) => {
+    mutationFn: async ({ photo, title, minutes, draft, ...typed }: NewExercise) => {
       if (!written.current) {
+        // The text says where its pictures are: without them it is not the text that was written.
+        const instructions = draft
+          ? await sendPictures(trainingPictureRoute(api, clubId), typed.instructions, draft)
+          : typed.instructions;
         const pictureId = photo ? await uploadPhoto(api, clubId, photo).catch(() => null) : null;
         const item = data(
           await api.POST("/api/v1/clubs/{clubId}/training-items", {
@@ -217,7 +220,10 @@ export function useWriteExercise(
               ...NOT_ASKED,
               instructions: instructions || null,
               minutes,
-              pictures: pictureId ? [{ id: pictureId, alt: null }] : [],
+              pictures: [
+                ...pictureReferences(instructions).map(({ id, alt }) => ({ id, alt: alt || null })),
+                ...(pictureId ? [{ id: pictureId, alt: null }] : []),
+              ],
             },
           }),
         );

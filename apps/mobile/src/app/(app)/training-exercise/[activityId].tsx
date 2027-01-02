@@ -1,16 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Writing a simple exercise (P3.13 part B): what it is called, how it is
-// done, how long, and a photo of the sketch. It becomes the last part of the
-// activity's plan; everything else about it is written on the web.
-import { TRAINING_MINUTES_MAX } from "@laganda/shared";
+// done (with formatting and pictures, P3.28 part D), how long, and a photo
+// of the sketch. It becomes the last part of the activity's plan; everything
+// else about it is written on the web.
+import { TRAINING_MINUTES_MAX, TRAINING_PICTURES_MAX } from "@laganda/shared";
 import { Image } from "expo-image";
-import * as ImagePicker from "expo-image-picker";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Alert, View } from "react-native";
 import { useLocale, useTranslations } from "use-intl";
 
 import { useActivity } from "../../../api/queries.ts";
+import { useTextDraft } from "../../../api/text-drafts.ts";
 import { type Photo, useTrainingPlans, useWriteExercise } from "../../../api/training.ts";
 import {
   Field,
@@ -21,15 +22,14 @@ import {
   useOnline,
 } from "../../../components/form.tsx";
 import { useIdParam } from "../../../components/route-id.ts";
+import { DraftKept, useDraftPictures } from "../../../components/text-draft.tsx";
+import { TextEditorField } from "../../../components/text-editor.tsx";
+import { choosePhoto } from "../../../components/text-pictures.ts";
 import { plansOffered } from "../../../components/training-plan.tsx";
 import { Button, Loading, Muted, Screen } from "../../../components/ui.tsx";
 import NotFound from "../../+not-found.tsx";
 
-const PICKER_OPTIONS: ImagePicker.ImagePickerOptions = {
-  mediaTypes: ["images"],
-  quality: 0.9,
-  exif: false,
-};
+const NEW = { title: "", instructions: "", minutes: "" };
 
 export default function WriteExerciseScreen() {
   const activityId = useIdParam("activityId");
@@ -44,9 +44,9 @@ function Exercise({ activityId }: { activityId: string }) {
   const activity = useActivity(activityId);
   const plans = useTrainingPlans(activityId, activity.data?.canPlan === true);
   const write = useWriteExercise(activity.data?.clubId ?? "", activityId, locale, plans.data);
-  const [title, setTitle] = useState("");
-  const [instructions, setInstructions] = useState("");
-  const [minutes, setMinutes] = useState("");
+  const writing = useTextDraft(`exercise:${activityId}`, NEW);
+  const { title, instructions, minutes } = writing.draft;
+  const pictures = useDraftPictures(writing, []);
   const [photo, setPhoto] = useState<Photo | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   if (activity.data && !(activity.data.canPlan && plansOffered(activity.data))) return <NotFound />;
@@ -54,15 +54,8 @@ function Exercise({ activityId }: { activityId: string }) {
   if (!activity.data || !plans.data) return <Loading label={t("common.loading")} />;
 
   const pick = async (camera: boolean) => {
-    if (camera && !(await ImagePicker.requestCameraPermissionsAsync()).granted) {
-      Alert.alert(t("pictures.cameraDenied"));
-      return;
-    }
-    const result = camera
-      ? await ImagePicker.launchCameraAsync(PICKER_OPTIONS)
-      : await ImagePicker.launchImageLibraryAsync(PICKER_OPTIONS);
-    const asset = result.canceled ? null : result.assets[0];
-    if (asset) setPhoto({ uri: asset.uri, width: asset.width, height: asset.height });
+    const chosen = await choosePhoto(t, camera ? "camera" : "library");
+    if (chosen) setPhoto(chosen);
   };
   const save = () => {
     const length = minutes.trim() === "" ? null : Number(minutes);
@@ -76,9 +69,16 @@ function Exercise({ activityId }: { activityId: string }) {
     setErrors(found);
     if (Object.keys(found).length > 0) return;
     write.mutate(
-      { title: title.trim(), instructions: instructions.trim(), minutes: length, photo },
+      {
+        title: title.trim(),
+        instructions: instructions.trim(),
+        minutes: length,
+        photo,
+        draft: writing,
+      },
       {
         onSuccess: ({ photoLost }) => {
+          writing.clear();
           if (photoLost) Alert.alert(t("training.plan.photoFailed"));
           router.back();
         },
@@ -90,29 +90,37 @@ function Exercise({ activityId }: { activityId: string }) {
     <Screen testID="training-exercise-screen">
       {online ? null : <Muted testID="needs-connection">{t("training.plan.needsNetwork")}</Muted>}
       <Muted>{t("training.plan.writeHint")}</Muted>
+      <DraftKept writing={writing} />
       <TextField
         label={t("training.fields.title")}
         name="title"
         value={title}
-        onChange={setTitle}
+        onChange={(value) => writing.change({ title: value })}
         maxLength={120}
         error={shown.fields.title}
       />
-      <TextField
+      <TextEditorField
         label={t("training.fields.instructions")}
         name="instructions"
         value={instructions}
-        onChange={setInstructions}
-        multiline
+        onChange={(value) => writing.change({ instructions: value })}
         maxLength={5000}
         hint={t("training.noNames")}
+        plainHint={t("trainingProgrammes.app.textHint")}
+        headings
+        pictures={{
+          ...pictures,
+          // One is for the photo below.
+          max: TRAINING_PICTURES_MAX - 1,
+          rule: t("training.pictureRule"),
+        }}
         error={shown.fields.instructions}
       />
       <TextField
         label={t("training.fields.minutes")}
         name="minutes"
         value={minutes}
-        onChange={setMinutes}
+        onChange={(value) => writing.change({ minutes: value })}
         keyboardType="number-pad"
         maxLength={3}
         error={shown.fields.minutes}

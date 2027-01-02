@@ -383,6 +383,14 @@ file clones it (`createTestDatabase()`, about 0.1 s). Helpers:
   `clubToday(clubId)` in `src/server/club-today.ts`, never the server's UTC
   date: the API goes by the club's day, and the two differ for an hour or
   two after midnight.
+- **Text editor** (`packages/editor`, P3.28, ADR 0088): the document
+  (`document.ts`), the editor over a textarea (`editor.ts`) and the links it
+  accepts, without React or Next.js. The web draws its toolbar and dialogs
+  around it (`src/components/editor`). The app shows the same editor in a web
+  view, from one HTML document that `pnpm --filter @laganda/editor page`
+  writes to `built/page.json` and that is in the repository; a test fails when
+  it is not what the source gives. The app and the page speak with the
+  messages in `messages.ts`, checked on both sides.
 - **Shared UI** (`packages/ui`): design tokens as Tailwind CSS v4 theme
   variables (`tokens.css`, light and dark theme: the browser's preference or
   the account's), `PersonName` (the only way to show a name; it takes a
@@ -682,7 +690,9 @@ health, OpenAPI, database/Valkey clients); business modules go in
   bundled by the web/mobile toolchains. They may only use erasable TypeScript
   syntax (no enums, namespaces or parameter properties; `erasableSyntaxOnly`).
   The exception is `packages/help`: its Markdown is built to `dist/help.json`,
-  also by the web app itself when it starts in development or is built.
+  also by the web app itself when it starts in development or is built. So is
+  the page of `packages/editor`, whose result is committed: run
+  `pnpm --filter @laganda/editor page` after a change there.
 - Import Zod as `import { z } from "@laganda/shared"` (it is extended for
   OpenAPI metadata).
 

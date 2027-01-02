@@ -318,3 +318,50 @@ export const dropWorkoutDrafts = (prefix = ""): void => {
     if (k.startsWith(WORKOUT + prefix)) open?.mmkv.remove(k);
   }
 };
+
+// --- What one writes in an announcement or an exercise until it is sent (P3.28 part D) -----
+
+const TEXT_DRAFT = "text-draft:";
+const TEXT_PICTURE = "text-picture:";
+
+export interface KeptText {
+  at: number;
+  pictures: { id: string }[];
+}
+export function keepTextDraft(key: string, draft: KeptText): void {
+  open?.mmkv.set(TEXT_DRAFT + key, JSON.stringify(draft));
+}
+export const keptTextDraft = (key: string): unknown => parsed(TEXT_DRAFT + key);
+export const dropTextDraft = (key: string): void => {
+  open?.mmkv.remove(TEXT_DRAFT + key);
+};
+/** Those last written before then. */
+export const dropOldTextDrafts = (before: number): void => {
+  for (const k of open?.mmkv.getAllKeys() ?? []) {
+    if (!k.startsWith(TEXT_DRAFT)) continue;
+    const draft = parsed(k) as { at?: number } | null;
+    if (!((draft?.at ?? 0) >= before)) open?.mmkv.remove(k);
+  }
+};
+/** The pictures that the drafts have. */
+export const keptTextDraftPictures = (): string[] =>
+  (open?.mmkv.getAllKeys() ?? [])
+    .filter((k) => k.startsWith(TEXT_DRAFT))
+    .flatMap((k) => (parsed(k) as { pictures?: { id: string }[] } | null)?.pictures ?? [])
+    .map((p) => p.id);
+
+/** Keeps a picture encrypted until it is sent; false when no account's cache is open. */
+export function keepTextPicture(id: string, bytes: ArrayBuffer): boolean {
+  if (!open) return false;
+  open.mmkv.set(TEXT_PICTURE + id, bytes);
+  return true;
+}
+export const keptTextPicture = (id: string): ArrayBuffer | null =>
+  open?.mmkv.getBuffer(TEXT_PICTURE + id) ?? null;
+export const dropTextPicture = (id: string): void => {
+  open?.mmkv.remove(TEXT_PICTURE + id);
+};
+export const keptTextPictures = (): string[] =>
+  (open?.mmkv.getAllKeys() ?? [])
+    .filter((k) => k.startsWith(TEXT_PICTURE))
+    .map((k) => k.slice(TEXT_PICTURE.length));

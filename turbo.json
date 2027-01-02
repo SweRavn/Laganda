@@ -31,6 +31,7 @@
         "$TURBO_ROOT$/apps/web/src/**",
         "$TURBO_ROOT$/apps/mobile/src/**",
         "$TURBO_ROOT$/packages/ui/src/**",
+        "$TURBO_ROOT$/packages/editor/src/**",
         "$TURBO_ROOT$/apps/api/src/modules/statistics/use-names.ts"
       ],
       "outputs": ["coverage/**"]

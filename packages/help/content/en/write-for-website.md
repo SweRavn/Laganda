@@ -6,7 +6,7 @@ guides: leader 85, administrator 62, member 95
 screens: /groups/[groupId]/public-posts, /groups/[groupId]/public-posts/new, /clubs/[clubId]/public-posts, /clubs/[clubId]/public-posts/new, /public-posts/[postId]
 keywords: match report, blog, news, post, picture, photo, blur a face, publish, approve
 related: public-website, protected-identity
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 
 You can tell about matches and other things that happen in the team on the club's public website. Everyone on the internet can read what is published.
@@ -61,7 +61,7 @@ The picture is shown above or below the text, unless you choose a place for it.
 2. Choose one of the post's pictures and then “Insert”.
 3. Save.
 
-If someone withdraws their yes, the picture is gone from the text too. So it is if you remove it under “Pictures”. You choose the place in the text on the web.
+If someone withdraws their yes, the picture is gone from the text too. So it is if you remove it under “Pictures”. In the app you choose the place in the same way.
 
 ## Hide a face {#face}
 

@@ -19251,6 +19251,10 @@
       }
     }
   },
+  "appEditor": {
+    "addPicture": "Sett inn et bilde",
+    "outdated": "Dette er det du holdt på med. Det er ikke lagret ennå, og teksten er endret av noen siden du begynte."
+  },
   "appMatchMoves": {
     "title": "Flytt kampen",
     "offline": "Å spørre, svare og velge tid krever tilkobling. Det du fyller ut, blir liggende i telefonen så lenge.",

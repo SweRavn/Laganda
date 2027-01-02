@@ -8,6 +8,8 @@
 *.ico binary
 *.woff2 binary
 *.mp4 binary
+# One line of a quarter of a megabyte, written by `pnpm --filter @laganda/editor page`.
+packages/editor/built/page.json linguist-generated -diff
 # SIE files keep their bytes: PC8 and CRLF, as other programs write them.
 *.se binary
 

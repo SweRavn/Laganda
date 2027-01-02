@@ -49,6 +49,7 @@ import {
   registerPublicPosts,
 } from "../api/public-posts-outbox.ts";
 import { createQueryClient, keptOnPhone } from "../api/query-client.ts";
+import { tidyTextDrafts } from "../api/text-drafts.ts";
 import { fetchDevTokens } from "../auth/dev-login.ts";
 import { refreshWithZitadel, signInWithZitadel, signOutOfZitadel } from "../auth/oidc.ts";
 import { secureStorage } from "../auth/secure-storage.ts";
@@ -428,6 +429,7 @@ function QueryLayer({
     restoreWrites(client);
     clearRecordingFiles();
     clearPostPictures();
+    tidyTextDrafts();
     clearPlanCopies();
     forgetWhatIsOver(client);
     if (!owner) return;

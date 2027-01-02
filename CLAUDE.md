@@ -90,6 +90,7 @@ packages/
   i18n/       Message catalogues (sv, en, nb, ...)
   help/       Help pages (Markdown), their build, search and the help topics
   ui/         Shared UI primitives (web)
+  editor/     The text editor (web) and its page for the app's web view (ADR 0088); `pnpm --filter @laganda/editor page` builds it
   config/     Shared eslint/tsconfig/prettier, licence and commit checks
   country-packs/  Country-specific rules (se, no, ...)
   server-kit/ Server bootstrap shared by api and worker: config, logging, telemetry

@@ -19251,6 +19251,10 @@
       }
     }
   },
+  "appEditor": {
+    "addPicture": "Add a picture to the text",
+    "outdated": "This is what you were working on. It has not been saved yet, and somebody has changed the text since you began."
+  },
   "appMatchMoves": {
     "title": "Move the match",
     "offline": "Asking, answering and choosing a time need a connection. What you fill in stays on the phone meanwhile.",

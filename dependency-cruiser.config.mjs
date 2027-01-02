@@ -30,6 +30,24 @@ export default {
       to: { path: "^apps/", pathNot: "^apps/$1/" },
     },
     {
+      name: "editor-stands-alone",
+      comment:
+        "The text editor runs on the web and in the app's web view, whatever draws the page around it (ADR 0088).",
+      severity: "error",
+      from: { path: "^packages/editor/src/" },
+      to: {
+        path: "(^|/)(react|react-dom|react-native|next|next-intl|use-intl)(/|$)|^packages/ui/",
+      },
+    },
+    {
+      name: "app-without-the-editor",
+      comment:
+        "The app has the editor only as its built page (@laganda/editor/page): its code runs in the web view.",
+      severity: "error",
+      from: { path: "^apps/mobile/src/" },
+      to: { path: "^(@laganda/editor|packages/editor/src)/(editor|document)|^prosemirror-" },
+    },
+    {
       name: "raw-database-access",
       comment:
         "Only packages/db talks to PostgreSQL directly. Everything else uses withTenant/withActor/withSystem (CLAUDE.md rule 1).",
